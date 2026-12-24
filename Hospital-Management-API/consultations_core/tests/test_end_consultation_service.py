@@ -146,7 +146,7 @@ class EndConsultationMedicinesPersistenceTests(SimpleTestCase):
     @patch("consultations_core.services.end_consultation_service._resolve_frequency")
     @patch("consultations_core.services.end_consultation_service._resolve_route")
     @patch("consultations_core.services.end_consultation_service._resolve_dose_unit")
-    @patch("consultations_core.services.end_consultation_service.DrugMaster")
+    @patch("consultations_core.services.end_consultation_service.MedicineProduct")
     @patch("consultations_core.services.end_consultation_service.Prescription")
     def test_persist_medicines_creates_and_finalizes_prescription(
         self,
@@ -203,7 +203,7 @@ class EndConsultationMedicinesPersistenceTests(SimpleTestCase):
         _persist_medicines(consultation=SimpleNamespace(), user=SimpleNamespace(), raw_medicines=[])
         prescription_cls.objects.create.assert_not_called()
 
-    @patch("consultations_core.services.end_consultation_service.DrugMaster")
+    @patch("consultations_core.services.end_consultation_service.MedicineProduct")
     @patch("consultations_core.services.end_consultation_service.Prescription")
     def test_persist_medicines_raises_for_invalid_drug_id(self, prescription_cls, drug_master_cls):
         consultation = SimpleNamespace(encounter=SimpleNamespace(clinic=SimpleNamespace()))

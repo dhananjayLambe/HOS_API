@@ -212,6 +212,7 @@ def _get_consultation_with_relations(consultation_id, sections: set[str]) -> Con
                     "route",
                     "dose_unit",
                     "drug",
+                    "drug__formulation",
                     "custom_medicine",
                 ).only(
                     "id",
@@ -229,7 +230,7 @@ def _get_consultation_with_relations(consultation_id, sections: set[str]) -> Con
                     "frequency__code",
                     "route__name",
                     "route__code",
-                    "drug__drug_type",
+                    "drug__formulation__name",
                     "custom_medicine__dose_type",
                 ),
             )
@@ -500,7 +501,7 @@ def _build_prescriptions(consultation: Consultation) -> list[dict[str, Any]]:
         route_display = _first_non_empty(line.route, ("name", "label", "code"))
         route_code = _first_non_empty(line.route, ("code",))
         medicine_type = (
-            _first_non_empty(getattr(line, "drug", None), ("drug_type",))
+            _first_non_empty(getattr(getattr(line, "drug", None), "formulation", None), ("name",))
             or _first_non_empty(getattr(line, "custom_medicine", None), ("dose_type",))
             or line.formulation_snapshot
         )

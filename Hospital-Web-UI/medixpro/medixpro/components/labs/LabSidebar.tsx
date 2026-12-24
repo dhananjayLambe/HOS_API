@@ -42,7 +42,7 @@ export function LabSidebar({ isOpen, setIsOpen }: LabSidebarProps) {
   const isMobile = useMobile();
   const { data, isPending, isError } = useLabSession();
 
-  const orgDisplay = data?.organization.display_name || data?.organization.organization_name || "MedixPro";
+  const orgDisplay = data?.organization.display_name || data?.organization.organization_name || "Bigg Care AI";
   const orgLogo = data?.organization.logo?.trim() || "";
   const orgInitials = organizationInitials(orgDisplay);
   const branchLine = data?.branch.branch_name ?? "";

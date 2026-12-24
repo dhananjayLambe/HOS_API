@@ -14,15 +14,15 @@ See [shared_docs](../../shared_docs/) for cross-app registries.
 <!-- auto-generated:start -->
 ## Model reference (auto-generated from source)
 
-### `DrugMaster`
+### `MedicineProduct`
 
-- **Source:** `medicines/models/drug.py`
-- **Fields:** `id`, `code`, `brand_name`, `drug_type`, `generic_name`, `composition`, `strength`, `formulation`, `manufacturer`, `schedule_type`, `is_otc`, `is_common`, `is_active`, `search_vector`, `created_at`, `updated_at`
+- **Source:** `medicines/models/product.py`
+- **Fields:** `id`, `code`, `brand_name`, `formulation`, `strength_label`, `strength_value`, `strength_unit`, `schedule_type`, `is_otc`, `is_common`, `is_active`, `search_vector`, `created_at`, `updated_at`
 
-### `DrugComposition`
+### `StrengthUnitMaster`
 
-- **Source:** `medicines/models/drug.py`
-- **Fields:** `id`, `drug`, `ingredient`, `strength_value`, `strength_unit`, `created_at`, `updated_at`, `deleted_at`, `deleted_by`
+- **Source:** `medicines/models/masters.py`
+- **Fields:** `id`, `code`, `symbol`, `name`, `is_active`, `created_at`, `updated_at`
 
 ### `FormulationMaster`
 

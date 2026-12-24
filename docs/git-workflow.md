@@ -35,7 +35,7 @@ cd /path/to/HOS_API
 git checkout hos-development
 git pull origin hos-development
 git status
-git add -A
+git add .
 git commit -m "Your commit message"
 git push origin hos-development
 ```

@@ -6,7 +6,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from openpyxl import load_workbook
 
-from medicines.models import DrugMaster, FormulationMaster
+from medicines.models import FormulationMaster, MedicineProduct
 
 
 def _normalize_header(value):
@@ -108,14 +108,8 @@ class Command(BaseCommand):
         with transaction.atomic():
             for row in iter_medicine_rows(file_path):
                 brand_name = _first_value(row, "brand_name", "product_name")
-                generic_name = _first_value(
-                    row, "generic_name", "salt_composition", "composition"
-                )
                 formulation_name = _first_value(
                     row, "formulation", "product_form", "medicine_type"
-                )
-                manufacturer = _first_value(
-                    row, "manufacturer", "marketer/_manufacturer"
                 )
                 strength = _first_value(row, "strength")
                 if not strength:
@@ -135,14 +129,12 @@ class Command(BaseCommand):
                     code = f"{brand_name[:10].upper()}-{strength}".replace(" ", "")
                     code = code[:50]
 
-                drug, is_created = DrugMaster.objects.update_or_create(
+                _drug, is_created = MedicineProduct.objects.update_or_create(
                     code=code,
                     defaults={
                         "brand_name": brand_name,
-                        "generic_name": generic_name,
-                        "strength": strength,
+                        "strength_label": strength or None,
                         "formulation": formulation,
-                        "manufacturer": manufacturer,
                         "is_active": True,
                     },
                 )

@@ -19,6 +19,7 @@ import type { PatientSearchRow } from "@/lib/patientSearchDisplay";
 import { Menu, Plus } from "lucide-react";
 import { UserNav } from "@/components/user-nav";
 import Link from "next/link";
+import { BrandLockup } from "@/components/brand/brand-lockup";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -205,8 +206,8 @@ export function HelpdeskLayout({ children }: { children: React.ReactNode }) {
             >
               <Menu className="h-5 w-5" />
             </Button>
-            <Link href="/helpdesk/queue" className="min-w-0 flex-1 text-base font-semibold tracking-tight text-foreground">
-              MedixPro
+            <Link href="/helpdesk/queue" className="min-w-0 flex-1">
+              <BrandLockup size="sm" />
             </Link>
             <div className="flex shrink-0 items-center gap-1">
               <UserNav />

@@ -15,8 +15,7 @@ from consultations_core.models.encounter import ClinicalEncounter
 from consultations_core.models.prescription import Prescription, PrescriptionStatus
 from consultations_core.services.encounter_service import EncounterService
 from doctor.models import doctor as DoctorModel
-from medicines.models import DrugMaster
-from medicines.models.choices import DrugType
+from medicines.models import FormulationMaster, MedicineProduct
 from medicines.models.masters import FormulationMaster
 from notifications.models.whatsapp_notifications import WhatsAppMessage, WhatsAppMessageStatus
 from notifications.services.delivery.prescription_whatsapp_orchestrator import (
@@ -71,11 +70,9 @@ class PreparePrescriptionOrchestratorTests(IsolatedMediaRootMixin, TestCase):
         )
 
         formulation = FormulationMaster.objects.create(name=f"tab-{uuid.uuid4().hex[:8]}")
-        self.drug_master = DrugMaster.objects.create(
+        self.drug_master = MedicineProduct.objects.create(
             code=f"RX-{uuid.uuid4().hex[:10]}",
             brand_name="Dolo 650",
-            generic_name="Paracetamol",
-            drug_type=DrugType.TABLET,
             formulation=formulation,
             is_active=True,
         )
@@ -269,11 +266,9 @@ class EndConsultationNonBlockingTests(IsolatedMediaRootMixin, TestCase):
         )
 
         formulation = FormulationMaster.objects.create(name=f"tab-{uuid.uuid4().hex[:8]}")
-        self.drug_master = DrugMaster.objects.create(
+        self.drug_master = MedicineProduct.objects.create(
             code=f"RX-{uuid.uuid4().hex[:10]}",
             brand_name="Dolo 650",
-            generic_name="Paracetamol",
-            drug_type=DrugType.TABLET,
             formulation=formulation,
             is_active=True,
         )

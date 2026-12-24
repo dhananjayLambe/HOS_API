@@ -12,7 +12,6 @@ import {
   FileText, 
   Shield, 
   Clock, 
-  Heart, 
   Activity,
   ArrowRight,
   CheckCircle,
@@ -31,6 +30,7 @@ import BackgroundTest from "@/components/background-test";
 import { useRouter } from "next/navigation";
 import { getRoleRedirectPath, isTokenValid } from "@/lib/jwtUtils";
 import { ACCESS_TOKEN_KEY } from "@/lib/axiosClient";
+import { BrandLockup, BrandWordmark } from "@/components/brand/brand-lockup";
 
 // Component to handle login link with auto-redirect if already logged in
 function LoginLink({
@@ -68,6 +68,11 @@ export default function LandingPage() {
   const router = useRouter();
   useEffect(() => {
     setIsMounted(true);
+    const previousTitle = document.title;
+    document.title = "BiGG Care AI";
+    return () => {
+      document.title = previousTitle;
+    };
   }, []);
   const features = [
     {
@@ -113,7 +118,7 @@ export default function LandingPage() {
     {
       name: "Dr. Sarah Johnson",
       role: "Chief Medical Officer",
-      content: "MedixPro has revolutionized our clinic operations. The intuitive interface and comprehensive features have improved our efficiency by 40%.",
+      content: "Bigg Care AI has revolutionized our clinic operations. The intuitive interface and comprehensive features have improved our efficiency by 40%.",
       rating: 5
     },
     {
@@ -136,14 +141,7 @@ export default function LandingPage() {
       <nav className="fixed top-0 w-full bg-white/95 dark:bg-slate-950/95 backdrop-blur-md supports-[backdrop-filter]:bg-white/90 dark:supports-[backdrop-filter]:bg-slate-950/90 border-b border-slate-200 dark:border-slate-800 z-50 shadow-sm">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            <div className="flex items-center space-x-3">
-              <div className="relative">
-                <div className="p-2 rounded-xl bg-gradient-to-br from-purple-600 to-violet-600 shadow-lg">
-                  <Heart className="h-6 w-6 text-white" />
-                </div>
-              </div>
-              <span className="text-2xl font-bold text-slate-900 dark:text-white">MedixPro</span>
-            </div>
+            <BrandLockup size="md" />
             
             {/* Desktop Navigation */}
             <div className="hidden md:flex items-center space-x-8">
@@ -204,12 +202,9 @@ export default function LandingPage() {
             <ClientOnly>
               <HeroAnimation />
             </ClientOnly>
-            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold text-slate-900 dark:text-white mb-8 leading-tight tracking-tight">
-              Modern Healthcare
-              <span className="block bg-gradient-to-r from-purple-600 to-violet-600 bg-clip-text text-transparent">Management System</span>
-            </h1>
-            <p className="text-xl text-slate-600 dark:text-slate-300 mb-10 max-w-3xl mx-auto leading-relaxed">
-              Streamline your clinic operations with our comprehensive, HIPAA-compliant platform designed for modern healthcare providers.
+            <BrandWordmark />
+            <p className="text-2xl sm:text-3xl font-medium text-slate-600 dark:text-slate-300 mb-10 max-w-3xl mx-auto leading-relaxed">
+              Better Healthcare. Connected
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" className="text-lg px-10 py-4 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 shadow-lg hover:shadow-xl transition-all duration-300" asChild>
@@ -278,7 +273,7 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <div>
               <h2 className="text-4xl sm:text-5xl font-bold text-slate-900 dark:text-white mb-8">
-                Why Choose <span className="bg-gradient-to-r from-purple-600 to-violet-600 bg-clip-text text-transparent">MedixPro</span>?
+                Why Choose <span className="bg-gradient-to-r from-purple-600 to-violet-600 bg-clip-text text-transparent">BiGG Care AI</span>?
               </h2>
               <p className="text-xl text-slate-600 dark:text-slate-300 mb-10 leading-relaxed">
                 Built by healthcare professionals for healthcare professionals. Our platform combines cutting-edge technology with deep industry expertise to deliver the most comprehensive clinic management solution.
@@ -316,7 +311,7 @@ export default function LandingPage() {
               <div className="bg-gradient-to-br from-purple-600 via-violet-600 to-purple-700 rounded-3xl p-10 text-white shadow-2xl">
                 <h3 className="text-3xl font-bold mb-6">Ready to Transform Your Practice?</h3>
                 <p className="text-purple-100 mb-8 leading-relaxed text-lg">
-                  Join thousands of healthcare providers who have already made the switch to MedixPro.
+                  Join thousands of healthcare providers who have already made the switch to Bigg Care AI.
                 </p>
                 <Button variant="secondary" size="lg" className="bg-white text-purple-600 hover:bg-purple-50 shadow-lg text-lg px-8 py-4" asChild>
                   <Link href="/auth/register">Get Started Today</Link>
@@ -391,7 +386,7 @@ export default function LandingPage() {
                   <Mail className="h-8 w-8 text-purple-600" />
                 </div>
                 <h3 className="font-semibold text-slate-900 dark:text-white mb-3 text-xl">Email</h3>
-                <p className="text-slate-600 dark:text-slate-400 text-lg">support@medixpro.com</p>
+                <p className="text-slate-600 dark:text-slate-400 text-lg">support@biggcarepro.com</p>
               </CardContent>
             </Card>
             
@@ -413,15 +408,7 @@ export default function LandingPage() {
         <div className="container mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div>
-              <div className="flex items-center space-x-3 mb-6">
-                <div className="p-2 rounded-xl bg-gradient-to-br from-purple-600 to-violet-600 shadow-lg">
-                  <Heart className="h-6 w-6 text-white" />
-                </div>
-                <span className="text-2xl font-bold text-white">MedixPro</span>
-              </div>
-              <p className="text-slate-300 leading-relaxed text-lg">
-                Modern healthcare management system for the digital age.
-              </p>
+              <BrandLockup size="md" tone="onDark" showTagline className="mb-6" />
             </div>
             
             <div>
@@ -453,7 +440,7 @@ export default function LandingPage() {
           </div>
           
           <div className="border-t border-slate-700 mt-12 pt-8 text-center text-slate-400">
-            <p className="text-lg">&copy; 2024 MedixPro. All rights reserved.</p>
+            <p className="text-lg">&copy; 2024 Bigg Care AI. All rights reserved.</p>
           </div>
         </div>
       </footer>

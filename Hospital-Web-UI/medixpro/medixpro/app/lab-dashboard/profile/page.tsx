@@ -108,7 +108,7 @@ export default function LabProfilePage() {
 
   return (
     <div className="space-y-6">
-      <LabPageHeader title="Profile" description="Operational summary — view only. Updates are handled by MedixPro support." />
+      <LabPageHeader title="Profile" description="Operational summary — view only. Updates are handled by Bigg Care AI support." />
 
       {/* Support — why editing is disabled */}
       <Card className="overflow-hidden border-[#ECEBFF] bg-gradient-to-br from-[#F4F1FF] via-white to-[#FAFAFF] shadow-sm">
@@ -119,7 +119,7 @@ export default function LabProfilePage() {
           <div className="min-w-0 space-y-2">
             <p className="text-base font-semibold text-[#111827]">Need profile or registration changes?</p>
             <p className="text-sm leading-relaxed text-[#4B5563]">
-              This screen is read-only for lab operators. Please contact <span className="font-medium text-[#111827]">MedixPro support</span> to
+              This screen is read-only for lab operators. Please contact <span className="font-medium text-[#111827]">Bigg Care AI support</span> to
               update organization details, verification status, or branch information. You will see the latest values here after changes are
               applied.
             </p>

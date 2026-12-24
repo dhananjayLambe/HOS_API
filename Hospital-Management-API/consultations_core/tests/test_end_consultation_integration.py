@@ -46,7 +46,7 @@ from diagnostics_engine.models import (
     DiagnosticServiceMaster,
 )
 from doctor.models import doctor as DoctorModel
-from medicines.models import DrugMaster, DrugType, FormulationMaster
+from medicines.models import FormulationMaster, MedicineProduct
 from patient_account.models import PatientAccount, PatientProfile
 
 User = get_user_model()
@@ -144,11 +144,10 @@ class EndConsultationIntegrationTests(TestCase):
         )
         DiagnosticPackageItem.objects.create(package=cls.pkg, service=cls.svc)
         cls.form = FormulationMaster.objects.create(name="eci-form")
-        cls.drug = DrugMaster.objects.create(
+        cls.drug = MedicineProduct.objects.create(
             code=f"ECI-DRUG-{uuid.uuid4().hex[:6]}",
             brand_name="ECI Paracetamol",
             formulation=cls.form,
-            drug_type=DrugType.TABLET,
             is_active=True,
         )
         cls.inst_cat = InstructionCategory.objects.create(

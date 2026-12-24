@@ -3,9 +3,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
-import logo from "@/public/icon.png";
 import { BarChart3, FileText, HelpCircle, Pill, Settings, UserCog, UserRound, X } from "lucide-react";
-import Image from "next/image";
+import { BrandLockup } from "@/components/brand/brand-lockup";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type React from "react";
@@ -240,8 +239,7 @@ export function Sidebar({ isOpen, setIsOpen, alignBelowHeader }: SidebarProps) {
         <Link href={isLabAdminRole(role) ? "/lab-dashboard/" : "/doctor-dashboard"}
           className="flex items-center space-x-2"
         >
-          <Image src={logo} alt="Medixpro" width={36} height={36} />
-          <span className="font-bold inline-block">MedixPro</span>
+          <BrandLockup size="sm" />
         </Link>
         <Button variant="ghost" size="icon" className="xl:hidden" onClick={() => setIsOpen(false)}>
           <X className="size-6" />

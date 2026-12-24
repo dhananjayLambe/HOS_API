@@ -72,7 +72,7 @@ export function SuccessPage({ data }: SuccessPageProps) {
         </Card>
 
         <p className="mt-5 text-center text-xs text-muted-foreground">
-          Thank you for registering with MedixPro
+          Thank you for registering with Bigg Care AI
         </p>
       </div>
     </div>

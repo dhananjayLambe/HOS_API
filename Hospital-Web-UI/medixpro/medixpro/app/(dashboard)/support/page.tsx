@@ -331,7 +331,7 @@ export default function SupportPage() {
       <div className="flex flex-col space-y-2">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 shadow-md">
-            <Image src={logo} alt="MedixPro" width={32} height={32} className="rounded" />
+            <Image src={logo} alt="Bigg Care AI" width={32} height={32} className="rounded" />
           </div>
           <div>
             <h1 className="text-2xl lg:text-3xl font-bold tracking-tight">Support Center</h1>

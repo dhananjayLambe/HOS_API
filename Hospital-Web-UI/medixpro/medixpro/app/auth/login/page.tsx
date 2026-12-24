@@ -10,8 +10,8 @@ import {
   Phone,
   ArrowRight,
   Loader2,
-  Heart,
 } from "lucide-react";
+import { BrandLockup } from "@/components/brand/brand-lockup";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { isTokenValid } from "@/lib/jwtUtils";
@@ -487,11 +487,8 @@ export default function OTPLoginPage() {
       </a>
       <Card className="w-full max-w-lg mx-auto rounded-3xl overflow-hidden shadow-2xl bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
         <CardHeader className="p-6 md:p-8">
-          <div className="flex items-center justify-center space-x-2 mb-4">
-            <div className="p-2 rounded-xl bg-gradient-to-br from-purple-600 to-violet-600 shadow-lg">
-              <Heart className="h-6 w-6 text-white" />
-            </div>
-            <span className="text-3xl font-bold text-slate-900 dark:text-white">MedixPro</span>
+          <div className="mb-5 flex justify-center">
+            <BrandLockup size="lg" showTagline />
           </div>
 
           <CardTitle className="text-3xl font-bold text-center text-slate-900 dark:text-white">

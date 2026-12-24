@@ -51,7 +51,7 @@ from diagnostics_engine.tests.test_order_creation_service import (
     _doctor_user_and_profile,
     _pricing,
 )
-from medicines.models import DrugMaster, DrugType, FormulationMaster
+from medicines.models import FormulationMaster, MedicineProduct
 from notifications.models.whatsapp_notifications import WhatsAppMessageStatus
 from notifications.services.delivery.diagnostic_recommendation_whatsapp_orchestrator import (
     run_prepare_and_enqueue,
@@ -96,7 +96,7 @@ def _doctor_client() -> tuple[APIClient, Any]:
 class CertificationWorkflowContext:
     """Builds and runs the canonical 13-event certification patient journey."""
 
-    drug: DrugMaster
+    drug: MedicineProduct
     svc: DiagnosticServiceMaster
     pkg: DiagnosticPackage
     org: Any
@@ -107,11 +107,10 @@ class CertificationWorkflowContext:
     def prepare_master_data(cls) -> None:
         ensure_autofill_route_and_dose_masters()
         form = FormulationMaster.objects.create(name=f"cert-form-{uuid.uuid4().hex[:6]}")
-        cls.drug = DrugMaster.objects.create(
+        cls.drug = MedicineProduct.objects.create(
             code=f"CERT-DRUG-{uuid.uuid4().hex[:6]}",
             brand_name="Cert Paracetamol",
             formulation=form,
-            drug_type=DrugType.TABLET,
             is_active=True,
         )
         cls.clinic = _clinic_with_pincode("400001")

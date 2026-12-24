@@ -8,7 +8,7 @@ class DoctorMedicineUsage(models.Model):
         on_delete=models.CASCADE,
         related_name="doctor_medicine_usages",
     )
-    drug = models.ForeignKey("medicines.DrugMaster", on_delete=models.CASCADE)
+    drug = models.ForeignKey("medicines.MedicineProduct", on_delete=models.CASCADE)
 
     usage_count = models.PositiveIntegerField(default=0)
     last_used_at = models.DateTimeField(null=True, blank=True)
@@ -37,7 +37,7 @@ class DiagnosisMedicineMap(models.Model):
         on_delete=models.CASCADE,
         related_name="medicine_maps",
     )
-    drug = models.ForeignKey("medicines.DrugMaster", on_delete=models.CASCADE)
+    drug = models.ForeignKey("medicines.MedicineProduct", on_delete=models.CASCADE)
 
     weight = models.FloatField(default=1.0)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -58,7 +58,7 @@ class DiagnosisMedicineMap(models.Model):
 class PatientMedicineUsage(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     patient_id = models.UUIDField()
-    drug = models.ForeignKey("medicines.DrugMaster", on_delete=models.CASCADE)
+    drug = models.ForeignKey("medicines.MedicineProduct", on_delete=models.CASCADE)
 
     usage_count = models.PositiveIntegerField(default=0)
     last_used_at = models.DateTimeField(null=True, blank=True)

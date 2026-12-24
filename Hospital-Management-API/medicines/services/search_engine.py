@@ -4,21 +4,21 @@ from __future__ import annotations
 Single-query medicine search: combined ILIKE + optional FTS, cap candidates, rank in Python.
 
 Scalability: Candidate rows are always limited to ``MAX_CANDIDATES`` (SQL slice), so work is
-bounded even if ``DrugMaster`` has millions of rows—assuming ``is_active``/``brand_name``/
-``search_vector`` indexes are present (see ``DrugMaster.Meta.indexes``).
+bounded even if ``MedicineProduct`` has millions of rows—assuming ``is_active``/``brand_name``/
+``search_vector`` indexes are present (see ``MedicineProduct.Meta.indexes``).
 """
 
 from django.contrib.postgres.search import SearchQuery, SearchRank
 from django.db.models import FloatField, Q, Value
 from django.db.models.functions import Coalesce
 
-from medicines.models import DrugMaster
+from medicines.models import MedicineProduct
 from medicines.services.ranking import MedicineRanker
 
 MAX_CANDIDATES = 50
 
 
-def _raw_search_score(drug: DrugMaster, q: str, fts_rank: float) -> int:
+def _raw_search_score(drug: MedicineProduct, q: str, fts_rank: float) -> int:
     bn = (drug.brand_name or "").lower()
     raw = 0
     if bn == q:
@@ -34,12 +34,12 @@ def _raw_search_score(drug: DrugMaster, q: str, fts_rank: float) -> int:
     return raw
 
 
-def search_medicines(q: str, *, include_fts: bool) -> list[tuple[DrugMaster, float]]:
+def search_medicines(q: str, *, include_fts: bool) -> list[tuple[MedicineProduct, float]]:
     """
     Returns (drug, search_norm) sorted by search_norm descending.
     q must already be strip().lower().
     """
-    base = DrugMaster.objects.filter(is_active=True).select_related("formulation")
+    base = MedicineProduct.objects.filter(is_active=True).select_related("formulation")
 
     if include_fts:
         sq = SearchQuery(q)
@@ -59,9 +59,7 @@ def search_medicines(q: str, *, include_fts: bool) -> list[tuple[DrugMaster, flo
             .only(
                 "id",
                 "brand_name",
-                "strength",
-                "generic_name",
-                "drug_type",
+                "strength_label",
                 "formulation",
                 "is_common",
                 "search_vector",
@@ -75,16 +73,14 @@ def search_medicines(q: str, *, include_fts: bool) -> list[tuple[DrugMaster, flo
             .only(
                 "id",
                 "brand_name",
-                "strength",
-                "generic_name",
-                "drug_type",
+                "strength_label",
                 "formulation",
                 "is_common",
                 "search_vector",
             )[:MAX_CANDIDATES]
         )
 
-    scored: list[tuple[DrugMaster, float]] = []
+    scored: list[tuple[MedicineProduct, float]] = []
     for drug in qs:
         fts = float(getattr(drug, "fts_rank", 0.0) or 0.0)
         raw = _raw_search_score(drug, q, fts)

@@ -29,10 +29,9 @@ from consultations_core.services.consultation_summary_service import (
 from consultations_core.services.encounter_service import EncounterService
 from medicines.models import (
     DoseUnitMaster,
-    DrugMaster,
-    DrugType,
     FormulationMaster,
     FrequencyMaster,
+    MedicineProduct,
     RouteMaster,
 )
 from patient_account.models import PatientAccount, PatientProfile
@@ -100,11 +99,10 @@ class ConsultationSummaryAPITests(TestCase):
                 times_per_day=2,
                 search_vector="twice",
             )
-        cls.drug = DrugMaster.objects.create(
+        cls.drug = MedicineProduct.objects.create(
             code=f"sum-drug-{uuid.uuid4().hex[:6]}",
             brand_name="Summary Drug",
             formulation=cls.formulation,
-            drug_type=DrugType.TABLET,
             is_active=True,
         )
 

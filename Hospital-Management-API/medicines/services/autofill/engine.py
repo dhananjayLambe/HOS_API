@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from medicines.models import DrugMaster
+from medicines.models import MedicineProduct
 from medicines.services.autofill.defaults import (
     DEFAULT_DURATION_UNIT,
     DEFAULT_DURATION_VALUE,
@@ -42,10 +42,10 @@ def _lookup_frequency_bd(master_cache: dict[str, Any]) -> dict[str, Any] | None:
     return freq.get("bd")
 
 
-def build_autofill(drug: DrugMaster | None, *, master_cache: dict[str, Any]) -> dict[str, Any]:
+def build_autofill(drug: MedicineProduct | None, *, master_cache: dict[str, Any]) -> dict[str, Any]:
     """
     Returns the autofill contract: dose, frequency, timing, duration, route, instructions.
-    If drug is None (e.g. custom medicine with no DrugMaster), returns {}.
+    If drug is None (e.g. custom medicine with no MedicineProduct), returns {}.
     """
     if drug is None:
         return {}

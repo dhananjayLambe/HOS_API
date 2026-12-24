@@ -22,7 +22,7 @@ export default function ClinicOnboardingSuccessPage() {
               Registration Submitted Successfully!
             </h1>
             <p className="text-lg text-slate-600 leading-relaxed">
-              Thank you for registering your clinic with MedixPro
+              Thank you for registering your clinic with Bigg Care AI
             </p>
           </header>
 

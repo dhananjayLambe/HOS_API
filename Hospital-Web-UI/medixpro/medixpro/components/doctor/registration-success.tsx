@@ -132,7 +132,7 @@ export function RegistrationSuccess() {
           <CheckCircleIcon />
         </div>
         <h1 className="text-4xl font-bold text-foreground mb-2 text-balance">Registration Submitted Successfully!</h1>
-        <p className="text-lg text-muted-foreground">Thank you for registering with MedixPro</p>
+        <p className="text-lg text-muted-foreground">Thank you for registering with Bigg Care AI</p>
       </div>
 
       <Card className="mb-6 border-2 border-warning/30 shadow-xl animate-slide-up">

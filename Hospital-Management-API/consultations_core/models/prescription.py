@@ -48,7 +48,7 @@ Encounter → Consultation → Prescription → PrescriptionLine
 
 - Linked to:
     - Prescription
-    - DrugMaster (medicines app)
+    - MedicineProduct (medicines app)
 
 - Snapshot-based (MEDICO-LEGAL SAFE):
     - drug_name_snapshot
@@ -72,7 +72,7 @@ Encounter → Consultation → Prescription → PrescriptionLine
 -----------------------------------------------------
 
 ✔ Snapshot Storage
-    Prevents future changes in DrugMaster affecting old prescriptions
+    Prevents future changes in MedicineProduct affecting old prescriptions
 
 ✔ Version Control
     Each update creates new version
@@ -122,7 +122,7 @@ class CustomMedicine(models.Model):
     """
     Temporary / doctor-created medicine
 
-    Not part of DrugMaster
+    Not part of MedicineProduct
     Used to avoid blocking workflow
     """
 
@@ -181,7 +181,7 @@ class CustomMedicine(models.Model):
     is_normalized = models.BooleanField(default=False)
 
     normalized_drug = models.ForeignKey(
-        "medicines.DrugMaster",
+        "medicines.MedicineProduct",
         on_delete=models.SET_NULL,
         null=True,
         blank=True
@@ -540,7 +540,7 @@ class PrescriptionLine(models.Model):
     )
 
     drug = models.ForeignKey(
-        "medicines.DrugMaster",
+        "medicines.MedicineProduct",
         on_delete=models.PROTECT,
         null=True,
         blank=True
@@ -640,8 +640,8 @@ class PrescriptionLine(models.Model):
 
             drug = self.drug
             self.drug_name_snapshot = drug.brand_name
-            self.generic_name_snapshot = drug.generic_name
-            self.strength_snapshot = drug.strength
+            self.generic_name_snapshot = None
+            self.strength_snapshot = drug.strength_label
             self.formulation_snapshot = drug.formulation.name
 
         elif self.custom_medicine:

@@ -9,7 +9,7 @@ import { ReviewStep } from "./onboarding-steps/review-step"
 import { SuccessPage } from "./onboarding-steps/success-page"
 import { Stepper } from "@/components/ui/stepper"
 import { Card } from "@/components/ui/card"
-import { FlaskConical } from "lucide-react"
+import { BrandLockup } from "@/components/brand/brand-lockup"
 
 export interface OnboardingData {
   admin_details: {
@@ -102,11 +102,8 @@ export function LabOnboarding() {
     <div className="container mx-auto px-4 py-6 md:py-10">
       <div className="mx-auto max-w-4xl">
         <div className="mb-6 text-center">
-          <div className="mb-3 flex items-center justify-center gap-2">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary">
-              <FlaskConical className="h-5 w-5 text-primary-foreground" />
-            </div>
-            <h1 className="text-2xl font-bold text-foreground md:text-3xl">MedixPro</h1>
+          <div className="mb-3 flex justify-center">
+            <BrandLockup size="md" />
           </div>
           <h2 className="text-xl font-semibold text-foreground md:text-2xl">Lab registration</h2>
           <p className="mt-1.5 text-sm text-muted-foreground md:text-base">

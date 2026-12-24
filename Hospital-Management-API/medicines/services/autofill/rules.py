@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import re
 
-from medicines.models import DrugMaster
+from medicines.models import MedicineProduct
 
 # Locked tables (product spec).
-# Keys must include every medicines.models.DrugType value, plus "gel" (inferred from labels when DB says tablet).
+# Keys must cover FormulationMaster.name values used by autofill, plus inferred ``gel``.
 
 DOSE_UNIT_MAP: dict[str, str] = {
     # Oral solids / liquids (aligns with MedixPro dose_unit_id where possible)
@@ -66,6 +66,8 @@ INSTRUCTION_MAP: dict[str, list[str]] = {
 DEFAULT_ROUTE: tuple[str, str] = ("oral", "Oral")
 DEFAULT_DOSE_UNIT: str = "tablet"
 
+CANONICAL_FORM_KEYS: tuple[str, ...] = tuple(k for k in DOSE_UNIT_MAP if k != "gel")
+
 # Aliases for DoseUnitMaster.name lookups (stored lowercase in DB).
 DOSE_UNIT_ALIASES: dict[str, str] = {
     "gm": "g",
@@ -82,14 +84,8 @@ def dose_unit_for_type(drug_type: str) -> str:
     return DOSE_UNIT_MAP.get(drug_type) or DEFAULT_DOSE_UNIT
 
 
-def resolve_effective_drug_type(drug: DrugMaster) -> str:
-    """
-    Prefer DrugMaster.drug_type, but infer from formulation / brand / composition when the DB
-    still has the default TABLET while labels (e.g. "… + Ointment", tube pack, composition text)
-    clearly indicate a topical or other form.
-    """
-    raw = (getattr(drug, "drug_type", None) or "").strip() or "other"
-
+def resolve_effective_drug_type(drug: MedicineProduct) -> str:
+    """Infer autofill form key from formulation.name and brand_name."""
     form_name = ""
     try:
         fo = getattr(drug, "formulation", None)
@@ -99,9 +95,7 @@ def resolve_effective_drug_type(drug: DrugMaster) -> str:
         form_name = ""
 
     brand = (getattr(drug, "brand_name", None) or "").strip().lower()
-    composition = (getattr(drug, "composition", None) or "").strip().lower()
-    # Single blob: catches split names ("1 Oxytime +" + composition mentions ointment) and tube packs.
-    text_blob = f"{form_name} {brand} {composition}".strip()
+    text_blob = f"{form_name} {brand}".strip()
 
     def infer_when_generic_row() -> str | None:
         if not text_blob:
@@ -120,7 +114,6 @@ def resolve_effective_drug_type(drug: DrugMaster) -> str:
             return "injection"
         if re.search(r"\binhaler\b", text_blob):
             return "inhaler"
-        # Tube is common for topical creams/ointments; avoid matching toothpaste etc. by requiring a topical hint.
         if re.search(r"\btube\b", text_blob) and re.search(
             r"\b(ointment|cream|gel|topical)\b", text_blob
         ):
@@ -137,13 +130,15 @@ def resolve_effective_drug_type(drug: DrugMaster) -> str:
             return "tablet"
         return None
 
-    if raw not in ("tablet", "other", ""):
-        return raw
+    if form_name in DOSE_UNIT_MAP and form_name not in ("tablet", "other", ""):
+        return form_name
 
     inferred = infer_when_generic_row()
     if inferred is not None:
         return inferred
-    return raw
+    if form_name in DOSE_UNIT_MAP:
+        return form_name
+    return "other"
 
 
 def route_for_type(drug_type: str) -> tuple[str, str]:

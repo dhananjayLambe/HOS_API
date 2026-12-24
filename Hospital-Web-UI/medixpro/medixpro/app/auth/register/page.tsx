@@ -4,6 +4,7 @@ import type React from "react"
 import { useState } from "react"
 import { Stethoscope, Users, FlaskConical, Shield, Check } from "lucide-react"
 import { REGISTRATION_ROLE_PATHS } from "@/lib/registrationRolePaths"
+import { BrandLockup } from "@/components/brand/brand-lockup"
 
 const Card = ({ className = "", ...props }: React.HTMLAttributes<HTMLDivElement>) => (
   <div className={`rounded-xl border bg-card text-card-foreground shadow-sm ${className}`} {...props} />
@@ -68,23 +69,6 @@ const Button = ({
   return <button className={combinedClasses} {...props} />
 }
 
-// Inline SVG icon
-const HeartIcon = (props: React.SVGProps<SVGSVGElement>) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="24"
-    height="24"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    {...props}
-  >
-    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.87 0-3.69.83-5.12 2.72L12 7.5l-1.38-1.78C9.19 3.83 7.37 3 5.5 3A5.5 5.5 0 0 0 0 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
-  </svg>
-)
 
 type Role = { name: string; icon: React.ComponentType<any>; path: string }
 
@@ -228,13 +212,8 @@ export default function RegistrationPage() {
         <div className="flex flex-col">
           <Card className="flex-1 rounded-3xl overflow-hidden shadow-2xl bg-white dark:bg-slate-900 border-slate-200/50 dark:border-slate-800/50">
             <CardHeader className="p-8 md:p-10">
-              <div className="flex items-center justify-center space-x-3 mb-6">
-                <div className="p-2.5 rounded-xl bg-gradient-to-br from-purple-600 to-violet-600 shadow-lg">
-                  <HeartIcon className="h-7 w-7 text-white" />
-                </div>
-                <span className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
-                  MedixPro
-                </span>
+              <div className="mb-6 flex justify-center">
+                <BrandLockup size="lg" showTagline />
               </div>
               <CardTitle className="text-3xl md:text-4xl font-bold text-center text-slate-900 dark:text-white text-balance">
                 Secure Registration

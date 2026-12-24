@@ -6,6 +6,18 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models.functions import Lower
 
+STRENGTH_UNIT_SEEDS = (
+    ("mg", "mg", "Milligram"),
+    ("mcg", "mcg", "Microgram"),
+    ("g", "g", "Gram"),
+    ("kg", "kg", "Kilogram"),
+    ("ml", "mL", "Millilitre"),
+    ("l", "L", "Litre"),
+    ("percent", "%", "Percent"),
+    ("iu", "IU", "International Unit"),
+    ("meq", "mEq", "Milliequivalent"),
+)
+
 
 class FormulationMaster(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -35,6 +47,46 @@ class FormulationMaster(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class StrengthUnitMaster(models.Model):
+    """Catalog strength units (mg, mcg, %, IU). Not prescription dose units."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    code = models.CharField(max_length=20)
+    symbol = models.CharField(max_length=20)
+    name = models.CharField(max_length=50)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["code"]
+        constraints = [
+            models.UniqueConstraint(Lower("code"), name="unique_strength_unit_code_lower")
+        ]
+        indexes = [models.Index(fields=["is_active"], name="medicines_su_is_acti_idx")]
+
+    def clean(self):
+        if not self.code:
+            raise ValidationError("Strength unit code required.")
+        if not self.symbol:
+            raise ValidationError("Strength unit symbol required.")
+        if not self.name:
+            raise ValidationError("Strength unit name required.")
+        self.code = self.code.strip().lower()
+        self.symbol = self.symbol.strip()
+        self.name = self.name.strip()
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ValidationError("Hard delete not allowed. Deactivate instead.")
+
+    def __str__(self):
+        return self.symbol
 
 
 class DoseUnitMaster(models.Model):
@@ -160,4 +212,5 @@ __all__ = [
     "FormulationMaster",
     "FrequencyMaster",
     "RouteMaster",
+    "StrengthUnitMaster",
 ]

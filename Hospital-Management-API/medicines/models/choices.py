@@ -1,19 +1,6 @@
-from django.db import models
+"""Catalog enums.
 
+DrugType was removed in Phase 1. Prescription autofill keys off FormulationMaster.name.
+"""
 
-class DrugType(models.TextChoices):
-    TABLET = "tablet"
-    SYRUP = "syrup"
-    INJECTION = "injection"
-    INHALER = "inhaler"
-    DROP = "drop"
-    CREAM = "cream"
-    INSULIN = "insulin"
-    OINTMENT = "ointment"
-    SUPPOSITORY = "suppository"
-    SUPPLEMENT = "supplement"
-    VACCINE = "vaccine"
-    OTHER = "other"
-
-
-__all__ = ["DrugType"]
+__all__: list[str] = []

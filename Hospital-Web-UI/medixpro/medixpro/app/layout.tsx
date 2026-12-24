@@ -19,12 +19,12 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "MedixPro - Modern Healthcare Management System",
-  description: "Streamline your clinic operations with our comprehensive, HIPAA-compliant platform designed for modern healthcare providers. Patient management, appointment scheduling, digital prescriptions, and more.",
+  title: "Bigg Care AI",
+  description: "Better Healthcare. Connected. Streamline your clinic operations with our comprehensive, HIPAA-compliant platform designed for modern healthcare providers.",
   keywords: "healthcare management, clinic management, patient management, medical software, HIPAA compliant, appointment scheduling, digital prescriptions",
-  authors: [{ name: "MedixPro Team" }],
+  authors: [{ name: "Bigg Care AI" }],
   openGraph: {
-    title: "MedixPro - Modern Healthcare Management System",
+    title: "Bigg Care AI",
     description: "Streamline your clinic operations with our comprehensive, HIPAA-compliant platform designed for modern healthcare providers.",
     type: "website",
   },

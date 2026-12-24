@@ -10,7 +10,7 @@ from rest_framework.test import APIClient
 from account.models import User
 from analytics.models import DiagnosisMedicineMap, DoctorMedicineUsage, PatientMedicineUsage
 from consultations_core.models.diagnosis import DiagnosisMaster
-from medicines.models import DrugMaster, FormulationMaster
+from medicines.models import FormulationMaster, MedicineProduct
 from medicines.services.autofill import clear_master_cache
 from medicines.services.cache import hybrid_suggestion_cache_key, suggestion_cache_key
 from medicines.services.ranking import MedicineRanker
@@ -41,7 +41,7 @@ class SuggestionCacheKeyTests(TestCase):
 
 class SearchEngineLargeCatalogTests(TestCase):
     """
-    Regression: search must stay bounded for huge DrugMaster tables.
+    Regression: search must stay bounded for huge MedicineProduct tables.
 
     We cannot load millions of rows in CI; we create > MAX_CANDIDATES matching rows and
     assert the service never returns more than MAX_CANDIDATES (same as SQL LIMIT).
@@ -51,7 +51,7 @@ class SearchEngineLargeCatalogTests(TestCase):
     def setUpTestData(cls):
         cls.form = FormulationMaster.objects.create(name="scale-form")
         rows = [
-            DrugMaster(
+            MedicineProduct(
                 code=f"SC{i:05d}",
                 brand_name=f"ScalxMed {i} Tablet",
                 formulation=cls.form,
@@ -59,7 +59,7 @@ class SearchEngineLargeCatalogTests(TestCase):
             )
             for i in range(MAX_CANDIDATES + 80)
         ]
-        DrugMaster.objects.bulk_create(rows)
+        MedicineProduct.objects.bulk_create(rows)
 
     def test_search_medicines_bounded_when_many_rows_match(self):
         hits = search_medicines("scalx", include_fts=False)
@@ -105,17 +105,17 @@ class MedicineSuggestionEngineTests(TestCase):
             last_name="Doc",
         )
         self.form = FormulationMaster.objects.create(name="tablet")
-        self.drug_a = DrugMaster.objects.create(
+        self.drug_a = MedicineProduct.objects.create(
             code="SUGA",
             brand_name="Alpha",
             formulation=self.form,
         )
-        self.drug_b = DrugMaster.objects.create(
+        self.drug_b = MedicineProduct.objects.create(
             code="SUGB",
             brand_name="Beta",
             formulation=self.form,
         )
-        self.drug_c = DrugMaster.objects.create(
+        self.drug_c = MedicineProduct.objects.create(
             code="SUGC",
             brand_name="Gamma",
             formulation=self.form,
@@ -248,7 +248,7 @@ class UsageIncrementPatternTests(TestCase):
             last_name="U",
         )
         form = FormulationMaster.objects.create(name="cap")
-        drug = DrugMaster.objects.create(code="USG1", brand_name="Med", formulation=form)
+        drug = MedicineProduct.objects.create(code="USG1", brand_name="Med", formulation=form)
 
         DoctorMedicineUsage.objects.get_or_create(
             doctor=user,
@@ -288,7 +288,7 @@ class MedicineSuggestionsAPITests(TestCase):
             last_name="B",
         )
         self.form = FormulationMaster.objects.create(name="tab2")
-        self.drug = DrugMaster.objects.create(
+        self.drug = MedicineProduct.objects.create(
             code="API1",
             brand_name="Apidra",
             formulation=self.form,
@@ -349,7 +349,7 @@ class MedicineHybridAPITests(TestCase):
             last_name="T",
         )
         self.form = FormulationMaster.objects.create(name="hybtab")
-        self.drug = DrugMaster.objects.create(
+        self.drug = MedicineProduct.objects.create(
             code="HYB1",
             brand_name="Paracetamol",
             formulation=self.form,
@@ -404,7 +404,7 @@ class MedicineHybridAPITests(TestCase):
         self.client.force_authenticate(user=self.user)
         # hybrid_light requires len(q) <= 2. Short queries use icontains + a 50-row cap;
         # common substrings ("pa", etc.) can exclude this row when the catalog is large.
-        DrugMaster.objects.filter(pk=self.drug.pk).update(
+        MedicineProduct.objects.filter(pk=self.drug.pk).update(
             brand_name="XqHybShortParacetamol",
         )
         self.drug.refresh_from_db()

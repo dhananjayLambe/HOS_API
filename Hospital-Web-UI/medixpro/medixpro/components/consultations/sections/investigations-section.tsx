@@ -164,6 +164,9 @@ function useDebouncedValue<T>(value: T, delayMs: number): T {
 
 export function InvestigationsSection() {
   const toast = useToastNotification();
+  /** useToastNotification() returns a new object each render; keep a stable ref for effects. */
+  const toastRef = useRef(toast);
+  toastRef.current = toast;
   const toastDedupeRef = useRef<Map<string, number>>(new Map());
   const notify = useCallback((key: string, emit: () => void) => {
     const now = Date.now();
@@ -381,7 +384,7 @@ export function InvestigationsSection() {
         setSuggestionsError("Could not load live suggestions. Showing fallback recommendations.");
         if (!didShowSuggestionsErrorRef.current) {
           notify("suggestions-fallback", () =>
-            toast.info("Live suggestions unavailable. Showing fallback recommendations.")
+            toastRef.current.info("Live suggestions unavailable. Showing fallback recommendations.")
           );
           didShowSuggestionsErrorRef.current = true;
         }
@@ -394,7 +397,8 @@ export function InvestigationsSection() {
       cancelled = true;
       ac.abort();
     };
-  }, [encounterId, notify, suggestionsRefetchSignal, toast]);
+    // toastRef is stable; listing `toast` retriggers this effect on every render.
+  }, [encounterId, notify, suggestionsRefetchSignal]);
 
   const diagnosisKeys = useMemo(() => {
     return selectedDiagnosis.map((dx) => (dx.diagnosisKey ?? dx.label).toLowerCase());
@@ -688,7 +692,7 @@ export function InvestigationsSection() {
           console.warn("[investigation search]", err);
         }
         notify("search-api-error", () =>
-          toast.error("Unable to fetch tests. Try again")
+          toastRef.current.error("Unable to fetch tests. Try again")
         );
       })
       .finally(() => {
@@ -697,7 +701,8 @@ export function InvestigationsSection() {
       });
 
     return () => controller.abort();
-  }, [debouncedQuery, searchRetryNonce, notify, toast]);
+    // toastRef is stable; listing `toast` retriggers this effect on every render.
+  }, [debouncedQuery, searchRetryNonce, notify]);
 
   const computedSearchResults = useMemo(() => {
     if (!debouncedQuery) return { tests: [] as SearchResult[], packages: [] as SearchResult[] };

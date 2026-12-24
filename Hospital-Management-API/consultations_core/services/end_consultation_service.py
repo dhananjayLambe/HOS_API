@@ -52,7 +52,7 @@ from consultations_core.services.investigation_api_service import (
     get_or_create_investigations_container,
 )
 from diagnostics_engine.models import DiagnosticPackage, DiagnosticServiceMaster
-from medicines.models import DoseUnitMaster, DrugMaster, FrequencyMaster, RouteMaster
+from medicines.models import DoseUnitMaster, FrequencyMaster, MedicineProduct, RouteMaster
 from shared.logging import LogModule, logger
 
 
@@ -960,9 +960,9 @@ def _persist_medicines(consultation, user, raw_medicines):
         if drug_id and not is_custom_medicine:
             token_uuid = _as_uuid_or_none(drug_id)
             if token_uuid:
-                drug = DrugMaster.objects.filter(id=token_uuid, is_active=True).first()
+                drug = MedicineProduct.objects.filter(id=token_uuid, is_active=True).first()
             else:
-                drug = DrugMaster.objects.filter(code__iexact=str(drug_id).strip(), is_active=True).first()
+                drug = MedicineProduct.objects.filter(code__iexact=str(drug_id).strip(), is_active=True).first()
             if drug is None:
                 _medicine_validation_error(f"Invalid medicine drug_id '{drug_id}'.")
         else:

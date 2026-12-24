@@ -4,7 +4,7 @@ import time
 import uuid
 from typing import Any
 
-from medicines.models import DrugMaster
+from medicines.models import MedicineProduct
 from medicines.services.autofill import build_autofill, load_master_cache
 from medicines.services.cache import (
     HybridSuggestionEntry,
@@ -21,39 +21,40 @@ DEADLINE_SKIP_FTS_S = 0.15
 DEADLINE_NO_COLD_SUGGEST_S = 0.2
 
 
-def _display_name(drug: DrugMaster) -> str:
-    return f"{drug.brand_name} {drug.strength or ''}".strip()
+def _display_name(drug: MedicineProduct) -> str:
+    return f"{drug.brand_name} {drug.strength_label or ''}".strip()
 
 
-def format_hybrid_result(drug: DrugMaster, source: str, score: float) -> dict[str, Any]:
+def format_hybrid_result(drug: MedicineProduct, source: str, score: float) -> dict[str, Any]:
     formulation = drug.formulation
     if formulation:
         form_payload = {"id": str(formulation.id), "name": formulation.name}
+        form_key = formulation.name
     else:
         form_payload = {"id": None, "name": "tablet"}
+        form_key = "tablet"
     return {
         "id": str(drug.id),
         "display_name": _display_name(drug),
         "brand_name": drug.brand_name,
-        "strength": drug.strength or "",
-        "drug_type": drug.drug_type,
+        "strength": drug.strength_label or "",
+        "drug_type": form_key,
         "formulation": form_payload,
         "source": source,
         "score": round(float(score), 4),
     }
 
 
-def _hydrate_drugs(drug_ids: set[uuid.UUID]) -> dict[uuid.UUID, DrugMaster]:
+def _hydrate_drugs(drug_ids: set[uuid.UUID]) -> dict[uuid.UUID, MedicineProduct]:
     if not drug_ids:
         return {}
     qs = (
-        DrugMaster.objects.filter(id__in=drug_ids, is_active=True)
+        MedicineProduct.objects.filter(id__in=drug_ids, is_active=True)
         .select_related("formulation")
         .only(
             "id",
             "brand_name",
-            "strength",
-            "drug_type",
+            "strength_label",
             "formulation",
         )
     )
@@ -76,7 +77,7 @@ def _rows_to_cache_entries(rows: list[dict]) -> list[HybridSuggestionEntry]:
 
 def _filter_entries_by_brand_q(
     entries: list[HybridSuggestionEntry],
-    drugs_by_id: dict[uuid.UUID, DrugMaster],
+    drugs_by_id: dict[uuid.UUID, MedicineProduct],
     q_norm: str,
 ) -> list[HybridSuggestionEntry]:
     if not q_norm:
@@ -175,7 +176,7 @@ def run_hybrid(
     # Snapshot FTS eligibility at request start (same idea as when search ran in parallel).
     include_fts = mode == "hybrid_strong" and (time.monotonic() - t0) <= DEADLINE_SKIP_FTS_S
 
-    def task_search() -> list[tuple[DrugMaster, float]]:
+    def task_search() -> list[tuple[MedicineProduct, float]]:
         try:
             return search_medicines(q_norm, include_fts=include_fts)
         except Exception:
@@ -254,7 +255,7 @@ def run_hybrid(
                 "drug": drug,
             }
 
-    out_rows: list[tuple[DrugMaster, float, str]] = []
+    out_rows: list[tuple[MedicineProduct, float, str]] = []
     for did, m in merged.items():
         drug = m["drug"]
         if drug is None:

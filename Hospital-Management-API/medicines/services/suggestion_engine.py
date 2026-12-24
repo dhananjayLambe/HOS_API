@@ -24,14 +24,14 @@ from datetime import datetime
 from typing import Any
 
 from analytics.models import DiagnosisMedicineMap, DoctorMedicineUsage, PatientMedicineUsage
-from medicines.models import DrugMaster
+from medicines.models import MedicineProduct
 from medicines.services.ranking import MedicineRanker
 
 # TODO: AI-based ranking
 # TODO: seasonal trends
 # TODO: drug interaction warnings
 # TODO: patient allergy filtering
-# TODO: When DrugMaster is huge, set True to limit global candidate scan to is_common rows.
+# TODO: When MedicineProduct is huge, set True to limit global candidate scan to is_common rows.
 GLOBAL_RESTRICT_TO_COMMON = False
 
 DOCTOR_FETCH_CAP = 20
@@ -62,7 +62,7 @@ class MedicineSuggestionEngine:
 
         self._doctor_last_used: dict[uuid.UUID, datetime | None] = {}
         self._patient_last_used: dict[uuid.UUID, datetime | None] = {}
-        self._drug_by_id: dict[uuid.UUID, DrugMaster] = {}
+        self._drug_by_id: dict[uuid.UUID, MedicineProduct] = {}
 
     def run_ranked_rows(self) -> list[dict[str, Any]]:
         merged = self._collect_signal_scores()
@@ -100,7 +100,7 @@ class MedicineSuggestionEngine:
         return scores
 
     def _global_drugs_query(self):
-        qs = DrugMaster.objects.filter(is_active=True).select_related("formulation").order_by(
+        qs = MedicineProduct.objects.filter(is_active=True).select_related("formulation").order_by(
             "-is_common", "brand_name"
         )
         if GLOBAL_RESTRICT_TO_COMMON:
@@ -116,7 +116,7 @@ class MedicineSuggestionEngine:
     def _apply_global_norms_for_drugs(
         self,
         scores: dict[uuid.UUID, dict[str, float]],
-        drugs: list[DrugMaster],
+        drugs: list[MedicineProduct],
     ) -> None:
         n = len(drugs)
         if n == 0:
@@ -217,7 +217,7 @@ class MedicineSuggestionEngine:
 
         missing = [i for i in drug_ids if i not in self._drug_by_id]
         if missing:
-            for d in DrugMaster.objects.filter(id__in=missing, is_active=True).select_related(
+            for d in MedicineProduct.objects.filter(id__in=missing, is_active=True).select_related(
                 "formulation"
             ):
                 self._drug_by_id[d.id] = d

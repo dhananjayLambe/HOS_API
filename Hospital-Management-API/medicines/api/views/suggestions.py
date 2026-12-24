@@ -8,7 +8,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from consultations_core.models import Consultation
-from medicines.models import DrugMaster
+from medicines.models import MedicineProduct
 from medicines.api.serializers import (
     MedicineSuggestionsQuerySerializer,
     serialize_suggestion_response,
@@ -23,9 +23,9 @@ from medicines.services.suggestion_engine import MedicineSuggestionEngine
 from shared.logging import LogModule, logger
 
 
-def _collect_drugs_from_buckets(buckets: dict[str, list[dict]]) -> dict[uuid.UUID, DrugMaster]:
-    """Distinct DrugMaster instances across all suggestion buckets."""
-    seen: dict[uuid.UUID, DrugMaster] = {}
+def _collect_drugs_from_buckets(buckets: dict[str, list[dict]]) -> dict[uuid.UUID, MedicineProduct]:
+    """Distinct MedicineProduct instances across all suggestion buckets."""
+    seen: dict[uuid.UUID, MedicineProduct] = {}
     for rows in buckets.values():
         for r in rows:
             drug = r["drug"]

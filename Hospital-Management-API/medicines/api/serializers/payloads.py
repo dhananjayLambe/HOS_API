@@ -6,7 +6,7 @@ from datetime import datetime
 from django.utils import timezone
 from django.utils.timesince import timesince
 
-from medicines.models import DrugMaster
+from medicines.models import MedicineProduct
 
 
 def _dt_iso(dt: datetime | None) -> str | None:
@@ -21,12 +21,12 @@ def _last_used_ago(dt: datetime | None) -> str | None:
     return f"{timesince(dt, timezone.now())} ago"
 
 
-def _display_name(drug: DrugMaster) -> str:
-    return f"{drug.brand_name} {drug.strength or ''}".strip()
+def _display_name(drug: MedicineProduct) -> str:
+    return f"{drug.brand_name} {drug.strength_label or ''}".strip()
 
 
 def drug_to_payload(
-    drug: DrugMaster,
+    drug: MedicineProduct,
     *,
     final_score: float | None = None,
     components: dict[str, float] | None = None,
@@ -41,9 +41,9 @@ def drug_to_payload(
         "id": str(drug.id),
         "brand_name": drug.brand_name,
         "display_name": _display_name(drug),
-        "generic_name": drug.generic_name,
-        "strength": drug.strength,
-        "drug_type": drug.drug_type,
+        "generic_name": None,
+        "strength": drug.strength_label,
+        "drug_type": formulation.name if formulation else None,
         "is_common": drug.is_common,
         "formulation": (
             {"id": str(formulation.id), "name": formulation.name} if formulation else None
@@ -104,7 +104,7 @@ def serialize_suggestion_response(
     }
 
 
-def serialize_hybrid_result(drug: DrugMaster, source: str, score: float) -> dict:
+def serialize_hybrid_result(drug: MedicineProduct, source: str, score: float) -> dict:
     from medicines.services.hybrid_engine import format_hybrid_result
 
     return format_hybrid_result(drug, source, score)

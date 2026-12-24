@@ -5,9 +5,8 @@ from django.conf import settings
 from rest_framework.test import APIClient
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from medicines.models.drug import DrugMaster
 from medicines.models.masters import FormulationMaster
-from medicines.models.choices import DrugType
+from medicines.models.product import MedicineProduct
 from tests.helpers.medicine_masters import ensure_autofill_route_and_dose_masters
 from tests.factories.clinic import ClinicFactory
 from tests.factories.doctor import DoctorFactory, ensure_doctor_group
@@ -76,11 +75,10 @@ def formulation_master(db):
 @pytest.fixture
 def drug_master(db, formulation_master):
     ensure_autofill_route_and_dose_masters()
-    return DrugMaster.objects.create(
+    return MedicineProduct.objects.create(
         code=f"RX-{uuid.uuid4().hex[:10]}",
         brand_name="Test Paracetamol",
         formulation=formulation_master,
-        drug_type=DrugType.TABLET,
         is_active=True,
     )
 

@@ -34,7 +34,7 @@ from diagnostics_engine.tests.test_order_creation_service import (
 )
 from clinic.models import Clinic
 from doctor.models import doctor as DoctorModel
-from medicines.models import DrugMaster, DrugType, FormulationMaster
+from medicines.models import FormulationMaster, MedicineProduct
 from patient_account.models import PatientAccount, PatientProfile
 from shared.logging.context import LogContext, get_context_manager
 from tests.helpers.medicine_masters import ensure_autofill_route_and_dose_masters
@@ -95,11 +95,10 @@ class PrescriptionAuditIntegrationTests(TestCase):
     def setUpTestData(cls):
         ensure_autofill_route_and_dose_masters()
         cls.form = FormulationMaster.objects.create(name=f"form-{uuid.uuid4().hex[:6]}")
-        cls.drug = DrugMaster.objects.create(
+        cls.drug = MedicineProduct.objects.create(
             code=f"PAI-DRUG-{uuid.uuid4().hex[:6]}",
             brand_name="PAI Paracetamol",
             formulation=cls.form,
-            drug_type=DrugType.TABLET,
             is_active=True,
         )
 
