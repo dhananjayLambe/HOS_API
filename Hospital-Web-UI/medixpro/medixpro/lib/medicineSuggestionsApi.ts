@@ -7,9 +7,12 @@ export interface MedicineSuggestionDrug {
   brand_name: string;
   display_name: string;
   generic_name: string | null;
+  composition?: string | null;
   strength: string | null;
   drug_type: string | null;
   is_common: boolean;
+  is_otc?: boolean;
+  prescription_required?: boolean;
   formulation: { id: string; name: string } | null;
   source: string | null;
   last_used: string | null;

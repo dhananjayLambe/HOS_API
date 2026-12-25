@@ -187,6 +187,7 @@ class AutofillSuggestionsAPITests(TestCase):
             code="AFS1",
             brand_name="AutofillSug",
             formulation=self.form,
+            is_common=True,
         )
         from analytics.models import DoctorMedicineUsage
 

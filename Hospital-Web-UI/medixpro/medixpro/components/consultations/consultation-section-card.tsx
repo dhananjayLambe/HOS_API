@@ -5,6 +5,7 @@ import {
   forwardRef,
   useCallback,
   useImperativeHandle,
+  useRef,
   useState,
 } from "react";
 import { AlertCircle, AlertTriangle, ChevronDown, Minus, Plus } from "lucide-react";
@@ -56,14 +57,17 @@ export const ConsultationSectionCard = forwardRef<
   ref
 ) {
   const [open, setOpen] = useState(defaultOpen);
+  const openRef = useRef(open);
+  openRef.current = open;
+  const onOpenChangeRef = useRef(onOpenChange);
+  onOpenChangeRef.current = onOpenChange;
 
-  const handleOpenChange = useCallback(
-    (next: boolean) => {
-      setOpen(next);
-      onOpenChange?.(next);
-    },
-    [onOpenChange]
-  );
+  const handleOpenChange = useCallback((next: boolean) => {
+    if (openRef.current === next) return;
+    openRef.current = next;
+    setOpen(next);
+    onOpenChangeRef.current?.(next);
+  }, []);
 
   useImperativeHandle(ref, () => ({ expand: () => handleOpenChange(true) }), [handleOpenChange]);
 

@@ -54,8 +54,12 @@ export interface MedicineHybridResultRow {
   id: string;
   display_name: string;
   brand_name: string;
+  generic_name?: string | null;
+  composition?: string | null;
   strength: string;
   drug_type: string;
+  is_otc?: boolean;
+  prescription_required?: boolean;
   formulation: { id: string | null; name: string } | null;
   source: string;
   score: number;

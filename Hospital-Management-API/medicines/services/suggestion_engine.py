@@ -23,6 +23,9 @@ from collections import defaultdict
 from datetime import datetime
 from typing import Any
 
+from django.db import connection
+from django.db.models import Case, IntegerField, When
+
 from analytics.models import DiagnosisMedicineMap, DoctorMedicineUsage, PatientMedicineUsage
 from medicines.models import MedicineProduct
 from medicines.services.ranking import MedicineRanker
@@ -31,8 +34,26 @@ from medicines.services.ranking import MedicineRanker
 # TODO: seasonal trends
 # TODO: drug interaction warnings
 # TODO: patient allergy filtering
-# TODO: When MedicineProduct is huge, set True to limit global candidate scan to is_common rows.
-GLOBAL_RESTRICT_TO_COMMON = False
+# Full OTC + prescription catalogs are too large for alphabetical global fallback.
+GLOBAL_RESTRICT_TO_COMMON = True
+# Used only when the catalog has no is_common rows and the doctor has no history yet.
+DEFAULT_BRAND_PREFIXES = (
+    "Crocin",
+    "Dolo",
+    "Paracetamol",
+    "Calpol",
+    "Azithral",
+    "Augmentin",
+    "Pan 40",
+    "Rantac",
+    "Cetirizine",
+    "Allegra",
+    "Montair",
+    "Shelcal",
+)
+_PREFERRED_FORM_TOKENS = ("tablet", "capsule")
+_SECONDARY_FORM_TOKENS = ("syrup", "suspension")
+_AVOID_FORM_TOKENS = ("injection", "infusion", "spray")
 
 DOCTOR_FETCH_CAP = 20
 PATIENT_FETCH_CAP = 20
@@ -100,12 +121,73 @@ class MedicineSuggestionEngine:
         return scores
 
     def _global_drugs_query(self):
-        qs = MedicineProduct.objects.filter(is_active=True).select_related("formulation").order_by(
-            "-is_common", "brand_name"
+        qs = (
+            MedicineProduct.objects.filter(is_active=True)
+            .select_related("formulation")
+            .prefetch_related("packages")
+            .order_by("-is_common", "brand_name")
         )
         if GLOBAL_RESTRICT_TO_COMMON:
-            qs = qs.filter(is_common=True)
+            common = qs.filter(is_common=True)
+            if common.exists():
+                return common
+            fallback_ids = self._fallback_common_brand_ids()
+            if fallback_ids:
+                preserved = Case(
+                    *[When(id=pk, then=pos) for pos, pk in enumerate(fallback_ids)],
+                    output_field=IntegerField(),
+                )
+                return (
+                    MedicineProduct.objects.filter(id__in=fallback_ids, is_active=True)
+                    .select_related("formulation")
+                    .prefetch_related("packages")
+                    .order_by(preserved)
+                )
+            return common
         return qs
+
+    def _fallback_common_brand_ids(self) -> list:
+        """One clinic-common brand per prefix when is_common is unset on the catalog."""
+        table = MedicineProduct._meta.db_table
+        ids: list = []
+        seen: set = set()
+        with connection.cursor() as cursor:
+            for prefix in DEFAULT_BRAND_PREFIXES:
+                cursor.execute(
+                    f'SELECT id, brand_name FROM "{table}" '
+                    f'WHERE is_active AND brand_name ILIKE %s ESCAPE %s '
+                    f'ORDER BY brand_name LIMIT 8',
+                    [f"{prefix}%", "\\"],
+                )
+                picked = self._pick_default_brand_row(cursor.fetchall())
+                if picked and picked not in seen:
+                    seen.add(picked)
+                    ids.append(picked)
+        return ids
+
+    @staticmethod
+    def _pick_default_brand_row(rows: list[tuple]) -> object | None:
+        if not rows:
+            return None
+        preferred = []
+        secondary = []
+        acceptable = []
+        for drug_id, brand_name in rows:
+            label = (brand_name or "").lower()
+            if any(token in label for token in _AVOID_FORM_TOKENS):
+                continue
+            acceptable.append(drug_id)
+            if any(token in label for token in _PREFERRED_FORM_TOKENS):
+                preferred.append(drug_id)
+            elif any(token in label for token in _SECONDARY_FORM_TOKENS):
+                secondary.append(drug_id)
+        if preferred:
+            return preferred[0]
+        if secondary:
+            return secondary[0]
+        if acceptable:
+            return acceptable[0]
+        return rows[0][0]
 
     def _fallback_global_only_scores(self) -> dict[uuid.UUID, dict[str, float]]:
         scores: dict[uuid.UUID, dict[str, float]] = self._new_scores_dict()

@@ -9,6 +9,10 @@ status: approved
 
 # Changelog — consultations_core
 
+## 2026-12-24
+
+- `PrescriptionLine.generic_name_snapshot` stores catalog `composition_text` when a line is created from a `MedicineProduct`.
+
 ## 2026-06-27
 
 - Documentation First v2 structured docs

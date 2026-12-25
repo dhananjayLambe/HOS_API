@@ -78,6 +78,7 @@ const SUGGESTIONS_VISIBLE_CAP = 8;
 const MAX_PACKAGES = 4;
 const SUGGESTION_REFETCH_DEBOUNCE_MS = 350;
 const TOAST_DEDUPE_MS = 2000;
+const EMPTY_DIAGNOSIS_ITEMS: ConsultationSectionItem[] = [];
 
 /** When `true`, skip live search API (e.g. local backend without PostgreSQL / pg_trgm). */
 const FORCE_INVESTIGATION_SEARCH_STATIC =
@@ -175,10 +176,15 @@ export function InvestigationsSection() {
     toastDedupeRef.current.set(key, now);
     emit();
   }, []);
+  const notifyRef = useRef<(key: string, emit: () => void) => void>(() => {});
+  notifyRef.current = notify;
   const sectionCardRef = useRef<ConsultationSectionCardHandle>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const didLoadSuggestionsRef = useRef(false);
   const didShowSuggestionsErrorRef = useRef(false);
+  const lastFetchedSuggestionsKeyRef = useRef<string | null>(null);
+  const inFlightSuggestionsKeyRef = useRef<string | null>(null);
+  const suggestionsAbortRef = useRef<AbortController | null>(null);
   const {
     sectionItems,
     selectedDetail,
@@ -204,6 +210,7 @@ export function InvestigationsSection() {
   }, [registerSectionCardExpander]);
 
   const [query, setQuery] = useState("");
+  const [investigationsCardOpen, setInvestigationsCardOpen] = useState(false);
   const [highlightedResult, setHighlightedResult] = useState(0);
   const [recentlyAddedItemId, setRecentlyAddedItemId] = useState<string | null>(null);
   const [suggestions, setSuggestions] = useState<InvestigationSuggestionsResponse | null>(null);
@@ -268,13 +275,19 @@ export function InvestigationsSection() {
     selectionGuardRef.current = now;
     fn();
   }, []);
-  const selectedDiagnosis = sectionItems.diagnosis ?? [];
-  const suggestionsRefetchSignal = useDebouncedValue(
-    JSON.stringify({
-      diagnosis: selectedDiagnosis.map((item) => item.diagnosisKey ?? item.label).sort(),
-    }),
+  const selectedDiagnosis = sectionItems.diagnosis ?? EMPTY_DIAGNOSIS_ITEMS;
+  const suggestionsRefetchSignal = useMemo(
+    () =>
+      JSON.stringify({
+        diagnosis: selectedDiagnosis.map((item) => item.diagnosisKey ?? item.label).sort(),
+      }),
+    [selectedDiagnosis]
+  );
+  const debouncedSuggestionsRefetchSignal = useDebouncedValue(
+    suggestionsRefetchSignal,
     SUGGESTION_REFETCH_DEBOUNCE_MS
   );
+  const suggestionsSectionOpen = investigationsCardOpen;
 
   useEffect(() => {
     if (activeSectionKey !== "investigations") return;
@@ -363,42 +376,61 @@ export function InvestigationsSection() {
   }, []);
 
   useEffect(() => {
-    if (!encounterId) return;
+    return () => {
+      suggestionsAbortRef.current?.abort();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!encounterId || !suggestionsSectionOpen) return;
+
+    const fetchKey = `${encounterId}::${debouncedSuggestionsRefetchSignal}`;
+    if (lastFetchedSuggestionsKeyRef.current === fetchKey) return;
+    if (inFlightSuggestionsKeyRef.current === fetchKey) return;
+
+    if (
+      inFlightSuggestionsKeyRef.current &&
+      inFlightSuggestionsKeyRef.current !== fetchKey
+    ) {
+      suggestionsAbortRef.current?.abort();
+    }
+
     const ac = new AbortController();
-    let cancelled = false;
+    suggestionsAbortRef.current = ac;
+    inFlightSuggestionsKeyRef.current = fetchKey;
     setIsSuggestionsLoading(!didLoadSuggestionsRef.current);
     setSuggestionsError(null);
 
     fetchInvestigationSuggestions(encounterId, { signal: ac.signal })
       .then((payload) => {
-        if (cancelled) return;
+        if (ac.signal.aborted) return;
         setSuggestions(payload);
         setUseSuggestionsFallback(false);
+        setSuggestionsError(null);
         didLoadSuggestionsRef.current = true;
         didShowSuggestionsErrorRef.current = false;
+        lastFetchedSuggestionsKeyRef.current = fetchKey;
       })
       .catch((err) => {
-        if (cancelled) return;
-        if (err?.code === AxiosError.ERR_CANCELED) return;
+        if (ac.signal.aborted) return;
+        if (err?.code === AxiosError.ERR_CANCELED || err?.name === "CanceledError") return;
         setUseSuggestionsFallback(true);
         setSuggestionsError("Could not load live suggestions. Showing fallback recommendations.");
         if (!didShowSuggestionsErrorRef.current) {
-          notify("suggestions-fallback", () =>
+          notifyRef.current("suggestions-fallback", () =>
             toastRef.current.info("Live suggestions unavailable. Showing fallback recommendations.")
           );
           didShowSuggestionsErrorRef.current = true;
         }
+        lastFetchedSuggestionsKeyRef.current = fetchKey;
       })
       .finally(() => {
-        if (!cancelled) setIsSuggestionsLoading(false);
+        if (inFlightSuggestionsKeyRef.current === fetchKey) {
+          inFlightSuggestionsKeyRef.current = null;
+        }
+        if (!ac.signal.aborted) setIsSuggestionsLoading(false);
       });
-
-    return () => {
-      cancelled = true;
-      ac.abort();
-    };
-    // toastRef is stable; listing `toast` retriggers this effect on every render.
-  }, [encounterId, notify, suggestionsRefetchSignal]);
+  }, [encounterId, debouncedSuggestionsRefetchSignal, suggestionsSectionOpen]);
 
   const diagnosisKeys = useMemo(() => {
     return selectedDiagnosis.map((dx) => (dx.diagnosisKey ?? dx.label).toLowerCase());
@@ -1167,6 +1199,13 @@ export function InvestigationsSection() {
     sectionCardRef.current?.expand();
   }, [activateSection]);
 
+  const handleInvestigationsOpenChange = useCallback((open: boolean) => {
+    setInvestigationsCardOpen(open);
+    if (open) {
+      window.requestAnimationFrame(() => searchInputRef.current?.focus());
+    }
+  }, []);
+
   const incompleteCount = useMemo(
     () =>
       selectedItems.filter((item) => !evaluateSectionItemComplete("investigations", item)).length,
@@ -1208,11 +1247,7 @@ export function InvestigationsSection() {
         defaultOpen={false}
         validationError={sectionValidationErrors.investigations}
         titleRequired={isSectionMarkedRequired(consultationType, "investigations")}
-        onOpenChange={(open) => {
-          if (open) {
-            window.requestAnimationFrame(() => searchInputRef.current?.focus());
-          }
-        }}
+        onOpenChange={handleInvestigationsOpenChange}
       >
         <div className="space-y-3">
           <div className="consultation-section-search-row sticky top-0 z-[5] -mx-1 bg-card/95 px-1 pb-2 pt-0.5 backdrop-blur-sm dark:bg-card/95">

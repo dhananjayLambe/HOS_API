@@ -7,18 +7,19 @@ from typing import Any
 from medicines.models import MedicineProduct
 from medicines.services.autofill import build_autofill, load_master_cache
 from medicines.services.cache import (
+    HYBRID_SEARCH_TTL_SECONDS,
     HybridSuggestionEntry,
     get_cached_hybrid_suggestion_entries,
+    get_cached_suggestions,
+    hybrid_search_cache_key,
     hybrid_suggestion_cache_key,
     set_cached_hybrid_suggestion_entries,
+    set_cached_suggestions,
 )
 from medicines.services.ranking import MedicineRanker
 from medicines.services.search_engine import search_medicines
 from medicines.services.suggestion_engine import MedicineSuggestionEngine
 from shared.logging import LogModule, logger
-
-DEADLINE_SKIP_FTS_S = 0.15
-DEADLINE_NO_COLD_SUGGEST_S = 0.2
 
 
 def _display_name(drug: MedicineProduct) -> str:
@@ -37,9 +38,13 @@ def format_hybrid_result(drug: MedicineProduct, source: str, score: float) -> di
         "id": str(drug.id),
         "display_name": _display_name(drug),
         "brand_name": drug.brand_name,
+        "generic_name": drug.composition_text or None,
+        "composition": drug.composition_text or None,
         "strength": drug.strength_label or "",
         "drug_type": form_key,
         "formulation": form_payload,
+        "is_otc": drug.is_otc,
+        "prescription_required": drug.prescription_required,
         "source": source,
         "score": round(float(score), 4),
     }
@@ -51,11 +56,15 @@ def _hydrate_drugs(drug_ids: set[uuid.UUID]) -> dict[uuid.UUID, MedicineProduct]
     qs = (
         MedicineProduct.objects.filter(id__in=drug_ids, is_active=True)
         .select_related("formulation")
+        .prefetch_related("packages")
         .only(
             "id",
             "brand_name",
+            "composition_text",
             "strength_label",
             "formulation",
+            "is_otc",
+            "prescription_required",
         )
     )
     return {d.id: d for d in qs}
@@ -173,111 +182,40 @@ def run_hybrid(
         }
 
     mode = "hybrid_light" if len(q_norm) <= 2 else "hybrid_strong"
-    # Snapshot FTS eligibility at request start (same idea as when search ran in parallel).
-    include_fts = mode == "hybrid_strong" and (time.monotonic() - t0) <= DEADLINE_SKIP_FTS_S
+    search_cache_key = hybrid_search_cache_key(q_norm, cap)
+    cached_payload = get_cached_suggestions(search_cache_key)
+    if isinstance(cached_payload, dict) and "results" in cached_payload:
+        timing_ms = (time.monotonic() - t0) * 1000.0
+        meta = dict(cached_payload.get("meta") or {})
+        meta["mode"] = mode
+        meta["timing_ms"] = round(timing_ms, 2)
+        meta["cached"] = True
+        return {"results": cached_payload["results"], "meta": meta}
 
-    def task_search() -> list[tuple[MedicineProduct, float]]:
-        try:
-            return search_medicines(q_norm, include_fts=include_fts)
-        except Exception:
-            logger.exception(
-                "Hybrid medicine search failed; using suggestions merge only",
-                module=LogModule.PRESCRIPTION,
-                action="medicines.hybrid.search_failed",
-            )
-            return []
-
-    def task_suggestions() -> list[HybridSuggestionEntry]:
-        cached = get_cached_hybrid_suggestion_entries(cache_key)
-        if cached is not None:
-            return cached
-        if time.monotonic() - t0 > DEADLINE_NO_COLD_SUGGEST_S:
-            return []
-        engine = MedicineSuggestionEngine(
-            doctor_id=doctor_id,
-            patient_id=patient_id,
-            diagnosis_ids=diagnosis_ids,
-            symptom_ids=symptom_ids,
-            limit=cap,
+    include_fts = mode == "hybrid_strong"
+    try:
+        search_hits = search_medicines(q_norm, include_fts=include_fts, limit=cap)
+    except Exception:
+        logger.exception(
+            "Hybrid medicine search failed",
+            module=LogModule.PRESCRIPTION,
+            action="medicines.hybrid.search_failed",
         )
-        rows = engine.run_ranked_rows()
-        entries = _rows_to_cache_entries(rows)
-        set_cached_hybrid_suggestion_entries(cache_key, entries)
-        return entries
+        search_hits = []
 
-    # Same-thread DB access (TestCase + PostgreSQL safe). Run suggestions before search so
-    # DEADLINE_NO_COLD_SUGGEST_S is evaluated near t0; if search ran first, cold suggest
-    # would almost always be skipped and results could be empty.
-    sug_entries = task_suggestions()
-    search_hits = task_search()
-
-    all_ids: set[uuid.UUID] = set()
-    for drug, _ in search_hits:
-        all_ids.add(drug.id)
-    for e in sug_entries:
-        try:
-            all_ids.add(uuid.UUID(e["drug_id"]))
-        except (ValueError, TypeError):
-            pass
-
-    drugs_by_id = _hydrate_drugs(all_ids)
-
-    sug_entries = _filter_entries_by_brand_q(sug_entries, drugs_by_id, q_norm)
-
-    merged: dict[uuid.UUID, dict[str, Any]] = {}
-
-    for drug, search_norm in search_hits:
-        merged[drug.id] = {
-            "search_norm": float(search_norm),
-            "suggestion_norm": 0.0,
-            "dominant_signal": "global",
-            "drug": drug,
-        }
-
-    for e in sug_entries:
-        try:
-            did = uuid.UUID(e["drug_id"])
-        except (ValueError, TypeError):
-            continue
-        sn = float(e["score"])
-        dom = str(e["dominant_signal"])
-        drug = drugs_by_id.get(did)
-        if did in merged:
-            merged[did]["suggestion_norm"] = sn
-            merged[did]["dominant_signal"] = dom
-        else:
-            if not drug:
-                continue
-            merged[did] = {
-                "search_norm": 0.0,
-                "suggestion_norm": sn,
-                "dominant_signal": dom,
-                "drug": drug,
-            }
-
-    out_rows: list[tuple[MedicineProduct, float, str]] = []
-    for did, m in merged.items():
-        drug = m["drug"]
-        if drug is None:
-            drug = drugs_by_id.get(did)
-        if drug is None:
-            continue
-        sn = float(m["suggestion_norm"])
-        s_norm = float(m["search_norm"])
-        fs = MedicineRanker.hybrid_merge_score(s_norm, sn)
-        src = _resolve_source(s_norm, sn, str(m["dominant_signal"]))
-        out_rows.append((drug, fs, src))
-
-    out_rows.sort(key=lambda x: x[1], reverse=True)
+    drugs_by_id = _hydrate_drugs({drug.id for drug, _ in search_hits})
     master_cache = load_master_cache()
     results: list[dict[str, Any]] = []
-    for d, score, src in out_rows[:cap]:
-        row = format_hybrid_result(d, src, score)
-        row["autofill"] = build_autofill(d, master_cache=master_cache)
+    for drug, search_norm in search_hits[:cap]:
+        hydrated = drugs_by_id.get(drug.id) or drug
+        row = format_hybrid_result(hydrated, "search", float(search_norm))
+        row["autofill"] = build_autofill(hydrated, master_cache=master_cache)
         results.append(row)
 
     timing_ms = (time.monotonic() - t0) * 1000.0
-    return {
+    payload = {
         "results": results,
         "meta": {"mode": mode, "timing_ms": round(timing_ms, 2)},
     }
+    set_cached_suggestions(search_cache_key, payload, ttl_seconds=HYBRID_SEARCH_TTL_SECONDS)
+    return payload

@@ -1,8 +1,8 @@
 ---
 owner: medicines-team
 module: medicines
-version: 1.0
-last_updated: 2026-06-27
+version: 1.1
+last_updated: 2026-12-24
 reviewed_by: —
 status: draft
 ---
@@ -17,7 +17,7 @@ See [shared_docs](../../shared_docs/) for cross-app registries.
 ### `MedicineProduct`
 
 - **Source:** `medicines/models/product.py`
-- **Fields:** `id`, `code`, `brand_name`, `formulation`, `strength_label`, `strength_value`, `strength_unit`, `schedule_type`, `is_otc`, `is_common`, `is_active`, `search_vector`, `created_at`, `updated_at`
+- **Fields:** `id`, `code`, `brand_name`, `composition_text`, `formulation`, `strength_label`, `strength_value`, `strength_unit`, `schedule_type`, `is_otc`, `prescription_required`, `is_common`, `is_active`, `search_vector`, `created_at`, `updated_at`
 
 ### `StrengthUnitMaster`
 

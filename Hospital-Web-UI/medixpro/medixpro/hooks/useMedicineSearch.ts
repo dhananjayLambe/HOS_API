@@ -2,19 +2,11 @@
 
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import axios from "axios";
-import {
-  fetchMedicineHybrid,
-  fetchMedicineSuggestionsDirect,
-} from "@/lib/medicineHybridApi";
-import {
-  flattenMedicineSuggestions,
-  type MedicineSuggestionDrug,
-  type MedicineSuggestionsResponse,
-} from "@/lib/medicineSuggestionsApi";
+import { fetchMedicineHybrid } from "@/lib/medicineHybridApi";
+import { type MedicineSuggestionDrug } from "@/lib/medicineSuggestionsApi";
 import type { MedicineHybridResultRow } from "@/types/medicine";
 
-const SEARCH_DEBOUNCE_MS = 300;
-const DIAGNOSIS_DEBOUNCE_MS = 500;
+const SEARCH_DEBOUNCE_MS = 150;
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const CACHE_MAX_ENTRIES = 120;
 
@@ -38,7 +30,7 @@ function buildCacheKey(params: {
   consultationId: string | undefined;
   diagnosisKey: string;
   q: string;
-  mode: "suggestions" | "hybrid";
+  mode: "hybrid";
 }): string {
   return [
     params.doctorId,
@@ -86,7 +78,7 @@ function hybridRowToSuggestionDrug(row: MedicineHybridResultRow): MedicineSugges
     id: row.id,
     brand_name: row.brand_name,
     display_name: row.display_name,
-    generic_name: null,
+    generic_name: row.generic_name ?? row.composition ?? null,
     strength: row.strength || null,
     drug_type: row.drug_type,
     is_common: false,
@@ -121,27 +113,25 @@ export interface UseMedicineSearchResult {
   error: Error | null;
   reload: () => void;
   hybridMeta: { mode: string; timing_ms: number } | null;
-  /** True while a hybrid request is in flight (for skeleton / "Searching…"). */
+  /** True while a typed hybrid request is in flight (for skeleton / "Searching…"). */
   isHybridLoading: boolean;
 }
 
 /**
- * Empty search → suggestions API immediately (no debounce on empty).
- * Typing → debounced hybrid API.
- * In-memory cache (5m TTL), AbortController + monotonic requestId to avoid stale UI.
+ * Empty search → one hybrid suggestion request (doctor/patient/diagnosis defaults).
+ * Typing → debounced hybrid search.
+ * In-memory cache (5m TTL). Empty-query fetches are not aborted on re-render.
  */
 export function useMedicineSearch(options: UseMedicineSearchOptions): UseMedicineSearchResult {
   const debouncedTyping = useDebouncedValue(options.searchQuery, SEARCH_DEBOUNCE_MS);
-  const debouncedDiagnosisIds = useDebouncedValue(options.diagnosisIds, DIAGNOSIS_DEBOUNCE_MS);
 
-  /** Empty query updates immediately so suggestions prefetch without waiting 300ms. */
   const effectiveSearchQuery = useMemo(() => {
     const raw = options.searchQuery.trim();
     if (raw === "") return "";
     return debouncedTyping.trim();
   }, [options.searchQuery, debouncedTyping]);
 
-  const diagnosisIdsKey = useMemo(() => diagnosisKey(debouncedDiagnosisIds), [debouncedDiagnosisIds]);
+  const diagnosisIdsKey = useMemo(() => diagnosisKey(options.diagnosisIds), [options.diagnosisIds]);
 
   const [byId, setById] = useState<Record<string, MedicineSuggestionDrug>>({});
   const [chips, setChips] = useState<{ id: string; label: string }[]>([]);
@@ -153,11 +143,18 @@ export function useMedicineSearch(options: UseMedicineSearchOptions): UseMedicin
   const [reloadNonce, setReloadNonce] = useState(0);
 
   const requestIdRef = useRef(0);
+  const lastFetchedKeyRef = useRef<string | null>(null);
+  const inFlightKeyRef = useRef<string | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
-  const reload = useCallback(() => setReloadNonce((n) => n + 1), []);
+  const reload = useCallback(() => {
+    lastFetchedKeyRef.current = null;
+    setReloadNonce((n) => n + 1);
+  }, []);
 
   const doctorId = options.doctorId?.trim() || null;
-  const enabled = options.enabled !== false && Boolean(doctorId && options.patientId);
+  const enabled =
+    options.enabled !== false && Boolean(doctorId && options.patientId);
 
   const isHybridLoading = Boolean(
     loading && effectiveSearchQuery.length > 0
@@ -165,6 +162,10 @@ export function useMedicineSearch(options: UseMedicineSearchOptions): UseMedicin
 
   useEffect(() => {
     if (!enabled || !doctorId) {
+      abortRef.current?.abort();
+      abortRef.current = null;
+      inFlightKeyRef.current = null;
+      lastFetchedKeyRef.current = null;
       setById({});
       setChips([]);
       setLoading(false);
@@ -173,99 +174,94 @@ export function useMedicineSearch(options: UseMedicineSearchOptions): UseMedicin
       return;
     }
 
-    const ac = new AbortController();
-    setLoading(true);
-    setError(null);
-
+    const typed = options.searchQuery.trim();
     const q = effectiveSearchQuery;
-    const diagnosisIdsForApi =
-      debouncedDiagnosisIds.length > 0 ? debouncedDiagnosisIds : [];
+    if (typed && !q) {
+      setLoading(true);
+      return;
+    }
+
+    const diagnosisIdsForApi = options.diagnosisIds.length > 0 ? options.diagnosisIds : [];
     const limit = options.limit;
     const patientId = options.patientId ?? undefined;
     const consultationId = options.consultationId ?? undefined;
+    const cacheKey = buildCacheKey({
+      doctorId,
+      patientId,
+      consultationId,
+      diagnosisKey: diagnosisIdsKey,
+      q,
+      mode: "hybrid",
+    });
+
+    const cached = cacheGet(cacheKey);
+    if (cached) {
+      if (inFlightKeyRef.current && inFlightKeyRef.current !== cacheKey) {
+        abortRef.current?.abort();
+        abortRef.current = null;
+        inFlightKeyRef.current = null;
+      }
+      lastFetchedKeyRef.current = cacheKey;
+      setChips(cached.chips);
+      setById(cached.byId);
+      setHybridMeta(cached.hybridMeta);
+      setLoading(false);
+      setError(null);
+      return;
+    }
+
+    if (lastFetchedKeyRef.current === cacheKey || inFlightKeyRef.current === cacheKey) {
+      return;
+    }
+
+    abortRef.current?.abort();
+    const ac = new AbortController();
+    abortRef.current = ac;
+    inFlightKeyRef.current = cacheKey;
+    setLoading(true);
+    setError(null);
+
+    const myRequestId = ++requestIdRef.current;
 
     const run = async () => {
-      const myRequestId = ++requestIdRef.current;
-      const mode = q.length === 0 ? "suggestions" : "hybrid";
-      const cacheKey = buildCacheKey({
-        doctorId,
-        patientId,
-        consultationId,
-        diagnosisKey: diagnosisIdsKey,
-        q: q,
-        mode,
-      });
-
       try {
-        const cached = cacheGet(cacheKey);
-        if (cached) {
-          if (myRequestId !== requestIdRef.current) return;
-          setChips(cached.chips);
-          setById(cached.byId);
-          setHybridMeta(cached.hybridMeta);
-          setLoading(false);
-          return;
+        const res = await fetchMedicineHybrid(
+          {
+            doctorId,
+            patientId,
+            consultationId,
+            diagnosisIds: diagnosisIdsForApi,
+            limit,
+            q,
+          },
+          { signal: ac.signal }
+        );
+        if (myRequestId !== requestIdRef.current) return;
+        const nextById: Record<string, MedicineSuggestionDrug> = {};
+        const nextChips: { id: string; label: string }[] = [];
+        const seen = new Set<string>();
+        for (const row of res.results ?? []) {
+          if (!row?.id || seen.has(row.id)) continue;
+          seen.add(row.id);
+          const drug = hybridRowToSuggestionDrug(row);
+          nextById[row.id] = drug;
+          const label =
+            (row.display_name || row.brand_name || "").trim() || "Medicine";
+          nextChips.push({ id: row.id, label });
         }
-
-        if (q.length === 0) {
-          const data: MedicineSuggestionsResponse = await fetchMedicineSuggestionsDirect(
-            {
-              doctorId,
-              patientId,
-              consultationId,
-              diagnosisIds: diagnosisIdsForApi,
-              limit,
-            },
-            { signal: ac.signal }
-          );
-          if (myRequestId !== requestIdRef.current) return;
-          const flat = flattenMedicineSuggestions(data);
-          if (ac.signal.aborted) return;
-          setChips(flat.chips);
-          setById(flat.byId);
-          setHybridMeta(null);
-          cacheSet(cacheKey, {
-            chips: flat.chips,
-            byId: flat.byId,
-            hybridMeta: null,
-          });
-        } else {
-          const res = await fetchMedicineHybrid(
-            {
-              doctorId,
-              patientId,
-              consultationId,
-              diagnosisIds: diagnosisIdsForApi,
-              limit,
-              q,
-            },
-            { signal: ac.signal }
-          );
-          if (myRequestId !== requestIdRef.current) return;
-          const nextById: Record<string, MedicineSuggestionDrug> = {};
-          const nextChips: { id: string; label: string }[] = [];
-          const seen = new Set<string>();
-          for (const row of res.results ?? []) {
-            if (!row?.id || seen.has(row.id)) continue;
-            seen.add(row.id);
-            const drug = hybridRowToSuggestionDrug(row);
-            nextById[row.id] = drug;
-            const label =
-              (row.display_name || row.brand_name || "").trim() || "Medicine";
-            nextChips.push({ id: row.id, label });
-          }
-          if (ac.signal.aborted) return;
-          setChips(nextChips);
-          setById(nextById);
-          setHybridMeta(res.meta ?? null);
-          cacheSet(cacheKey, {
-            chips: nextChips,
-            byId: nextById,
-            hybridMeta: res.meta ?? null,
-          });
-        }
+        if (ac.signal.aborted) return;
+        setChips(nextChips);
+        setById(nextById);
+        setHybridMeta(res.meta ?? null);
+        cacheSet(cacheKey, {
+          chips: nextChips,
+          byId: nextById,
+          hybridMeta: res.meta ?? null,
+        });
+        lastFetchedKeyRef.current = cacheKey;
       } catch (e: unknown) {
         if (axios.isCancel(e)) return;
+        if (axios.isAxiosError(e) && e.code === "ERR_CANCELED") return;
         if (axios.isAxiosError(e) && e.response?.status === 403) {
           if (myRequestId === requestIdRef.current && !ac.signal.aborted) {
             setChips([]);
@@ -280,7 +276,11 @@ export function useMedicineSearch(options: UseMedicineSearchOptions): UseMedicin
           setById({});
           setHybridMeta(null);
         }
+        lastFetchedKeyRef.current = cacheKey;
       } finally {
+        if (inFlightKeyRef.current === cacheKey) {
+          inFlightKeyRef.current = null;
+        }
         if (myRequestId === requestIdRef.current && !ac.signal.aborted) {
           setLoading(false);
         }
@@ -288,10 +288,6 @@ export function useMedicineSearch(options: UseMedicineSearchOptions): UseMedicin
     };
 
     void run();
-
-    return () => {
-      ac.abort();
-    };
   }, [
     enabled,
     doctorId,
@@ -300,9 +296,15 @@ export function useMedicineSearch(options: UseMedicineSearchOptions): UseMedicin
     options.limit,
     effectiveSearchQuery,
     diagnosisIdsKey,
-    debouncedDiagnosisIds,
+    options.searchQuery,
     reloadNonce,
   ]);
+
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+    };
+  }, []);
 
   return {
     chips,

@@ -59,6 +59,10 @@ Buttons: Save Draft, End Consultation, Start New Visit, View Pre (popup)
 
 Confirmation popup → `consultation_completed` → lock encounter → PDF → S3 → WhatsApp (async)
 
+## Prescription medicines
+
+Doctors pick catalog products from `/api/medicines/hybrid/` and `/api/medicines/suggestions/`. Saving a catalog line snapshots brand, salt (`composition_text`), strength, and formulation onto `PrescriptionLine`.
+
 ## Investigation handoff
 
 Doctor orders investigation → status `ordered` → `POST /api/diagnostics/orders/create-from-consultation/` creates commercial order in diagnostics_engine.

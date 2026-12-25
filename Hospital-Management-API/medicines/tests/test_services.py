@@ -27,7 +27,7 @@ class SuggestionCacheKeyTests(TestCase):
             12,
         )
         self.assertIn(":limit:12", key)
-        self.assertTrue(key.startswith("med_suggest_v2:"))
+        self.assertTrue(key.startswith("med_suggest_v4:"))
 
     def test_hybrid_suggestion_cache_key_uses_v2_prefix(self):
         key = hybrid_suggestion_cache_key(
@@ -36,7 +36,7 @@ class SuggestionCacheKeyTests(TestCase):
             "np",
             10,
         )
-        self.assertTrue(key.startswith("med_hybrid_v2:"))
+        self.assertTrue(key.startswith("med_hybrid_v4:"))
 
 
 class SearchEngineLargeCatalogTests(TestCase):
@@ -71,6 +71,121 @@ class SearchEngineLargeCatalogTests(TestCase):
 
     def test_max_candidates_constant_documented(self):
         self.assertEqual(MAX_CANDIDATES, 50)
+
+    def test_salt_search_keeps_high_similarity_brand(self):
+        form = FormulationMaster.objects.create(name="salt-form")
+        for i in range(MAX_CANDIDATES + 10):
+            MedicineProduct.objects.create(
+                code=f"SALT{i:05d}",
+                brand_name=f"1-Combo {i} Tablet",
+                composition_text="Chlorpheniramine + Paracetamol + Phenylephrine",
+                formulation=form,
+                is_active=True,
+            )
+        target = MedicineProduct.objects.create(
+            code="SALT-CROCIN",
+            brand_name="Crocin 500 Tablet",
+            composition_text="Paracetamol (500mg)",
+            formulation=form,
+            is_active=True,
+        )
+        hits = search_medicines("paracetamol", include_fts=True)
+        ids = [drug.id for drug, _ in hits]
+        self.assertIn(target.id, ids)
+
+    def test_fuzzy_typo_matches_brand_prefix_miss(self):
+        form = FormulationMaster.objects.create(name="fuzzy-form")
+        target = MedicineProduct.objects.create(
+            code="FUZ-CROCIN",
+            brand_name="Crocin 500 Tablet",
+            composition_text="Paracetamol (500mg)",
+            formulation=form,
+            is_active=True,
+        )
+        hits = search_medicines("crocn", include_fts=True)
+        ids = [drug.id for drug, _ in hits]
+        self.assertIn(target.id, ids)
+        self.assertEqual(hits[0][0].id, target.id)
+
+    def test_short_prefix_ranks_frequent_brand_ahead_of_alpha(self):
+        form = FormulationMaster.objects.create(name="prefix-rank-form")
+        for i, brand in enumerate(
+            [
+                "Croace Tablet",
+                "Croakoff Syrup",
+                "Crobala Tablet",
+                "Croban Tablet",
+                "Crobeta Tablet",
+                "Crobinex Cream",
+            ]
+        ):
+            MedicineProduct.objects.create(
+                code=f"PRE-{i:03d}",
+                brand_name=brand,
+                formulation=form,
+                is_active=True,
+            )
+        crocin_ids = []
+        for i in range(4):
+            drug = MedicineProduct.objects.create(
+                code=f"PRE-CROCIN-{i}",
+                brand_name=f"Crocin {500 + i} Tablet",
+                composition_text="Paracetamol",
+                formulation=form,
+                is_active=True,
+            )
+            crocin_ids.append(drug.id)
+        hits = search_medicines("cro", include_fts=True, limit=6)
+        ids = [drug.id for drug, _ in hits]
+        self.assertTrue(
+            any(drug_id in ids for drug_id in crocin_ids),
+            msg="Short prefix cro should surface Crocin instead of only earlier cro* brands",
+        )
+        self.assertTrue((hits[0][0].brand_name or "").lower().startswith("crocin"))
+
+    def test_fuzzy_typo_matches_salt(self):
+        form = FormulationMaster.objects.create(name="fuzzy-salt-form")
+        target = MedicineProduct.objects.create(
+            code="FUZ-PARA",
+            brand_name="Dolo 650 Tablet",
+            composition_text="Paracetamol (650mg)",
+            formulation=form,
+            is_active=True,
+        )
+        hits = search_medicines("parcetamol", include_fts=True)
+        ids = [drug.id for drug, _ in hits]
+        self.assertIn(target.id, ids)
+        self.assertTrue((hits[0][0].composition_text or "").lower().startswith("paracetamol"))
+
+    def test_fuzzy_transposition_matches_later_brand_token(self):
+        form = FormulationMaster.objects.create(name="fuzzy-ointment-form")
+        target = MedicineProduct.objects.create(
+            code="FUZ-OINT",
+            brand_name="Tcs Ointment",
+            composition_text="Mupirocin",
+            formulation=form,
+            is_active=True,
+        )
+        hits = search_medicines("oitnment", include_fts=True)
+        ids = [drug.id for drug, _ in hits]
+        self.assertIn(target.id, ids)
+        partial_hits = search_medicines("oitn", include_fts=True)
+        self.assertIn(target.id, [drug.id for drug, _ in partial_hits])
+        near_hits = search_medicines("oitnme", include_fts=True)
+        self.assertIn(target.id, [drug.id for drug, _ in near_hits])
+
+    def test_fuzzy_extra_letter_matches_brand(self):
+        form = FormulationMaster.objects.create(name="fuzzy-extra-form")
+        target = MedicineProduct.objects.create(
+            code="FUZ-ACLOBAT",
+            brand_name="Aclobat Cream",
+            composition_text="Clobetasol",
+            formulation=form,
+            is_active=True,
+        )
+        hits = search_medicines("aclobayt", include_fts=True)
+        ids = [drug.id for drug, _ in hits]
+        self.assertIn(target.id, ids)
 
 
 class MedicineRankerTests(TestCase):
@@ -109,16 +224,19 @@ class MedicineSuggestionEngineTests(TestCase):
             code="SUGA",
             brand_name="Alpha",
             formulation=self.form,
+            is_common=True,
         )
         self.drug_b = MedicineProduct.objects.create(
             code="SUGB",
             brand_name="Beta",
             formulation=self.form,
+            is_common=True,
         )
         self.drug_c = MedicineProduct.objects.create(
             code="SUGC",
             brand_name="Gamma",
             formulation=self.form,
+            is_common=True,
         )
         DoctorMedicineUsage.objects.create(
             doctor=self.user,
@@ -130,6 +248,21 @@ class MedicineSuggestionEngineTests(TestCase):
             drug=self.drug_b,
             usage_count=10,
         )
+
+    def test_empty_history_falls_back_to_default_brand_prefixes(self):
+        form = FormulationMaster.objects.create(name="fallback-form")
+        MedicineProduct.objects.filter(is_common=True).update(is_common=False)
+        target = MedicineProduct.objects.create(
+            code="FALLBACK-CROCIN",
+            brand_name="Crocin 650 Tablet",
+            formulation=form,
+            is_active=True,
+            is_common=False,
+        )
+        engine = MedicineSuggestionEngine(doctor_id=self.user.id, limit=12)
+        rows = engine.run_ranked_rows()
+        ids = [row["drug"].id for row in rows]
+        self.assertIn(target.id, ids)
 
     def test_doctor_history_orders_quick_suggestions(self):
         engine = MedicineSuggestionEngine(doctor_id=self.user.id, limit=10)
@@ -227,6 +360,12 @@ class MedicineSuggestionEngineTests(TestCase):
             first_name="N",
             last_name="D",
         )
+        MedicineProduct.objects.create(
+            code="SUGNEW",
+            brand_name="Common Fallback",
+            formulation=self.form,
+            is_common=True,
+        )
         engine = MedicineSuggestionEngine(doctor_id=lone.id, limit=10)
         out = engine.run()
         self.assertGreater(len(out["quick_suggestions"]), 0)
@@ -292,6 +431,7 @@ class MedicineSuggestionsAPITests(TestCase):
             code="API1",
             brand_name="Apidra",
             formulation=self.form,
+            is_common=True,
         )
         DoctorMedicineUsage.objects.create(
             doctor=self.user,

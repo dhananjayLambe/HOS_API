@@ -439,110 +439,6 @@ export function getRouteBodySiteSuggestionChips(doseUnitId: string | undefined):
   return all;
 }
 
-/** Drives smart default frequency when adding from catalog (mock / future API). */
-type DrugCategory = "antibiotic" | "painkiller" | "chronic" | "syrup" | "generic";
-
-function defaultFrequencyForCategory(cat: DrugCategory | undefined): {
-  frequency_id: string;
-  is_prn: boolean;
-} {
-  switch (cat) {
-    case "antibiotic":
-      return { frequency_id: "BD", is_prn: false };
-    case "painkiller":
-      return { frequency_id: "SOS", is_prn: true };
-    case "chronic":
-      return { frequency_id: "OD", is_prn: false };
-    case "syrup":
-      return { frequency_id: "TDS", is_prn: false };
-    default:
-      return { frequency_id: "BD", is_prn: false };
-  }
-}
-
-/** Optional catalog metadata for static medicine ids (local demo data). */
-const MEDICINE_CATALOG: Record<
-  string,
-  {
-    strength?: string;
-    generic_name?: string;
-    composition?: string;
-    dose_unit_id?: string;
-    drug_category?: DrugCategory;
-  }
-> = {
-  paracetamol: {
-    strength: "500mg",
-    generic_name: "Paracetamol",
-    composition: "Paracetamol 500mg",
-    dose_unit_id: "tablet",
-    drug_category: "painkiller",
-  },
-  ibuprofen: {
-    strength: "200mg",
-    generic_name: "Ibuprofen",
-    composition: "Ibuprofen 200mg",
-    dose_unit_id: "tablet",
-    drug_category: "painkiller",
-  },
-  amoxicillin: {
-    strength: "500mg",
-    generic_name: "Amoxicillin",
-    composition: "Amoxicillin trihydrate 500mg",
-    dose_unit_id: "tablet",
-    drug_category: "antibiotic",
-  },
-  omeprazole: {
-    strength: "20mg",
-    generic_name: "Omeprazole",
-    composition: "Omeprazole 20mg",
-    dose_unit_id: "tablet",
-    drug_category: "generic",
-  },
-  cetirizine: {
-    strength: "10mg",
-    generic_name: "Cetirizine",
-    composition: "Cetirizine 10mg",
-    dose_unit_id: "tablet",
-    drug_category: "syrup",
-  },
-  metformin: {
-    strength: "500mg",
-    generic_name: "Metformin",
-    composition: "Metformin hydrochloride 500mg",
-    dose_unit_id: "tablet",
-    drug_category: "chronic",
-  },
-  amlodipine: {
-    strength: "5mg",
-    generic_name: "Amlodipine",
-    composition: "Amlodipine besylate 5mg",
-    dose_unit_id: "tablet",
-    drug_category: "chronic",
-  },
-  azithromycin: {
-    strength: "500mg",
-    generic_name: "Azithromycin",
-    composition: "Azithromycin 500mg",
-    dose_unit_id: "tablet",
-    drug_category: "antibiotic",
-  },
-  dolo: {
-    strength: "650mg",
-    generic_name: "Paracetamol",
-    composition: "Paracetamol 650mg",
-    dose_unit_id: "tablet",
-    drug_category: "painkiller",
-  },
-  crocin: {
-    strength: "500mg",
-    generic_name: "Paracetamol",
-    composition: "Paracetamol 500mg",
-    dose_unit_id: "tablet",
-    drug_category: "painkiller",
-  },
-};
-
 export function formatMedicineLabel(name: string, strength?: string): string {
   const s = strength?.trim();
   if (!s) return name.trim();
@@ -777,44 +673,27 @@ export function buildDefaultMedicinePrescription(
   drugId: string,
   label: string
 ): MedicinePrescriptionDetail {
-  const meta = MEDICINE_CATALOG[drugId];
-  const strength = meta?.strength ?? strengthFromLabel(label);
+  const strength = strengthFromLabel(label);
   const displayPieces = label.split("(");
   const nameOnly = displayPieces[0]?.trim() ?? label;
-  const freq = defaultFrequencyForCategory(meta?.drug_category);
-  let frequency_pattern_morning = true;
-  let frequency_pattern_afternoon = false;
-  let frequency_pattern_night = true;
-  let frequency_custom_text = "1-0-1";
-  if (freq.frequency_id === "SOS" || freq.frequency_id === "STAT") {
-    frequency_pattern_morning = false;
-    frequency_pattern_afternoon = false;
-    frequency_pattern_night = false;
-    frequency_custom_text = "";
-  } else {
-    const slots = slotsFromPrimaryChipId(freq.frequency_id);
-    frequency_pattern_morning = slots.morning;
-    frequency_pattern_afternoon = slots.afternoon;
-    frequency_pattern_night = slots.night;
-    frequency_custom_text = patternStringFromSlots(slots.morning, slots.afternoon, slots.night);
-  }
+  const slots = slotsFromPrimaryChipId("BD");
   return {
     drug_id: drugId,
     strength_label: strength,
-    generic_name: meta?.generic_name ?? nameOnly,
-    composition: meta?.composition ?? label,
+    generic_name: nameOnly,
+    composition: label,
     dose_value: 1,
-    dose_unit_id: meta?.dose_unit_id ?? "tablet",
+    dose_unit_id: "tablet",
     dose_is_custom: false,
     dose_custom_text: "",
     route_id: "oral",
     route_body_site: "",
-    frequency_id: freq.frequency_id,
+    frequency_id: "BD",
     frequency_ui_mode: "standard",
-    frequency_pattern_morning,
-    frequency_pattern_afternoon,
-    frequency_pattern_night,
-    frequency_custom_text,
+    frequency_pattern_morning: slots.morning,
+    frequency_pattern_afternoon: slots.afternoon,
+    frequency_pattern_night: slots.night,
+    frequency_custom_text: patternStringFromSlots(slots.morning, slots.afternoon, slots.night),
     duration_value: 5,
     duration_unit: "days",
     duration_special: undefined,
@@ -822,7 +701,7 @@ export function buildDefaultMedicinePrescription(
     duration_custom_text: "",
     timing: ["after_food"],
     instructions: "",
-    is_prn: freq.is_prn,
+    is_prn: false,
     is_stat: false,
     is_chronic: false,
   };

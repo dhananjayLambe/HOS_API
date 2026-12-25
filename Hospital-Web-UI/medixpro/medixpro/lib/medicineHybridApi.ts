@@ -11,7 +11,7 @@ export type MedicineSuggestionsParams = {
 };
 
 export type MedicineHybridParams = MedicineSuggestionsParams & {
-  q: string;
+  q?: string;
 };
 
 /**
@@ -65,7 +65,7 @@ export async function fetchMedicineHybrid(
     consultation_id: args.consultationId ?? undefined,
     diagnosis_ids: args.diagnosisIds?.length ? args.diagnosisIds : undefined,
     limit: args.limit,
-    q: args.q.trim(),
+    q: (args.q ?? "").trim(),
   });
   const res = await backendAxiosClient.get<MedicineHybridResponse>(
     `medicines/hybrid/?${qs}`,

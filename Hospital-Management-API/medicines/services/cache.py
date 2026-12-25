@@ -4,9 +4,11 @@ from typing import Any, TypedDict
 
 from django.core.cache import cache
 
-SUGGESTION_CACHE_PREFIX = "med_suggest_v2"
-HYBRID_SUGGESTION_CACHE_PREFIX = "med_hybrid_v2"
+SUGGESTION_CACHE_PREFIX = "med_suggest_v4"
+HYBRID_SUGGESTION_CACHE_PREFIX = "med_hybrid_v4"
+HYBRID_SEARCH_CACHE_PREFIX = "med_hybrid_search_v4"
 DEFAULT_TTL_SECONDS = 8 * 60  # 8 minutes
+HYBRID_SEARCH_TTL_SECONDS = 60
 
 
 def suggestion_cache_key(
@@ -31,6 +33,11 @@ def hybrid_suggestion_cache_key(
     diag_part = ",".join(sorted(diagnosis_ids))
     h = hashlib.sha256(diag_part.encode("utf-8")).hexdigest()[:16]
     return f"{HYBRID_SUGGESTION_CACHE_PREFIX}:{doctor_id}:{h}:{patient_key}:limit:{limit}"
+
+
+def hybrid_search_cache_key(q_norm: str, limit: int) -> str:
+    digest = hashlib.sha256(q_norm.encode("utf-8")).hexdigest()[:20]
+    return f"{HYBRID_SEARCH_CACHE_PREFIX}:{digest}:limit:{limit}"
 
 
 def get_cached_suggestions(key: str) -> Any | None:

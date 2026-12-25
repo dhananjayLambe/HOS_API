@@ -96,6 +96,8 @@ import { flushConsultationAutosave } from "@/lib/consultation-autosave";
 import type { MainSectionId } from "@/lib/consultation-workflow";
 import { isSectionMarkedRequired } from "@/lib/consultation-workflow";
 
+const EMPTY_DIAGNOSIS_IDS: string[] = [];
+
 function useDebouncedValue<T>(value: T, delay: number): T {
   const [debounced, setDebounced] = useState(value);
   useEffect(() => {
@@ -158,16 +160,17 @@ export function ConsultationSection({
   const [drawerInitialValue, setDrawerInitialValue] = useState("");
   const [inlineSearch, setInlineSearch] = useState("");
   const [highlightedSuggestionIndex, setHighlightedSuggestionIndex] = useState(-1);
-  const inlineSearchDebounced = useDebouncedValue(inlineSearch, 300);
+  const [sectionOpen, setSectionOpen] = useState(defaultOpen);
+  const inlineSearchDebounced = useDebouncedValue(inlineSearch, 150);
 
   const medicineSearch = useMedicineSearch({
     doctorId: medicineApiContext?.doctorId ?? null,
     patientId: medicineApiContext?.patientId ?? null,
     consultationId: medicineApiContext?.consultationId ?? null,
-    diagnosisIds: medicineApiContext?.diagnosisIds ?? [],
+    diagnosisIds: medicineApiContext?.diagnosisIds ?? EMPTY_DIAGNOSIS_IDS,
     searchQuery: type === "medicines" ? inlineSearch : "",
     limit: 12,
-    enabled: Boolean(type === "medicines" && medicineApiContext),
+    enabled: Boolean(type === "medicines" && medicineApiContext && sectionOpen),
   });
 
   const effectiveSuggestionChips = medicineApiContext
@@ -627,6 +630,7 @@ export function ConsultationSection({
         incompleteCount={incompleteCount}
         validationError={sectionValidationErrors[type as MainSectionId]}
         titleRequired={isSectionMarkedRequired(consultationType, type as MainSectionId)}
+        onOpenChange={setSectionOpen}
       >
         <div className="space-y-3">
           {/* Row 1: Optional left chip + Search bar + Add New — sticky within section while scrolling */}

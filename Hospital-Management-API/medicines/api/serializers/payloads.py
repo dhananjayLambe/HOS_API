@@ -41,10 +41,13 @@ def drug_to_payload(
         "id": str(drug.id),
         "brand_name": drug.brand_name,
         "display_name": _display_name(drug),
-        "generic_name": None,
+        "generic_name": (drug.composition_text or None),
+        "composition": (drug.composition_text or None),
         "strength": drug.strength_label,
         "drug_type": formulation.name if formulation else None,
         "is_common": drug.is_common,
+        "is_otc": drug.is_otc,
+        "prescription_required": drug.prescription_required,
         "formulation": (
             {"id": str(formulation.id), "name": formulation.name} if formulation else None
         ),

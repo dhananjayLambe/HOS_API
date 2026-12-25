@@ -10,6 +10,7 @@ from medicines.models import MedicineProduct
 DOSE_UNIT_MAP: dict[str, str] = {
     # Oral solids / liquids (aligns with MedixPro dose_unit_id where possible)
     "tablet": "tablet",
+    "capsule": "capsule",
     "syrup": "ml",
     "supplement": "tablet",
     "other": "tablet",
@@ -25,6 +26,8 @@ DOSE_UNIT_MAP: dict[str, str] = {
     "ointment": "gm",
     "gel": "gm",
     "drop": "drops",
+    "spray": "spray",
+    "lotion": "gm",
     # Rectal / vaginal
     "suppository": "suppository",
 }
@@ -32,6 +35,7 @@ DOSE_UNIT_MAP: dict[str, str] = {
 # (route_code for RouteMaster lookup, fallback display label)
 ROUTE_MAP: dict[str, tuple[str, str]] = {
     "tablet": ("oral", "Oral"),
+    "capsule": ("oral", "Oral"),
     "syrup": ("oral", "Oral"),
     "supplement": ("oral", "Oral"),
     "other": ("oral", "Oral"),
@@ -44,11 +48,14 @@ ROUTE_MAP: dict[str, tuple[str, str]] = {
     "ointment": ("topical", "Topical"),
     "gel": ("topical", "Topical"),
     "drop": ("topical", "Drops"),
+    "spray": ("topical", "Spray"),
+    "lotion": ("topical", "Topical"),
     "suppository": ("rectal", "Rectal"),
 }
 
 INSTRUCTION_MAP: dict[str, list[str]] = {
     "tablet": ["Take after meals"],
+    "capsule": ["Take after meals"],
     "syrup": ["Shake well before use"],
     "supplement": ["Take as directed on the label"],
     "other": ["Use as directed"],
@@ -60,6 +67,8 @@ INSTRUCTION_MAP: dict[str, list[str]] = {
     "ointment": ["Apply on affected area"],
     "gel": ["Apply on affected area"],
     "drop": ["Use as directed for the affected eye or ear"],
+    "spray": ["Use as directed"],
+    "lotion": ["Apply on affected area"],
     "suppository": ["Use as directed"],
 }
 
@@ -127,8 +136,24 @@ def resolve_effective_drug_type(drug: MedicineProduct) -> str:
         if re.search(r"\btablet\b|\btab\b", text_blob):
             return "tablet"
         if re.search(r"\bcapsule\b|\bcap\b", text_blob):
-            return "tablet"
+            return "capsule"
         return None
+
+    package_type = ""
+    pack_unit = ""
+    try:
+        packages = getattr(drug, "packages", None)
+        package = None
+        if packages is not None:
+            package = next((row for row in packages.all() if getattr(row, "is_primary", False)), None)
+            if package is None:
+                package = packages.first()
+        if package is not None:
+            package_type = (getattr(package, "package_type", None) or "").strip().lower()
+            pack_unit = (getattr(package, "pack_unit", None) or "").strip().lower()
+    except Exception:
+        package_type = ""
+        pack_unit = ""
 
     if form_name in DOSE_UNIT_MAP and form_name not in ("tablet", "other", ""):
         return form_name
@@ -136,6 +161,12 @@ def resolve_effective_drug_type(drug: MedicineProduct) -> str:
     inferred = infer_when_generic_row()
     if inferred is not None:
         return inferred
+    if pack_unit == "ml" and "drop" not in text_blob and "injection" not in text_blob:
+        return "syrup"
+    if package_type in {"bottle", "pump bottle"} and "drop" not in text_blob:
+        return "syrup"
+    if package_type == "tube":
+        return "ointment"
     if form_name in DOSE_UNIT_MAP:
         return form_name
     return "other"

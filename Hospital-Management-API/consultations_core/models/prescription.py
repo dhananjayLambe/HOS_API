@@ -640,7 +640,8 @@ class PrescriptionLine(models.Model):
 
             drug = self.drug
             self.drug_name_snapshot = drug.brand_name
-            self.generic_name_snapshot = None
+            composition = (getattr(drug, "composition_text", None) or "").strip()
+            self.generic_name_snapshot = composition[:255] if composition else None
             self.strength_snapshot = drug.strength_label
             self.formulation_snapshot = drug.formulation.name
 

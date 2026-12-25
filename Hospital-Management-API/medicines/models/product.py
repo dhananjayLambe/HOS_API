@@ -14,7 +14,12 @@ class MedicineProduct(models.Model):
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     code = models.CharField(max_length=50, unique=True)
-    brand_name = models.CharField(max_length=255, db_index=True)
+    brand_name = models.CharField(max_length=512, db_index=True)
+    composition_text = models.TextField(
+        blank=True,
+        default="",
+        help_text="Salt composition or OTC key ingredients, stored as catalog text.",
+    )
     formulation = models.ForeignKey(
         FormulationMaster,
         on_delete=models.PROTECT,
@@ -57,6 +62,10 @@ class MedicineProduct(models.Model):
     )
     schedule_type = models.CharField(max_length=20, blank=True, null=True)
     is_otc = models.BooleanField(default=False)
+    prescription_required = models.BooleanField(
+        default=False,
+        help_text="True when the catalog row requires a prescription.",
+    )
     is_common = models.BooleanField(
         default=False,
         db_index=True,
@@ -71,8 +80,19 @@ class MedicineProduct(models.Model):
         ordering = ["brand_name"]
         indexes = [
             GinIndex(fields=["search_vector"]),
+            GinIndex(
+                fields=["brand_name"],
+                name="medicines_m_brand_trgm_gin",
+                opclasses=["gin_trgm_ops"],
+            ),
+            GinIndex(
+                fields=["composition_text"],
+                name="medicines_m_comp_trgm_gin",
+                opclasses=["gin_trgm_ops"],
+            ),
             models.Index(fields=["is_active", "brand_name"]),
             models.Index(fields=["is_active", "is_common", "brand_name"]),
+            models.Index(fields=["is_active", "is_otc"]),
         ]
 
     def clean(self):
@@ -83,6 +103,7 @@ class MedicineProduct(models.Model):
         self.brand_name = self.brand_name.strip()
         if self.strength_label:
             self.strength_label = self.strength_label.strip()
+        self.composition_text = (self.composition_text or "").strip()
         has_value = self.strength_value is not None
         has_unit = self.strength_unit_id is not None
         if has_value and not has_unit:
@@ -99,7 +120,10 @@ class MedicineProduct(models.Model):
         self.full_clean()
         super().save(*args, **kwargs)
         type(self).objects.filter(pk=self.pk).update(
-            search_vector=SearchVector("brand_name", weight="A")
+            search_vector=(
+                SearchVector("brand_name", weight="A")
+                + SearchVector("composition_text", weight="B")
+            )
         )
 
     def delete(self, *args, **kwargs):

@@ -29,6 +29,17 @@ hos-development build → UAT image validation → same image promoted to produc
 
 ## Development
 
+To start Colima, host PostgreSQL, the backend stack, and the frontend together:
+
+```bash
+cd /path/to/HOS_API
+./dev-envstart.sh
+```
+
+That script starts Docker if needed, checks PostgreSQL on `localhost:5432`, then runs the backend and frontend deploy scripts. Redis, Celery, API, and Nginx come up with the backend. RabbitMQ is not used.
+
+Backend only:
+
 ```bash
 cd /path/to/HOS_API/Hospital-Management-API
 cp .env.development.example .env.development
