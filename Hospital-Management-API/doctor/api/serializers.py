@@ -855,15 +855,9 @@ class DigitalSignatureUploadSerializer(serializers.ModelSerializer):
         digital_signature_file = data.get("digital_signature")
 
         if digital_signature_file:
-            # File size validation (2MB limit, same as PAN/Aadhaar)
-            if digital_signature_file.size > 2 * 1024 * 1024:
-                raise serializers.ValidationError({"digital_signature": "Digital signature file size should be under 2MB."})
+            from doctor.utils.signature_image import validate_signature_png_upload
 
-            # File type validation (same as PAN/Aadhaar)
-            valid_extensions = ['pdf', 'jpg', 'jpeg', 'png']
-            ext = digital_signature_file.name.split('.')[-1].lower()
-            if ext not in valid_extensions:
-                raise serializers.ValidationError({"digital_signature": "Only PDF, JPG, JPEG, PNG files are allowed."})
+            validate_signature_png_upload(digital_signature_file)
 
         return data
 

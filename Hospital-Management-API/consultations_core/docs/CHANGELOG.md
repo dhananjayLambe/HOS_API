@@ -13,6 +13,9 @@ status: approved
 
 - Prescription PDF header uses subtle BiggCare purple branding: clinic and doctor names in `#512080`, white header background, black supporting details, and a thin `#BBA4D2` divider. Layout and remaining prescription content are unchanged.
 - Prescription header clinic address now shows street/locality and city only. State and pincode are omitted.
+- Generated prescriptions show the doctor's uploaded PNG signature above the doctor name when a valid signature is stored. The underscore placeholder remains when no signature is available.
+- Prescription PDFs show a small "Digitally Generated Prescription" indicator and the footer now states that the prescription was generated electronically through BiggCare AI EMR. No QR or cryptographic verification is claimed.
+- Prescription PDFs show the existing prescription PNR on a left-aligned row immediately after the patient and date line.
 
 ## 2026-12-26
 

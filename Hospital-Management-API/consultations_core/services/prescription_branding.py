@@ -47,8 +47,42 @@ def get_prescription_brand_logo_src() -> str:
     return f"data:image/png;base64,{encoded}"
 
 
+def get_prescription_signature_src(summary: dict) -> str:
+    """Return a PNG data URI for the doctor's stored signature, or empty if unavailable."""
+    consultation_id = (summary.get("meta") or {}).get("consultation_id")
+    if not consultation_id:
+        return ""
+    try:
+        from consultations_core.models.consultation import Consultation
+        from doctor.utils.signature_image import is_valid_signature_png_bytes
+
+        consultation = Consultation.objects.select_related(
+            "encounter__doctor__kyc_status"
+        ).get(id=consultation_id)
+        doctor = getattr(consultation.encounter, "doctor", None)
+        kyc_status = getattr(doctor, "kyc_status", None) if doctor is not None else None
+        signature = getattr(kyc_status, "digital_signature", None) if kyc_status is not None else None
+        if not signature:
+            return ""
+        with signature.open("rb") as signature_file:
+            data = signature_file.read()
+        if not is_valid_signature_png_bytes(data):
+            return ""
+        encoded = base64.b64encode(data).decode("ascii")
+        return f"data:image/png;base64,{encoded}"
+    except Exception:
+        logger.warning(
+            "prescription_signature_unavailable",
+            module=LogModule.PRESCRIPTION,
+            action="prescription.signature.unavailable",
+            metadata={"consultation_id": str(consultation_id)},
+        )
+        return ""
+
+
 def with_prescription_branding(summary: dict) -> dict:
-    """Attach brand_logo_src without changing clinical summary fields."""
+    """Attach brand_logo_src and signature_src without changing clinical summary fields."""
     branded = dict(summary)
     branded["brand_logo_src"] = get_prescription_brand_logo_src()
+    branded["signature_src"] = get_prescription_signature_src(summary)
     return branded

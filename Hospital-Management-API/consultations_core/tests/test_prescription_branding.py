@@ -75,7 +75,7 @@ def _sample_prescription_summary():
             {"text": "Increase dietary fiber intake"},
         ],
         "follow_up": {"date_display": "As advised"},
-        "prescription": {"is_cancelled": False},
+        "prescription": {"is_cancelled": False, "pnr": "261226-KLH-000123-RX1"},
     }
 
 
@@ -109,8 +109,14 @@ class PrescriptionBrandingTests(SimpleTestCase):
         self.assertIn("data:image/png;base64,", html)
         self.assertIn("___________________", html)
         self.assertIn("Consultant Physician", html)
-        self.assertIn("This is a computer-generated prescription. Valid if digitally verified.", html)
+        self.assertIn("This prescription was generated electronically through BiggCare AI EMR.", html)
+        self.assertIn("Digitally Generated Prescription", html)
+        self.assertIn("Issued through BiggCare AI EMR", html)
+        self.assertIn("<b>PNR:</b> 261226-KLH-000123-RX1", html)
+        self.assertNotIn("Valid if digitally verified.", html)
         self.assertNotIn("Digitally Signed", html)
+        self.assertNotIn("Verified prescription", html)
+        self.assertNotIn("Digitally authenticated", html)
 
         from weasyprint import HTML
 

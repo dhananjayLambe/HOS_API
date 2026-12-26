@@ -39,13 +39,13 @@ def aadhar_card_upload_path(instance, filename):
 def digital_signature_upload_path(instance, filename):
     """
     Generate upload path for digital signature file.
-    Pattern: govt_ids/digital_signature/{doctor_uuid}/{doctor_uuid}_DIGITAL_SIGNATURE_{uuid}.{ext}
+    Pattern: doctor_signatures/{doctor_uuid}/{doctor_uuid}_{uuid}.png
     """
     try:
-        ext = filename.split('.')[-1] if '.' in filename else 'pdf'
+        ext = filename.split('.')[-1].lower() if '.' in filename else 'png'
         doctor_uuid = str(instance.doctor.id).replace("-", "")
-        unique_filename = f"{doctor_uuid}_DIGITAL_SIGNATURE_{uuid.uuid4().hex}.{ext}"
-        upload_path = os.path.join('govt_ids', 'digital_signature', doctor_uuid, unique_filename)
+        unique_filename = f"{doctor_uuid}_{uuid.uuid4().hex}.{ext}"
+        upload_path = os.path.join('doctor_signatures', doctor_uuid, unique_filename)
 
         logger.info(
             "Digital signature upload path generated",
@@ -62,8 +62,8 @@ def digital_signature_upload_path(instance, filename):
             action="doctor.upload.digital_signature_path_failed",
             exc=exc,
         )
-        ext = filename.split('.')[-1] if '.' in filename else 'pdf'
-        fallback_path = os.path.join('govt_ids', 'digital_signature', f"digital_signature_{uuid.uuid4().hex}.{ext}")
+        ext = filename.split('.')[-1].lower() if '.' in filename else 'png'
+        fallback_path = os.path.join('doctor_signatures', f"{uuid.uuid4().hex}.{ext}")
         logger.warning(
             "Using fallback digital signature upload path",
             module=LogModule.STORAGE,

@@ -2,7 +2,7 @@
 owner: doctor-team
 module: doctor
 version: 1.0
-last_updated: 2026-06-27
+last_updated: 2026-12-27
 reviewed_by: —
 status: approved
 ---
@@ -17,6 +17,7 @@ status: approved
 | Registration / license numbers unique per doctor | Credential dedup |
 | Phone format on secondary mobile | Contact validity |
 | Digital signature consent before signature upload | Legal consent |
+| Digital signature upload must be a valid PNG under 2 MB | Prescription signature image |
 
 ## KYC validations
 

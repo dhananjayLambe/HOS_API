@@ -608,6 +608,17 @@ export function KYCVerificationSection() {
   const handleFileChange = (index: number, file: File | null) => {
     if (file) {
       const docType = documents[index]?.type
+      if (docType === "Digital Signature") {
+        const isPng = file.name.toLowerCase().endsWith(".png") || file.type === "image/png"
+        if (!isPng) {
+          toast.error("Supported format: PNG.")
+          return
+        }
+        if (file.size > 2 * 1024 * 1024) {
+          toast.error("Maximum file size: 2 MB.")
+          return
+        }
+      }
       
       // Store file in ref for reliable access
       filesRef.current.set(index, file)
@@ -816,12 +827,26 @@ export function KYCVerificationSection() {
 
                 {/* File Upload Section */}
                 <div className={`space-y-2 ${isFullWidth ? "md:col-span-2" : ""}`}>
+                  {doc.type === "Digital Signature" && (
+                    <div className="space-y-1 text-xs text-muted-foreground">
+                      <p>
+                        Please sign on plain white paper using a blue or black pen. Take a clear photograph or scan, crop around your signature and upload it as a PNG image.
+                      </p>
+                      <ul className="list-disc pl-4 space-y-0.5">
+                        <li>Crop excess white paper around the signature before uploading.</li>
+                        <li>Keep the signature horizontal.</li>
+                        <li>Ensure the signature is clearly visible.</li>
+                        <li>Maximum file size: 2 MB.</li>
+                        <li>Supported format: PNG.</li>
+                      </ul>
+                    </div>
+                  )}
                   <Label htmlFor={`doc-file-${index}`}>Upload Document</Label>
                   <div className="flex gap-2">
                     <Input
                       id={`doc-file-${index}`}
                       type="file"
-                      accept=".pdf,.jpg,.jpeg,.png"
+                      accept={doc.type === "Digital Signature" ? ".png,image/png" : ".pdf,.jpg,.jpeg,.png"}
                       onChange={(e) => handleFileChange(index, e.target.files?.[0] || null)}
                       disabled={!uploadEnabled}
                       className="hidden"

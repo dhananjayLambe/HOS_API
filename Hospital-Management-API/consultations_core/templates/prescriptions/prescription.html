@@ -114,7 +114,7 @@
         .title {
             font-weight: bold;
             font-size: 16px;
-            margin-top: 18px;
+            margin-top: 16px;
             margin-bottom: 8px;
         }
 
@@ -148,7 +148,7 @@
 
         .rx-table td {
             border-bottom: 1px solid #ddd;
-            padding: 11px 6px;
+            padding: 8px 6px;
             vertical-align: top;
             text-align: left;
             word-wrap: break-word;
@@ -186,7 +186,7 @@
             justify-content: space-between;
             align-items: flex-end;
             gap: 24px;
-            margin-top: 28px;
+            margin-top: 12px;
             page-break-inside: avoid;
         }
 
@@ -209,12 +209,52 @@
             page-break-inside: avoid;
         }
 
+        .signature-image {
+            display: block;
+            margin-left: auto;
+            max-width: 160px;
+            max-height: 64px;
+            width: auto;
+            height: auto;
+        }
+
         .signature-meta {
             font-size: 11px;
         }
 
+        .rx-authenticity {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 4px;
+            padding: 2px 6px;
+            border: 1px solid #D8C6EA;
+            page-break-inside: avoid;
+        }
+
+        .rx-authenticity-icon {
+            display: block;
+            width: 14px;
+            height: 14px;
+            flex: 0 0 14px;
+        }
+
+        .rx-authenticity-title {
+            font-size: 11px;
+            font-weight: bold;
+            color: #512080;
+            line-height: 1.2;
+        }
+
+        .rx-authenticity-sub {
+            font-size: 10px;
+            color: #333;
+            line-height: 1.2;
+            margin-left: 6px;
+        }
+
         .footer {
-            margin-top: 20px;
+            margin-top: 6px;
             font-size: 10px;
             text-align: center;
             border-top: 1px solid #d1d5db;
@@ -281,7 +321,7 @@
 
 <footer class="running-footer">
     <div class="footer">
-        <div class="footer-line">This is a computer-generated prescription. Valid if digitally verified.</div>
+        <div class="footer-line">This prescription was generated electronically through BiggCare AI EMR.</div>
         <div class="footer-line">Dr. {{ doctor.full_name|default:"Doctor" }} | Reg No: {{ doctor.registration_number|default:"Not available" }}</div>
         <div class="footer-line">BiggCare EMR www.biggcare.com</div>
     </div>
@@ -307,6 +347,10 @@
     <div class="row">
         <div><b>Patient:</b> {{ patient.full_name|default:"-" }} ({{ patient.age_display|default:"-" }} / {{ patient.gender|default:"-" }})</div>
         <div><b>Date:</b> {{ visit.date_display|default:"-" }}{% if visit.time_display %} | {{ visit.time_display }}{% endif %}</div>
+    </div>
+
+    <div class="row">
+        <div><b>PNR:</b> {{ prescription.pnr|default:"-" }}</div>
     </div>
 
     {% if vitals.bp or vitals.pulse or vitals.temperature or vitals.weight_kg or vitals.height_cm %}
@@ -414,15 +458,28 @@
             {% endif %}
         </div>
         <div class="signature">
+            {% if signature_src %}
+            <img class="signature-image" src="{{ signature_src }}" alt="Doctor signature">
+            {% else %}
             ___________________<br>
+            {% endif %}
             {% include "prescriptions/_doctor_display_name.html" %}<br>
             {% if doctor.qualification %}<span class="signature-meta">{{ doctor.qualification }}</span><br>{% endif %}
             <span class="signature-meta">Reg No: {{ doctor.registration_number|default:"-" }}</span>
         </div>
     </div>
 
+    <div class="rx-authenticity">
+        <svg class="rx-authenticity-icon" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <rect x="2.2" y="1.6" width="11.6" height="12.8" rx="1.4" fill="none" stroke="#512080" stroke-width="1.2"/>
+            <path d="M4.8 8.1 L7 10.3 L11.3 5.7" fill="none" stroke="#512080" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="rx-authenticity-title">Digitally Generated Prescription</div>
+        <div class="rx-authenticity-sub">Issued through BiggCare AI EMR</div>
+    </div>
+
     <div class="footer footer--inline">
-        <div class="footer-line">This is a computer-generated prescription. Valid if digitally verified.</div>
+        <div class="footer-line">This prescription was generated electronically through BiggCare AI EMR.</div>
         <div class="footer-line">BiggCare EMR www.biggcare.com</div>
     </div>
 </main>

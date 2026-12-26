@@ -2,7 +2,7 @@
 owner: doctor-team
 module: doctor
 version: 1.0
-last_updated: 2026-12-26
+last_updated: 2026-12-27
 reviewed_by: —
 status: approved
 ---
@@ -43,3 +43,12 @@ status: approved
 | Decision | Keep the existing phase 1 API keys and boolean mapping. Write `DoctorPolicyConsent` rows only for accepted flags, inside the existing registration transaction. |
 | Consequences | Registration still succeeds if a client omits or sends false flags. Frontend onboarding continues to require all three checkboxes. Consent-record failure rolls back the new doctor account. |
 | References | `docs/backend/Hospital-Management-API/` legal policy implementation plan |
+
+## ADR-D005: PNG handwritten signature storage
+
+| Field | Value |
+|---|---|
+| Status | Accepted |
+| Decision | Keep the existing `KYCStatus.digital_signature` upload. Accept valid PNG files only, store new files under `doctor_signatures/{doctor_uuid}/` using the doctor-photo path format, and retrieve them through Django storage. |
+| Consequences | Profile Settings and prescription rendering use the same stored file. Local media and later S3 use the same FileField path. |
+| References | `HOS_API/docs/backend/Hospital-Management-API/PRESCRIPTION_DOCTOR_SIGNATURE_PNG_PLAN.md` |

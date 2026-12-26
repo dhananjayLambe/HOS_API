@@ -73,3 +73,22 @@ status: approved
 | Status | Accepted |
 | Decision | Show clinic street/locality and city in the prescription header. Omit state and pincode. Keep phone and email. |
 | Consequences | Preview HTML, download PDF, and WhatsApp download use the same shorter clinic address. Full clinic address records remain unchanged. |
+
+## ADR-C009: Prescription handwritten signature image
+
+| Field | Value |
+|---|---|
+| Status | Accepted |
+| Decision | Render the doctor's stored PNG signature above the doctor name in the existing prescription signature block. Embed the image as a data URI at HTML/PDF render time. Keep the underscore placeholder when no valid PNG is stored. |
+| Consequences | Preview HTML and generated PDFs show the current stored signature. PDF generation and WhatsApp delivery flow stay unchanged. |
+| References | `HOS_API/docs/backend/Hospital-Management-API/PRESCRIPTION_DOCTOR_SIGNATURE_PNG_PLAN.md` |
+
+## ADR-C010: Prescription digital-generation indicator
+
+| Field | Value |
+|---|---|
+| Status | Accepted |
+| Decision | Show a small "Digitally Generated Prescription" indicator after the doctor sign-off block. Replace the footer sentence "Valid if digitally verified." with "This prescription was generated electronically through BiggCare AI EMR." Do not claim cryptographic, QR, or government verification. |
+| Consequences | Preview HTML and generated PDFs use the same indicator and footer wording. WhatsApp continues to send the stored PDF. |
+| References | `HOS_API/docs/backend/Hospital-Management-API/PRESCRIPTION_DIGITAL_AUTHENTICITY_PHASE1_PLAN.md` |
+| Phase 2 | QR-based prescription verification may later use a unique verification token, document integrity hash, server-side validation and a public verification page. That future flow must not expose patient clinical information publicly. |

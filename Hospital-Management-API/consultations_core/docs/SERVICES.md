@@ -28,9 +28,9 @@ status: approved
 
 | Responsibility | Render `prescription.html` to PDF and persist `Prescription.pdf_file` |
 |---|---|
-| Branding | `prescription_branding.with_prescription_branding()` copies the BiggCare AI logo into media and supplies `brand_logo_src` |
-| Header | Clinic-left / doctor-right layout with purple names, white background, black supporting details, and a thin light-purple divider. Clinic address shows street/locality and city. Doctor block remains left-aligned: name, qualification, registration number, mobile |
-| Footer | Logo bottom-left; existing signature block bottom-right |
+| Branding | `prescription_branding.with_prescription_branding()` copies the BiggCare AI logo into media and supplies `brand_logo_src`. It also embeds the doctor's stored PNG signature as `signature_src` when available |
+| Header | Clinic-left / doctor-right layout with purple names, white background, black supporting details, and a thin light-purple divider. Clinic address shows street/locality and city. Doctor block remains left-aligned: name, qualification, registration number, mobile. Patient and date share the first details row; the prescription PNR is shown on the next left-aligned row |
+| Footer | Logo bottom-left; existing signature block bottom-right. A small digital-generation indicator sits after sign-off. Footer text states the prescription was generated electronically through BiggCare AI EMR |
 
 ## Investigation / template services
 
