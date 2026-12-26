@@ -751,3 +751,43 @@ class DoctorBankDetails(models.Model):
         if self.account_number:
             self.masked_account_number = f"XXXXXX{self.account_number[-4:]}"
         super().save(*args, **kwargs)
+
+
+class DoctorPolicyConsent(models.Model):
+    CONSENT_TYPE_CHOICES = [
+        ("terms", "Terms and Conditions"),
+        ("data_processing", "Data storage and processing"),
+        ("digital_signature", "Digital signature"),
+    ]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    doctor = models.ForeignKey(
+        doctor,
+        on_delete=models.CASCADE,
+        related_name="policy_consents",
+    )
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="doctor_policy_consents",
+    )
+    consent_type = models.CharField(max_length=32, choices=CONSENT_TYPE_CHOICES)
+    policy_version = models.CharField(max_length=32)
+    accepted = models.BooleanField(default=True)
+    accepted_at = models.DateTimeField(default=timezone.now)
+    source = models.CharField(max_length=64, default="doctor_onboarding_phase1")
+    policy_text_hash = models.CharField(max_length=64)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["doctor", "consent_type", "policy_version", "source"],
+                name="uniq_doctor_policy_consent_version_source",
+            )
+        ]
+        indexes = [
+            models.Index(fields=["doctor", "consent_type"]),
+        ]
+
+    def __str__(self):
+        return f"{self.doctor_id} {self.consent_type} {self.policy_version}"

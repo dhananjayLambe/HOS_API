@@ -2,7 +2,7 @@
 owner: doctor-team
 module: doctor
 version: 1.0
-last_updated: 2026-06-27
+last_updated: 2026-12-26
 reviewed_by: —
 status: approved
 ---
@@ -14,6 +14,18 @@ Owner: [ownership.md](../../shared_docs/ownership.md)
 ## doctor
 
 Core profile: name, registration, clinic links, photo, signature, bank details.
+
+Phase 1 onboarding still stores three boolean flags on this model: `terms_and_conditions_acceptance`, `consent_for_data_storage`, and `digital_signature_consent`. `consent_for_data_storage` remains data storage/processing consent.
+
+## DoctorPolicyConsent
+
+Versioned consent audit records created during phase 1 registration for accepted flags only.
+
+- `terms` maps from `terms_conditions_accepted`
+- `data_processing` maps from `data_storage_consent`
+- `digital_signature` maps from `digital_signature_consent`
+
+Each record stores policy version `2026-12-26`, accepted status, server timestamp, doctor/user reference, source `doctor_onboarding_phase1`, and a SHA-256 hash of the accepted policy text.
 
 ## KYC / credentials
 
@@ -149,5 +161,10 @@ DoctorFeeStructure, FollowUpPolicy, CancellationPolicy.
 
 - **Source:** `doctor/models.py`
 - **Fields:** `doctor`, `account_holder_name`, `account_number`, `masked_account_number`, `ifsc_code`, `bank_name`, `branch_name`, `upi_id`, `verification_status`, `verification_method`, `verified_at`, `verified_by`, `rejection_reason`, `is_active`, `created_at`, `updated_at`
+
+### `DoctorPolicyConsent`
+
+- **Source:** `doctor/models.py`
+- **Fields:** `id`, `doctor`, `user`, `consent_type`, `policy_version`, `accepted`, `accepted_at`, `source`, `policy_text_hash`
 
 <!-- auto-generated:end -->

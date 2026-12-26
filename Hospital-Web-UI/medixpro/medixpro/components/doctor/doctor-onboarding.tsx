@@ -27,6 +27,7 @@ import {
 import { medicalCouncils } from "@/data/medicalCouncils"
 import { DOBInput } from "@/components/date-input"
 import { useToast } from "@/hooks/use-toast"
+import Link from "next/link"
 
 const CheckCircleIcon = () => (
   <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
@@ -385,7 +386,7 @@ export function DoctorOnboarding() {
       }
 
       if (!formData.data_storage_consent) {
-        newErrors.data_storage = "You must consent to data storage"
+        newErrors.data_storage = "You must consent to data storage and processing"
       }
     }
 
@@ -1527,8 +1528,8 @@ export function DoctorOnboarding() {
                     <h3 className="font-semibold text-foreground text-base sm:text-lg">System & Compliance</h3>
                   </div>
                   <p className="text-sm text-muted-foreground">
-                    Please review and accept our terms and conditions, and provide consent for secure data storage in
-                    compliance with HIPAA and GDPR regulations.
+                    Please review and accept the Terms & Conditions, confirm you have read the Privacy Policy, and
+                    provide consent for data storage and processing where consent is required.
                   </p>
                 </div>
 
@@ -1603,20 +1604,14 @@ export function DoctorOnboarding() {
                         <div className="text-xs text-muted-foreground space-y-2">
                           <p>
                             I have read, understood, and agree to be bound by the{" "}
-                            <a
-                              href="#"
+                            <Link
+                              href="/terms-and-conditions/"
+                              target="_blank"
                               className="text-medical-blue hover:text-medical-blue-light font-medium underline"
                             >
-                              Terms of Service
-                            </a>{" "}
-                            and{" "}
-                            <a
-                              href="#"
-                              className="text-medical-blue hover:text-medical-blue-light font-medium underline"
-                            >
-                              Privacy Policy
-                            </a>{" "}
-                            of this EMR platform.
+                              Terms & Conditions
+                            </Link>{" "}
+                            of BiggCare AI.
                           </p>
                           <p>
                             This includes acceptance of platform usage guidelines, professional conduct standards, and
@@ -1656,29 +1651,25 @@ export function DoctorOnboarding() {
                           htmlFor="data_storage_consent"
                           className="text-sm font-semibold leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
                         >
-                          Consent for Data Storage (HIPAA/GDPR Alignment) *
+                          Consent for Data Storage and Processing *
                         </Label>
                         <div className="text-xs text-muted-foreground space-y-2">
                           <p>
-                            I consent to the secure storage and processing of my personal and professional data in
-                            accordance with:
+                            I have read the{" "}
+                            <Link
+                              href="/privacy-policy/"
+                              target="_blank"
+                              className="text-medical-blue hover:text-medical-blue-light font-medium underline"
+                            >
+                              Privacy Policy
+                            </Link>{" "}
+                            and consent to the storage and processing of my personal, professional, and related
+                            healthcare information for account onboarding, identity verification, clinical operations,
+                            and platform functionality, where consent is required.
                           </p>
-                          <ul className="list-disc list-inside space-y-1 ml-2">
-                            <li>
-                              <strong>HIPAA</strong> - Health Insurance Portability and Accountability Act compliance
-                              for protected health information
-                            </li>
-                            <li>
-                              <strong>GDPR</strong> - General Data Protection Regulation for data privacy and security
-                            </li>
-                            <li>
-                              <strong>Local regulations</strong> - Applicable data protection laws in your jurisdiction
-                            </li>
-                          </ul>
                           <p>
-                            Your data will be encrypted, stored securely, and used only for legitimate medical practice
-                            and platform functionality. You retain the right to access, modify, or delete your data as
-                            per applicable regulations.
+                            This consent covers data storage and processing. It is not a substitute for the Terms &
+                            Conditions acceptance above.
                           </p>
                         </div>
                         {errors.data_storage && (
@@ -1896,7 +1887,7 @@ export function DoctorOnboarding() {
                       ) : (
                         <Badge variant="destructive">Not Accepted</Badge>
                       )}
-                      <span className="text-muted-foreground">Data Storage Consent (HIPAA/GDPR)</span>
+                      <span className="text-muted-foreground">Data Storage and Processing Consent</span>
                     </div>
                   </div>
                 </div>
@@ -1965,13 +1956,13 @@ export function DoctorOnboarding() {
           <div className="glass-card rounded-xl p-3 sm:p-4 max-w-2xl mx-auto">
             <p className="text-xs sm:text-sm leading-relaxed">
               By registering, you agree to our{" "}
-              <a href="#" className="text-medical-blue hover:text-medical-blue-light transition-colors font-medium">
-                Terms of Service
-              </a>{" "}
+              <Link href="/terms-and-conditions/" className="text-medical-blue hover:text-medical-blue-light transition-colors font-medium">
+                Terms & Conditions
+              </Link>{" "}
               and{" "}
-              <a href="#" className="text-medical-blue hover:text-medical-blue-light transition-colors font-medium">
+              <Link href="/privacy-policy/" className="text-medical-blue hover:text-medical-blue-light transition-colors font-medium">
                 Privacy Policy
-              </a>
+              </Link>
               .
               <br className="hidden sm:block" />
               <span className="block sm:inline mt-1 sm:mt-0">

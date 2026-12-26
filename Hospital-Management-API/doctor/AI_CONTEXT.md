@@ -27,7 +27,7 @@ Scheduling, OPD check-in/out, profile updates — see `services/` and `api/views
 
 ## Important Models
 
-`doctor`, education, specialization, fees, working hours, OPD status, KYC documents
+`doctor`, `DoctorPolicyConsent`, education, specialization, fees, working hours, OPD status, KYC documents
 
 ## Business Rules
 

@@ -2,7 +2,7 @@
 owner: doctor-team
 module: doctor
 version: 1.0
-last_updated: 2026-06-27
+last_updated: 2026-12-26
 reviewed_by: —
 status: approved
 ---
@@ -35,6 +35,7 @@ See `doctor/api/urls.py` and `doctor/api/dashboard_urls.py`.
 - Profile update signals → cache invalidation
 - OPD check-in → queue_management sync
 - Working hours → appointments slot generation input
+- Phase 1 onboarding (`POST /api/doctor/onboarding/phase1/`) keeps the existing request and response keys, including `terms_conditions_accepted`, `data_storage_consent`, and `digital_signature_consent`. When those flags are true, the same atomic transaction also writes `DoctorPolicyConsent` records. Consent-record failure rolls back registration. The serializer still accepts false or omitted flags.
 
 <!-- auto-generated:api:start -->
 ## Endpoint index (auto-generated from urls.py)

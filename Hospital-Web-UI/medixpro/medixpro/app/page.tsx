@@ -16,8 +16,8 @@ import {
   ArrowRight,
   CheckCircle,
   Star,
-  Phone,
   Mail,
+  Globe,
   MapPin,
   Menu,
   X
@@ -30,7 +30,7 @@ import BackgroundTest from "@/components/background-test";
 import { useRouter } from "next/navigation";
 import { getRoleRedirectPath, isTokenValid } from "@/lib/jwtUtils";
 import { ACCESS_TOKEN_KEY } from "@/lib/axiosClient";
-import { BrandLockup, BrandWordmark } from "@/components/brand/brand-lockup";
+import { LandingBrand } from "@/components/landing/landing-brand";
 
 // Component to handle login link with auto-redirect if already logged in
 function LoginLink({
@@ -97,8 +97,8 @@ export default function LandingPage() {
     },
     {
       icon: <Shield className="h-8 w-8 text-purple-700" />,
-      title: "HIPAA Compliant",
-      description: "Enterprise-grade security with full HIPAA compliance and data encryption."
+      title: "Secure Access Controls",
+      description: "Role-based access, authenticated sessions, and encrypted HTTPS transport for clinical data."
     },
     {
       icon: <Activity className="h-8 w-8 text-purple-500" />,
@@ -141,10 +141,10 @@ export default function LandingPage() {
       <nav className="fixed top-0 w-full bg-white/95 dark:bg-slate-950/95 backdrop-blur-md supports-[backdrop-filter]:bg-white/90 dark:supports-[backdrop-filter]:bg-slate-950/90 border-b border-slate-200 dark:border-slate-800 z-50 shadow-sm">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            <BrandLockup size="md" />
+            <LandingBrand variant="header" />
             
             {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center space-x-8">
+            <div className="hidden md:flex items-center space-x-3 lg:space-x-8">
               <Link href="#features" className="text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors font-medium">Features</Link>
               <Link href="#about" className="text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors font-medium">About</Link>
               <Link href="#testimonials" className="text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors font-medium">Testimonials</Link>
@@ -202,7 +202,7 @@ export default function LandingPage() {
             <ClientOnly>
               <HeroAnimation />
             </ClientOnly>
-            <BrandWordmark />
+            <LandingBrand variant="hero" />
             <p className="text-2xl sm:text-3xl font-medium text-slate-600 dark:text-slate-300 mb-10 max-w-3xl mx-auto leading-relaxed">
               Better Healthcare. Connected
             </p>
@@ -284,7 +284,7 @@ export default function LandingPage() {
                   <div className="p-2 rounded-full bg-green-100 dark:bg-green-900/30 group-hover:scale-110 transition-transform duration-300">
                     <CheckCircle className="h-5 w-5 text-green-600 dark:text-green-400" />
                   </div>
-                  <span className="text-slate-900 dark:text-white font-medium text-lg">HIPAA Compliant & Secure</span>
+                  <span className="text-slate-900 dark:text-white font-medium text-lg">Role-based access and secure sessions</span>
                 </div>
                 <div className="flex items-center space-x-4 group">
                   <div className="p-2 rounded-full bg-green-100 dark:bg-green-900/30 group-hover:scale-110 transition-transform duration-300">
@@ -373,10 +373,10 @@ export default function LandingPage() {
             <Card className="text-center hover:shadow-xl transition-all duration-300 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 group bg-white dark:bg-slate-900">
               <CardContent className="pt-8 pb-8">
                 <div className="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800 w-fit mx-auto mb-6 group-hover:scale-110 transition-transform duration-300">
-                  <Phone className="h-8 w-8 text-purple-600" />
+                  <Globe className="h-8 w-8 text-purple-600" />
                 </div>
-                <h3 className="font-semibold text-slate-900 dark:text-white mb-3 text-xl">Phone</h3>
-                <p className="text-slate-600 dark:text-slate-400 text-lg">+1 (555) 123-4567</p>
+                <h3 className="font-semibold text-slate-900 dark:text-white mb-3 text-xl">Website</h3>
+                <p className="text-slate-600 dark:text-slate-400 text-lg">biggcarepro.com</p>
               </CardContent>
             </Card>
             
@@ -395,8 +395,48 @@ export default function LandingPage() {
                 <div className="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800 w-fit mx-auto mb-6 group-hover:scale-110 transition-transform duration-300">
                   <MapPin className="h-8 w-8 text-purple-600" />
                 </div>
-                <h3 className="font-semibold text-slate-900 dark:text-white mb-3 text-xl">Address</h3>
-                <p className="text-slate-600 dark:text-slate-400 text-lg">123 Healthcare Ave, Medical City, MC 12345</p>
+                <h3 className="font-semibold text-slate-900 dark:text-white mb-3 text-xl">Legal details</h3>
+                <p className="text-slate-600 dark:text-slate-400 text-lg">Certain legal identity and contact details are being finalised and will be updated once verified company information is available.</p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* Legal Section */}
+      <section id="legal" className="py-24 px-4 sm:px-6 lg:px-8 bg-white dark:bg-slate-950" style={{ backgroundColor: "white" }}>
+        <div className="container mx-auto">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl sm:text-5xl font-bold text-slate-900 dark:text-white mb-6">Legal</h2>
+            <p className="text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto leading-relaxed">
+              Review how BiggCare AI handles personal information and the terms that govern use of the platform.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+            <Card className="hover:shadow-xl transition-all duration-300 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 group bg-white dark:bg-slate-900">
+              <CardHeader>
+                <CardTitle className="text-2xl text-slate-900 dark:text-white">Privacy Policy</CardTitle>
+                <CardDescription className="text-base leading-relaxed text-slate-600 dark:text-slate-300">
+                  How patient and user data is collected, processed and protected.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button variant="outline" asChild>
+                  <Link href="/privacy-policy/">Read Privacy Policy</Link>
+                </Button>
+              </CardContent>
+            </Card>
+            <Card className="hover:shadow-xl transition-all duration-300 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 group bg-white dark:bg-slate-900">
+              <CardHeader>
+                <CardTitle className="text-2xl text-slate-900 dark:text-white">Terms & Conditions</CardTitle>
+                <CardDescription className="text-base leading-relaxed text-slate-600 dark:text-slate-300">
+                  Terms governing the use of BiggCare AI services.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button variant="outline" asChild>
+                  <Link href="/terms-and-conditions/">Read Terms & Conditions</Link>
+                </Button>
               </CardContent>
             </Card>
           </div>
@@ -408,7 +448,7 @@ export default function LandingPage() {
         <div className="container mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div>
-              <BrandLockup size="md" tone="onDark" showTagline className="mb-6" />
+              <LandingBrand variant="footer" tone="onDark" showTagline className="mb-6" />
             </div>
             
             <div>
@@ -432,9 +472,8 @@ export default function LandingPage() {
             <div>
               <h3 className="font-semibold mb-6 text-white text-xl">Legal</h3>
               <ul className="space-y-3 text-slate-300">
-                <li><Link href="#" className="hover:text-white transition-colors text-lg">Privacy Policy</Link></li>
-                <li><Link href="#" className="hover:text-white transition-colors text-lg">Terms of Service</Link></li>
-                <li><Link href="#" className="hover:text-white transition-colors text-lg">HIPAA Compliance</Link></li>
+                <li><Link href="/privacy-policy/" className="hover:text-white transition-colors text-lg">Privacy Policy</Link></li>
+                <li><Link href="/terms-and-conditions/" className="hover:text-white transition-colors text-lg">Terms of Service</Link></li>
               </ul>
             </div>
           </div>

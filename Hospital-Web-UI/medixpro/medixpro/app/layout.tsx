@@ -20,12 +20,12 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: "Bigg Care AI",
-  description: "Better Healthcare. Connected. Streamline your clinic operations with our comprehensive, HIPAA-compliant platform designed for modern healthcare providers.",
-  keywords: "healthcare management, clinic management, patient management, medical software, HIPAA compliant, appointment scheduling, digital prescriptions",
+  description: "Better Healthcare. Connected. Streamline your clinic operations with role-based access, authenticated sessions, and encrypted HTTPS transport.",
+  keywords: "healthcare management, clinic management, patient management, medical software, appointment scheduling, digital prescriptions",
   authors: [{ name: "Bigg Care AI" }],
   openGraph: {
     title: "Bigg Care AI",
-    description: "Streamline your clinic operations with our comprehensive, HIPAA-compliant platform designed for modern healthcare providers.",
+    description: "Streamline your clinic operations with role-based access, authenticated sessions, and encrypted HTTPS transport.",
     type: "website",
   },
 };

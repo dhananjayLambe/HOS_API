@@ -21,7 +21,9 @@ export function middleware(req: NextRequest) {
     "/api/auth/check-user-status/",
     "/api/clinic/clinics/onboarding/",
     "/auth/register/clinic-registration",
-    "/api/lab-admin/onboarding/"
+    "/api/lab-admin/onboarding/",
+    "/privacy-policy",
+    "/terms-and-conditions",
   ];
 
   // Exact "/" must not use startsWith — every pathname starts with "/".

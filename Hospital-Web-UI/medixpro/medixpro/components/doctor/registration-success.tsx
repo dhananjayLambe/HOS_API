@@ -399,7 +399,7 @@ export function RegistrationSuccess() {
                     <div className="w-5 h-5 text-success flex-shrink-0">
                       <CheckCircleIcon />
                     </div>
-                    <p className="text-sm font-medium text-foreground">Data Storage Consent</p>
+                    <p className="text-sm font-medium text-foreground">Data Storage and Processing Consent</p>
                   </div>
                 )}
               </div>

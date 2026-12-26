@@ -1661,8 +1661,12 @@ class DoctorPhase1Serializer(serializers.ModelSerializer):
     registration = RegistrationPhase1Serializer(required=False)
 
     # Map frontend JSON keys to model field names
-    terms_conditions_accepted = serializers.BooleanField(source="terms_and_conditions_acceptance")
-    data_storage_consent = serializers.BooleanField(source="consent_for_data_storage")
+    terms_conditions_accepted = serializers.BooleanField(
+        source="terms_and_conditions_acceptance", required=False
+    )
+    data_storage_consent = serializers.BooleanField(
+        source="consent_for_data_storage", required=False
+    )
     
     # Override dob field to handle empty strings
     dob = serializers.DateField(required=False, allow_null=True)
@@ -1746,8 +1750,15 @@ class DoctorPhase1Serializer(serializers.ModelSerializer):
             "dob": validated_data.get("dob"),
             "gender": validated_data.get("gender", "Male"),
             "digital_signature_consent": validated_data.get("digital_signature_consent", False),
-            "terms_and_conditions_acceptance": validated_data.get("terms_conditions_accepted", False),
-            "consent_for_data_storage": validated_data.get("data_storage_consent", False),
+            # DRF stores aliased BooleanFields under their model source names.
+            "terms_and_conditions_acceptance": validated_data.get(
+                "terms_and_conditions_acceptance",
+                validated_data.get("terms_conditions_accepted", False),
+            ),
+            "consent_for_data_storage": validated_data.get(
+                "consent_for_data_storage",
+                validated_data.get("data_storage_consent", False),
+            ),
             "secondary_mobile_number": validated_data.get("secondary_mobile_number", ""),
         }
         doctor_obj = doctor.objects.create(user=user, **doctor_data)
@@ -1781,6 +1792,10 @@ class DoctorPhase1Serializer(serializers.ModelSerializer):
         # Mark KYC completed
         doctor_obj.kyc_completed = True
         doctor_obj.save(update_fields=["kyc_completed"])
+
+        from doctor.consent import record_phase1_consents
+
+        record_phase1_consents(doctor_obj)
 
         return doctor_obj
 
