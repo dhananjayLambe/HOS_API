@@ -2,7 +2,7 @@
 owner: consultations_core-team
 module: consultations_core
 version: 1.0
-last_updated: 2026-06-27
+last_updated: 2026-12-27
 reviewed_by: —
 status: approved
 ---
@@ -23,6 +23,14 @@ status: approved
 |---|---|
 | Dependencies | S3, notifications, Celery |
 | Async | `PRESCRIPTION_WHATSAPP_ASYNC` |
+
+## prescription_pdf_service / prescription_branding
+
+| Responsibility | Render `prescription.html` to PDF and persist `Prescription.pdf_file` |
+|---|---|
+| Branding | `prescription_branding.with_prescription_branding()` copies the BiggCare AI logo into media and supplies `brand_logo_src` |
+| Header | Clinic-left / doctor-right layout with purple names, white background, black supporting details, and a thin light-purple divider. Clinic address shows street/locality and city. Doctor block remains left-aligned: name, qualification, registration number, mobile |
+| Footer | Logo bottom-left; existing signature block bottom-right |
 
 ## Investigation / template services
 

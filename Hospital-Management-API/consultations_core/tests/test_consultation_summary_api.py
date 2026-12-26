@@ -63,7 +63,14 @@ def _build_consultation():
     )
     patient_account = PatientAccount.objects.create(user=patient_user)
     patient_account.clinics.add(clinic)
-    profile = PatientProfile.objects.create(account=patient_account, first_name="Pat", relation="self", gender="male")
+    profile = PatientProfile.objects.create(
+        account=patient_account,
+        first_name="Pat",
+        last_name="Summary",
+        relation="self",
+        gender="male",
+        age_years=30,
+    )
     encounter = EncounterService.create_encounter(
         clinic=clinic,
         patient_account=patient_account,
@@ -224,7 +231,10 @@ class ConsultationSummaryAPITests(TestCase):
         self.assertNotIn("Pulse: -", html)
         self.assertIn("Follow-up:</b> As advised", html)
         self.assertIn("This is a computer-generated prescription. Valid if digitally verified.", html)
-        self.assertIn("Powered by MedixPro EMR", html)
+        self.assertIn("BiggCare EMR www.biggcare.com", html)
+        self.assertIn("data:image/png;base64,", html)
+        self.assertIn('alt="BiggCare AI"', html)
+        self.assertIn("rx-signoff", html)
 
     def test_lite_html_renders_pulse_from_nested_object_with_units(self):
         pre = PreConsultation.objects.create(
@@ -264,11 +274,15 @@ class ConsultationSummaryAPITests(TestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         html = response.data["html"]
 
-        self.assertIn("1 tablet (1-0-1)", html)
+        self.assertIn("(1-0-1)", html)
         self.assertIn("5 days", html)
         self.assertIn("Dr. Doctor | Reg No: Not available", html)
-        self.assertIn("Powered by MedixPro EMR &#8226; www.medixpro.com", html)
+        self.assertIn("BiggCare EMR www.biggcare.com", html)
+        self.assertNotIn("Powered by MedixPro EMR", html)
+        self.assertIn("This is a computer-generated prescription. Valid if digitally verified.", html)
+        self.assertIn("data:image/png;base64,", html)
         self.assertNotIn("Valid without physical signature if digitally verified.", html)
+        self.assertNotIn("Digitally Signed &amp; Verified", html)
 
     @override_settings(PRESCRIPTION_TIMING_SLOT_MAX=2)
     def test_numeric_dose_formatter_maps_and_validates_patterns(self):

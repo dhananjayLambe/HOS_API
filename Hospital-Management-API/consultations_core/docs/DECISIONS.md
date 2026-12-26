@@ -2,7 +2,7 @@
 owner: consultations_core-team
 module: consultations_core
 version: 1.0
-last_updated: 2026-06-27
+last_updated: 2026-12-27
 reviewed_by: —
 status: approved
 ---
@@ -38,3 +38,38 @@ status: approved
 |---|---|
 | Status | Accepted |
 | References | `HOS_API/docs/backend/Hospital-Management-API/UNIFIED_CONSULTATION_TAGGING_STANDARD.md` |
+
+## ADR-C005: Prescription footer brand mark
+
+| Field | Value |
+|---|---|
+| Status | Accepted |
+| Decision | Render the official BiggCare AI logo at the bottom-left of the prescription PDF, opposite the existing doctor signature block. Keep the current computer-generated disclaimer. Embed the logo as a data URI after copying it into `MEDIA_ROOT/branding/`. |
+| Consequences | Preview HTML, download PDF, and WhatsApp download use the same branded PDF. No digital-verification claim is added. |
+| References | `HOS_API/docs/backend/Hospital-Management-API/PRESCRIPTION_FOOTER_LOGO_IMPLEMENTATION_PLAN.md` |
+
+## ADR-C006: Prescription header doctor details alignment
+
+| Field | Value |
+|---|---|
+| Status | Accepted |
+| Decision | Keep doctor name, qualification, registration number, and mobile in the existing top-right prescription header, left-aligned as a single block. Source values from doctor, user, and registration records. Show `Registration.medical_registration_number` whenever the record has one. Omit missing optional lines instead of printing placeholders. |
+| Consequences | Preview HTML, download PDF, and WhatsApp download use the same header. Clinic, patient, clinical content, signature block, and footer stay unchanged. |
+| References | `HOS_API/docs/backend/Hospital-Management-API/PRESCRIPTION_DOCTOR_DETAILS_ALIGNMENT_PLAN.md` |
+
+## ADR-C007: Prescription header purple branding
+
+| Field | Value |
+|---|---|
+| Status | Accepted |
+| Decision | Apply subtle BiggCare purple styling to the existing prescription header only: clinic and doctor names `#512080`, white background, black supporting details, and divider `#BBA4D2`. Keep current name sizes, clinic-left/doctor-right layout, and all non-header content. |
+| Consequences | Preview HTML, download PDF, and WhatsApp download share the same branded header. The sample prescription remains one A4 page. |
+| References | `HOS_API/docs/backend/Hospital-Management-API/PRESCRIPTION_PURPLE_HEADER_STYLING_PLAN.md` |
+
+## ADR-C008: Prescription header clinic address
+
+| Field | Value |
+|---|---|
+| Status | Accepted |
+| Decision | Show clinic street/locality and city in the prescription header. Omit state and pincode. Keep phone and email. |
+| Consequences | Preview HTML, download PDF, and WhatsApp download use the same shorter clinic address. Full clinic address records remain unchanged. |

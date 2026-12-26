@@ -2,12 +2,22 @@
 owner: consultations_core-team
 module: consultations_core
 version: 1.0
-last_updated: 2026-06-27
+last_updated: 2026-12-27
 reviewed_by: —
 status: approved
 ---
 
 # Changelog — consultations_core
+
+## 2026-12-27
+
+- Prescription PDF header uses subtle BiggCare purple branding: clinic and doctor names in `#512080`, white header background, black supporting details, and a thin `#BBA4D2` divider. Layout and remaining prescription content are unchanged.
+- Prescription header clinic address now shows street/locality and city only. State and pincode are omitted.
+
+## 2026-12-26
+
+- Prescription PDF header doctor details are left-aligned in the top-right block: name, qualification, registration number, and mobile. Missing optional values are omitted.
+- Prescription PDF footer shows the BiggCare AI logo opposite the existing doctor signature block. Disclaimer text is unchanged.
 
 ## 2026-12-24
 

@@ -346,8 +346,24 @@ def _build_clinic(encounter) -> dict[str, Any]:
     }
 
 
+def _clean_doctor_text(value: Any) -> str:
+    text = _strip_na_value(value)
+    if text.lower() in {"none", "null"}:
+        return ""
+    return text
+
+
 def _build_doctor(encounter) -> dict[str, Any]:
-    doctor = encounter.doctor
+    doctor = getattr(encounter, "doctor", None)
+    empty = {
+        "full_name": "",
+        "qualification": "",
+        "registration_number": "",
+        "mobile": "",
+    }
+    if doctor is None:
+        return empty
+
     user = getattr(doctor, "user", None)
     reg_no = ""
     try:
@@ -355,13 +371,16 @@ def _build_doctor(encounter) -> dict[str, Any]:
     except Exception:
         registration = None
     if registration is not None:
-        reg_no = _strip_na_value(getattr(registration, "medical_registration_number", None))
-    mobile = _strip_na_value(getattr(doctor, "secondary_mobile_number", None))
+        reg_no = _clean_doctor_text(getattr(registration, "medical_registration_number", None))
+    mobile = _clean_doctor_text(getattr(doctor, "secondary_mobile_number", None))
     if not mobile and user is not None:
-        mobile = _strip_na_value(getattr(user, "username", None)) if _looks_like_phone(getattr(user, "username", None)) else ""
-    qualification = _first_non_empty(doctor, ("title",)) or _first_non_empty(doctor, ("primary_specialization",))
+        username = getattr(user, "username", None)
+        mobile = _clean_doctor_text(username) if _looks_like_phone(username) else ""
+    qualification = _clean_doctor_text(_first_non_empty(doctor, ("title",))) or _clean_doctor_text(
+        _first_non_empty(doctor, ("primary_specialization",))
+    )
     return {
-        "full_name": _display_name(primary=doctor, fallback=user),
+        "full_name": _clean_doctor_text(_display_name(primary=doctor, fallback=user)),
         "qualification": qualification,
         "registration_number": reg_no,
         "mobile": mobile,
@@ -701,7 +720,7 @@ def _format_clinic_address(clinic) -> str:
     except Exception:
         return ""
     parts = []
-    for field in ("address", "address2", "city", "state", "pincode"):
+    for field in ("address", "address2", "city"):
         chunk = _strip_na_value(getattr(addr, field, None))
         if chunk:
             parts.append(chunk)

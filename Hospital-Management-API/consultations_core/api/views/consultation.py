@@ -38,6 +38,7 @@ from consultations_core.services.consultation_summary_service import (
     build_consultation_summary,
     build_numeric_dose_display,
 )
+from consultations_core.services.prescription_branding import with_prescription_branding
 
 
 def _as_list(value):
@@ -400,7 +401,10 @@ class ConsultationSummaryLiteHTMLAPIView(_BaseConsultationSummaryAPIView):
         if isinstance(draft_payload, dict):
             summary = _apply_draft_preview_overrides(summary, draft_payload)
 
-        html = render_to_string("prescriptions/prescription.html", summary)
+        html = render_to_string(
+            "prescriptions/prescription.html",
+            with_prescription_branding(summary),
+        )
         html = html.strip()
 
         include_summary = settings.DEBUG and (
@@ -443,7 +447,10 @@ class ConsultationSummaryLitePDFAPIView(ConsultationSummaryLiteHTMLAPIView):
         if isinstance(draft_payload, dict):
             summary = _apply_draft_preview_overrides(summary, draft_payload)
 
-        html = render_to_string("prescriptions/prescription.html", summary).strip()
+        html = render_to_string(
+            "prescriptions/prescription.html",
+            with_prescription_branding(summary),
+        ).strip()
         base_url = request.build_absolute_uri("/")
         try:
             from weasyprint import HTML

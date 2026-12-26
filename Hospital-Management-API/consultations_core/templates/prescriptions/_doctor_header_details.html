@@ -1,0 +1,10 @@
+<div class="doctor-right">
+    {% if doctor.full_name %}
+    <div class="doctor-name">{% include "prescriptions/_doctor_display_name.html" %}</div>
+    {% endif %}
+    <div class="doctor-details">
+        {% if doctor.qualification %}<div class="doctor-line">{{ doctor.qualification }}</div>{% endif %}
+        {% if doctor.registration_number %}<div class="doctor-line">Reg No: {{ doctor.registration_number }}</div>{% endif %}
+        {% if doctor.mobile %}<div class="doctor-line">Mobile: {{ doctor.mobile }}</div>{% endif %}
+    </div>
+</div>

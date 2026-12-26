@@ -42,28 +42,34 @@
         }
 
         .header {
-            border-bottom: 2px solid #000;
-            padding-bottom: 8px;
+            background: #fff;
+            border-bottom: 1px solid #BBA4D2;
+            padding: 8px 10px;
             margin-bottom: 14px;
         }
 
         .header-top {
             display: flex;
             justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
         }
 
         .clinic-left {
             max-width: 65%;
+            min-width: 0;
         }
 
         .clinic-name {
             font-size: 20px;
             font-weight: bold;
+            color: #512080;
         }
 
         .clinic-details {
             font-size: 13px;
             margin-top: 3px;
+            color: #000;
         }
 
         .timing {
@@ -72,18 +78,32 @@
         }
 
         .doctor-right {
-            text-align: right;
+            text-align: left;
             max-width: 35%;
+            flex: 0 1 35%;
+            min-width: 0;
             line-height: 1.4;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
         }
 
         .doctor-name {
             font-weight: bold;
             font-size: 15px;
+            color: #512080;
+            overflow-wrap: anywhere;
+            word-wrap: break-word;
         }
 
         .doctor-details {
-            font-size: 13px;
+            font-size: 11px;
+            color: #000;
+        }
+
+        .doctor-line {
+            margin: 2px 0 0;
+            overflow-wrap: anywhere;
+            word-wrap: break-word;
         }
 
         .section {
@@ -161,10 +181,36 @@
             margin-top: 6px;
         }
 
-        .signature {
-            margin-top: 35px;
-            text-align: right;
+        .rx-signoff {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 24px;
+            margin-top: 28px;
             page-break-inside: avoid;
+        }
+
+        .rx-signoff-brand {
+            flex: 1 1 auto;
+            text-align: left;
+        }
+
+        .brand-logo {
+            display: block;
+            max-height: 64px;
+            width: auto;
+            height: auto;
+        }
+
+        .signature {
+            margin-top: 0;
+            text-align: right;
+            flex: 0 0 auto;
+            page-break-inside: avoid;
+        }
+
+        .signature-meta {
+            font-size: 11px;
         }
 
         .footer {
@@ -228,14 +274,7 @@
                     Phone: {{ clinic.contact|default:"-" }} | Email: {{ clinic.email|default:"-" }}
                 </div>
             </div>
-            <div class="doctor-right">
-                <div class="doctor-name">{% include "prescriptions/_doctor_display_name.html" %}</div>
-                <div class="doctor-details">
-                    {{ doctor.qualification|default:"-" }}<br>
-                    Reg No: {{ doctor.registration_number|default:"-" }}<br>
-                    Mobile: {{ doctor.mobile|default:"-" }}
-                </div>
-            </div>
+            {% include "prescriptions/_doctor_header_details.html" %}
         </div>
     </div>
 </header>
@@ -244,7 +283,7 @@
     <div class="footer">
         <div class="footer-line">This is a computer-generated prescription. Valid if digitally verified.</div>
         <div class="footer-line">Dr. {{ doctor.full_name|default:"Doctor" }} | Reg No: {{ doctor.registration_number|default:"Not available" }}</div>
-        <div class="footer-line">Powered by MedixPro EMR &#8226; www.medixpro.com</div>
+        <div class="footer-line">BiggCare EMR www.biggcare.com</div>
     </div>
 </footer>
 
@@ -261,14 +300,7 @@
                     Phone: {{ clinic.contact|default:"-" }} | Email: {{ clinic.email|default:"-" }}
                 </div>
             </div>
-            <div class="doctor-right">
-                <div class="doctor-name">{% include "prescriptions/_doctor_display_name.html" %}</div>
-                <div class="doctor-details">
-                    {{ doctor.qualification|default:"-" }}<br>
-                    Reg No: {{ doctor.registration_number|default:"-" }}<br>
-                    Mobile: {{ doctor.mobile|default:"-" }}
-                </div>
-            </div>
+            {% include "prescriptions/_doctor_header_details.html" %}
         </div>
     </div>
 
@@ -375,15 +407,23 @@
     </div>
     {% endif %}
 
-    <div class="signature">
-        ___________________<br>
-        {% include "prescriptions/_doctor_display_name.html" %}<br>
-        <span style="font-size:11px;">Reg No: {{ doctor.registration_number|default:"-" }}</span>
+    <div class="rx-signoff">
+        <div class="rx-signoff-brand">
+            {% if brand_logo_src %}
+            <img class="brand-logo" src="{{ brand_logo_src }}" alt="BiggCare AI">
+            {% endif %}
+        </div>
+        <div class="signature">
+            ___________________<br>
+            {% include "prescriptions/_doctor_display_name.html" %}<br>
+            {% if doctor.qualification %}<span class="signature-meta">{{ doctor.qualification }}</span><br>{% endif %}
+            <span class="signature-meta">Reg No: {{ doctor.registration_number|default:"-" }}</span>
+        </div>
     </div>
 
     <div class="footer footer--inline">
         <div class="footer-line">This is a computer-generated prescription. Valid if digitally verified.</div>
-        <div class="footer-line">Powered by MedixPro EMR &#8226; www.medixpro.com</div>
+        <div class="footer-line">BiggCare EMR www.biggcare.com</div>
     </div>
 </main>
 

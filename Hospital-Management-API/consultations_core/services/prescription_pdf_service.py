@@ -10,6 +10,7 @@ from django.template.loader import render_to_string
 from shared.logging import LogModule, logger
 
 from consultations_core.services.consultation_summary_service import build_consultation_summary
+from consultations_core.services.prescription_branding import with_prescription_branding
 
 
 def generate_and_persist_prescription_pdf(*, prescription, base_url: str = "/") -> bool:
@@ -35,7 +36,10 @@ def generate_and_persist_prescription_pdf(*, prescription, base_url: str = "/") 
             )
             return False
 
-        html = render_to_string("prescriptions/prescription.html", summary).strip()
+        html = render_to_string(
+            "prescriptions/prescription.html",
+            with_prescription_branding(summary),
+        ).strip()
         from weasyprint import HTML
 
         pdf_binary = HTML(string=html, base_url=base_url).write_pdf()
