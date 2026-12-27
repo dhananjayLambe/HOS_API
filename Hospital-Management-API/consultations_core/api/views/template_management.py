@@ -16,6 +16,11 @@ from consultations_core.api.serializers.template_management import (
     TemplateListSerializer,
 )
 from consultations_core.models.clinical_templates import ClinicalTemplate
+from consultations_core.services.clinical_template_fingerprint import (
+    DUPLICATE_TEMPLATE_DETAIL,
+    find_duplicate_clinical_template,
+    lock_doctor_templates,
+)
 
 ALLOWED_ORDERING = {
     "updated_at",
@@ -91,6 +96,16 @@ class TemplateManagementViewSet(
         instance = self.get_object()
         serializer = self.get_serializer(instance, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
+        doctor = request.user.doctor
+        lock_doctor_templates(doctor)
+        duplicate = find_duplicate_clinical_template(
+            doctor=doctor,
+            consultation_type=instance.consultation_type,
+            template_data=serializer.validated_data.get("template_data", instance.template_data),
+            exclude_id=instance.pk,
+        )
+        if duplicate is not None:
+            raise ValidationError({"detail": DUPLICATE_TEMPLATE_DETAIL})
         try:
             self.perform_update(serializer)
         except IntegrityError:

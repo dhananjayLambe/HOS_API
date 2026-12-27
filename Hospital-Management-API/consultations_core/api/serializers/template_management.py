@@ -1,6 +1,10 @@
 from rest_framework import serializers
 
 from consultations_core.models.clinical_templates import ClinicalTemplate
+from consultations_core.services.clinical_template_fingerprint import (
+    EMPTY_TEMPLATE_DETAIL,
+    template_has_clinical_content,
+)
 
 CATEGORY_TO_CONSULTATION_TYPE = {
     "full_consultation": "FULL",
@@ -43,8 +47,8 @@ class TemplateDetailSerializer(TemplateListSerializer):
         return name
 
     def validate_template_data(self, value):
-        if value is None or value == {}:
-            raise serializers.ValidationError("Template data must not be empty.")
+        if not template_has_clinical_content(value):
+            raise serializers.ValidationError(EMPTY_TEMPLATE_DETAIL)
         return value
 
     def validate(self, attrs):

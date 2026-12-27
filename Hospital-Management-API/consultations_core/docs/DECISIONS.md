@@ -92,3 +92,12 @@ status: approved
 | Consequences | Preview HTML and generated PDFs use the same indicator and footer wording. WhatsApp continues to send the stored PDF. |
 | References | `HOS_API/docs/backend/Hospital-Management-API/PRESCRIPTION_DIGITAL_AUTHENTICITY_PHASE1_PLAN.md` |
 | Phase 2 | QR-based prescription verification may later use a unique verification token, document integrity hash, server-side validation and a public verification page. That future flow must not expose patient clinical information publicly. |
+
+## ADR-C011: Clinical template content uniqueness
+
+| Field | Value |
+|---|---|
+| Status | Accepted |
+| Decision | Reject a new or updated clinical template when the same doctor already has an active template with the same consultation type and normalized clinical content, even if the name differs. Keep unique names per doctor. Do not compare templates across doctors. |
+| Consequences | Save Template shows the existing side-toaster validation message. Soft-deleted templates do not block recreating the same content. Existing duplicate rows are left in place. |
+| References | `HOS_API/docs/backend/Hospital-Management-API/PRESCRIPTION_TEMPLATE_DUPLICATE_PREVENTION_PLAN.md` | |

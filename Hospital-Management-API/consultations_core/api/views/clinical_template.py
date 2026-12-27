@@ -9,6 +9,11 @@ from account.permissions import IsDoctor
 from utils.utils import is_swagger_schema_generation
 from consultations_core.api.serializers.clinical_template import ClinicalTemplateSerializer
 from consultations_core.models.clinical_templates import ClinicalTemplate
+from consultations_core.services.clinical_template_fingerprint import (
+    DUPLICATE_TEMPLATE_DETAIL,
+    find_duplicate_clinical_template,
+    lock_doctor_templates,
+)
 
 
 class ClinicalTemplateViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, viewsets.GenericViewSet):
@@ -44,6 +49,15 @@ class ClinicalTemplateViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, vi
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        doctor = request.user.doctor
+        lock_doctor_templates(doctor)
+        duplicate = find_duplicate_clinical_template(
+            doctor=doctor,
+            consultation_type=serializer.validated_data.get("consultation_type"),
+            template_data=serializer.validated_data.get("template_data"),
+        )
+        if duplicate is not None:
+            raise ValidationError({"detail": DUPLICATE_TEMPLATE_DETAIL})
         try:
             self.perform_create(serializer)
         except IntegrityError:

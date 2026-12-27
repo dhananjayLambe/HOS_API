@@ -11,6 +11,8 @@ status: approved
 
 ## 2026-12-27
 
+- A doctor cannot save a clinical template when another of that doctor's active templates already has the same clinical data, even if the name is different. Other doctors can still save the same content. The Save Template toaster shows the existing validation error.
+- Empty clinical templates are rejected when diagnosis, medicines, investigations, advice, and follow-up are all empty.
 - Prescription PDF header uses subtle BiggCare purple branding: clinic and doctor names in `#512080`, white header background, black supporting details, and a thin `#BBA4D2` divider. Layout and remaining prescription content are unchanged.
 - Prescription header clinic address now shows street/locality and city only. State and pincode are omitted.
 - Generated prescriptions show the doctor's uploaded PNG signature above the doctor name when a valid signature is stored. The underscore placeholder remains when no signature is available.

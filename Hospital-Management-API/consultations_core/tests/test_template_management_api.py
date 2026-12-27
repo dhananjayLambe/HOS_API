@@ -183,3 +183,27 @@ class TemplateManagementAPITests(TestCase):
         )
         r = client_b.post(f"{TEMPLATES_V1_URL}{obj.id}/record-use/")
         self.assertEqual(r.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_patch_rejects_content_that_matches_another_template(self):
+        client, user = _make_doctor_client()
+        ClinicalTemplate.objects.create(
+            doctor=user.doctor,
+            name="Existing",
+            consultation_type="FULL",
+            template_data={"advice": "Rest"},
+        )
+        other = ClinicalTemplate.objects.create(
+            doctor=user.doctor,
+            name="Different",
+            consultation_type="FULL",
+            template_data={"advice": "Fluids"},
+        )
+        r = client.patch(
+            f"{TEMPLATES_V1_URL}{other.id}/",
+            {"template_data": {"advice": "Rest"}},
+            format="json",
+        )
+        self.assertEqual(r.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(r.data["detail"], "An identical prescription template already exists.")
+        other.refresh_from_db()
+        self.assertEqual(other.template_data, {"advice": "Fluids"})

@@ -53,6 +53,7 @@ Vitals, follow-ups, templates — see `models/` package (14 modules).
 
 - **Source:** `consultations_core/models/clinical_templates.py`
 - **Fields:** `id`, `doctor`, `name`, `consultation_type`, `template_data`, `is_active`, `usage_count`, `created_at`, `updated_at`
+- **Uniqueness:** `(doctor, name)`. Active templates for the same doctor also cannot share the same normalized clinical content. Templates are not shared across doctors.
 
 ### `Consultation`
 

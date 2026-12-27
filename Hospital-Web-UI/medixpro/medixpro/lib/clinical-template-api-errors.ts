@@ -17,6 +17,9 @@ export function parseClinicalTemplateApiError(
       const name = d.name;
       if (Array.isArray(name) && name.length) return String(name[0]);
       if (typeof name === "string") return name;
+      const templateData = d.template_data;
+      if (Array.isArray(templateData) && templateData.length) return String(templateData[0]);
+      if (typeof templateData === "string" && templateData.trim()) return templateData;
       const detail = d.detail;
       if (typeof detail === "string") return detail;
       if (

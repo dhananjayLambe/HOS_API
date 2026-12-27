@@ -35,6 +35,8 @@ See `consultations_core/api/urls.py` and related url modules.
 
 `CONSULTATION_ALREADY_COMPLETED`, `INVALID_ENCOUNTER_TRANSITION` — [ERRORS.md](../../shared_docs/ERRORS.md)
 
+`POST /api/consultations/clinical-templates/` and `PATCH /api/v1/templates/{id}/` return `400 {"detail": "An identical prescription template already exists."}` when the same doctor already has an active template with the same consultation type and normalized clinical content. Name uniqueness stays separate and remains per doctor. Empty clinical content is rejected with `400 {"template_data": ["Template data must not be empty."]}`.
+
 <!-- auto-generated:api:start -->
 ## Endpoint index (auto-generated from urls.py)
 
