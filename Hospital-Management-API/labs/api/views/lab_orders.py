@@ -19,6 +19,7 @@ from labs.api.services.lab_orders_list_service import (
     parse_list_params,
 )
 from labs.api.services.lab_session_resolver import LabSessionDenied, require_lab_operational_access
+from labs.api.views.lab_order_booking_address import patch_assignment_booking_address
 
 
 class LabOrdersListView(APIView):
@@ -46,10 +47,11 @@ class LabOrdersListView(APIView):
 
 class LabOrderAssignmentDetailView(APIView):
     """
-    GET /api/labs/orders/assignments/<assignment_id>/
+    GET/PATCH /api/labs/orders/assignments/<assignment_id>/
 
     Deterministic assignment row for operational drawers (reports queue View order).
     Branch-scoped; 404 when assignment is outside the lab user's branch.
+    PATCH writes the pending booking address.
     """
 
     permission_classes = [IsAuthenticated, IsLabAdminUser]
@@ -70,3 +72,6 @@ class LabOrderAssignmentDetailView(APIView):
         row = build_row_dtos([assignment])[0]
         data = LabOrderListItemSerializer(dto_to_representation(row)).data
         return Response(data, status=status.HTTP_200_OK)
+
+    def patch(self, request, assignment_id):
+        return patch_assignment_booking_address(request, assignment_id)

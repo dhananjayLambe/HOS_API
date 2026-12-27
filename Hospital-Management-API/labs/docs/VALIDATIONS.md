@@ -12,6 +12,10 @@ status: approved
 | Validation | Reason |
 |---|---|
 | Assignment accept only from `PENDING` | Workflow integrity |
+| Booking address PATCH/DELETE only while assignment is `PENDING` | Do not rewrite accepted collection snapshots |
+| Booking slot PATCH/DELETE only while assignment is `PENDING` or `ACCEPTED` | Admin records the call preference; later logistics statuses stay locked |
+| Booking slot date is today or later; slot is a supported window | Matches drawer Today/Tomorrow and time-window buttons |
+| Booking address type is `home` / `work` / `other`; omitted type saves `home` | Matches `PatientAddress` |
 | Collection/visit transitions via service only | No direct status mutation |
 | Branch pricing `is_available` for quotes | STRICT catalog (diagnostics_engine) |
 | Pincode in `BranchServiceArea` | Geographic eligibility |

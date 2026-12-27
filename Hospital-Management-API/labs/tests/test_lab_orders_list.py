@@ -197,6 +197,77 @@ class LabOrdersListAPITests(TestCase):
         self.assertIn("CBC", row["test_names"])
         self.assertIn("preferred_slot_label", row)
         self.assertIn("created_at", row)
+        self.assertIn("clinic_phone", row)
+
+    def test_list_row_includes_test_category_price_and_tat(self):
+        from datetime import timedelta
+        from decimal import Decimal
+
+        from labs.models import BranchServicePricing
+
+        user, branch, _org = _lab_admin_with_branch()
+        _assignment, order, _profile, _phone = _create_assignment_on_branch(branch)
+        service = order.test_lines.select_related("service", "service__category").first().service
+        service.category.name = "Immunology"
+        service.category.save(update_fields=["name"])
+        service.tat_hours_default = 48
+        service.save(update_fields=["tat_hours_default"])
+        BranchServicePricing.objects.update_or_create(
+            branch=branch,
+            service=service,
+            defaults={
+                "selling_price": Decimal("450.00"),
+                "platform_margin_type": "flat",
+                "platform_margin_value": Decimal("5"),
+                "doctor_commission_type": "flat",
+                "doctor_commission_value": Decimal("2"),
+                "valid_from": timezone.now().date() - timedelta(days=1),
+                "home_collection_supported": True,
+                "report_delivery_hours": 36,
+                "is_active": True,
+                "is_available": True,
+            },
+        )
+
+        self.client.force_authenticate(user=user)
+        res = self.client.get(self.url)
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        test_row = res.json()["results"][0]["tests"][0]
+        self.assertEqual(test_row["name"], "CBC")
+        self.assertEqual(test_row["category"], "Immunology")
+        self.assertEqual(test_row["selling_price"], "450.00")
+        self.assertEqual(test_row["tat_hours"], 36)
+        self.assertEqual(test_row["tat_label"], "36h")
+
+    def test_list_row_includes_clinic_primary_phone(self):
+        user, branch, _org = _lab_admin_with_branch()
+        _assignment, order, _profile, _phone = _create_assignment_on_branch(branch)
+        clinic = order.consultation.encounter.clinic
+        clinic.contact_number_primary = "9876501234"
+        clinic.contact_number_secondary = "NA"
+        clinic.save(update_fields=["contact_number_primary", "contact_number_secondary"])
+
+        self.client.force_authenticate(user=user)
+        res = self.client.get(self.url)
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(res.json()["results"][0]["clinic_phone"], "9876501234")
+
+    def test_list_row_omits_placeholder_clinic_phone_and_uses_secondary(self):
+        user, branch, _org = _lab_admin_with_branch()
+        _assignment, order, _profile, _phone = _create_assignment_on_branch(branch)
+        clinic = order.consultation.encounter.clinic
+        clinic.contact_number_primary = "NA"
+        clinic.contact_number_secondary = "9123409876"
+        clinic.save(update_fields=["contact_number_primary", "contact_number_secondary"])
+
+        self.client.force_authenticate(user=user)
+        res = self.client.get(self.url)
+        self.assertEqual(res.json()["results"][0]["clinic_phone"], "9123409876")
+
+        clinic.contact_number_secondary = "NA"
+        clinic.save(update_fields=["contact_number_secondary"])
+        res = self.client.get(self.url)
+        self.assertEqual(res.json()["results"][0]["clinic_phone"], "")
 
     def test_non_lab_user_forbidden(self):
         user = User.objects.create_user(username=f"doc_{uuid.uuid4().hex[:8]}", password="x")
@@ -335,6 +406,51 @@ class LabOrdersListAPITests(TestCase):
         self.assertEqual(res.json()["results"][0]["collection_type"], "VISIT")
         self.assertFalse(res.json()["results"][0]["home_collection"])
 
+    def test_mixed_order_list_type_is_visit_and_tests_keep_own_eligibility(self):
+        from decimal import Decimal
+
+        from diagnostics_engine.models import DiagnosticOrderItem, DiagnosticOrderTestLine
+        from diagnostics_engine.tests.test_mixed_collection_type import (
+            _enable_branch_home,
+            _price_service,
+        )
+
+        user, branch, _org = _lab_admin_with_branch()
+        _enable_branch_home(branch)
+        assignment, order, _profile, _phone = _create_assignment_on_branch(
+            branch,
+            order_number="ORD-MIXED",
+            sample_collection_mode="lab",
+        )
+        home_svc = order.items.first().service
+        home_svc.home_collection_possible = True
+        home_svc.save(update_fields=["home_collection_possible"])
+        visit_svc = _catalog_service_for_tests()
+        visit_svc.name = "Visit Only Test"
+        visit_svc.home_collection_possible = False
+        visit_svc.save(update_fields=["name", "home_collection_possible"])
+        _price_service(branch, home_svc, home=True)
+        _price_service(branch, visit_svc, home=False)
+        visit_item = DiagnosticOrderItem.objects.create(
+            order=order,
+            line_type=OrderLineType.TEST,
+            service=visit_svc,
+            name_snapshot=visit_svc.name,
+            price_snapshot=Decimal("50.00"),
+            is_home_collection_eligible=False,
+        )
+        DiagnosticOrderTestLine.objects.create(order=order, order_item=visit_item, service=visit_svc)
+        order.items.filter(service=home_svc).update(is_home_collection_eligible=True)
+
+        self.client.force_authenticate(user=user)
+        res = self.client.get(self.url)
+        row = next(r for r in res.json()["results"] if r["order_number"] == "ORD-MIXED")
+        self.assertEqual(row["collection_type"], "VISIT")
+        self.assertFalse(row["home_collection"])
+        by_name = {t["name"]: t["is_home_collection_eligible"] for t in row["tests"]}
+        self.assertTrue(by_name[home_svc.name])
+        self.assertFalse(by_name[visit_svc.name])
+
     def test_date_filter_on_assigned_at(self):
         user, branch, _org = _lab_admin_with_branch()
         assignment, _, _, _ = _create_assignment_on_branch(branch, order_number="ORD-DATE")
@@ -411,6 +527,7 @@ class LabOrderAssignmentDetailTests(TestCase):
         self.assertEqual(res.json()["order_number"], "ORD-DRAWER-1")
         self.assertEqual(str(res.json()["assignment_id"]), str(assignment.id))
         self.assertEqual(str(res.json()["id"]), str(order.id))
+        self.assertIn("clinic_phone", res.json())
 
     def test_assignment_detail_branch_isolation(self):
         user, branch, org = _lab_admin_with_branch(branch_name="Drawer Branch A")

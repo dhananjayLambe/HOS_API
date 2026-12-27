@@ -21,30 +21,60 @@ class ProvisioningError(ValueError):
 
 def build_address_snapshot_from_order(order: DiagnosticOrder) -> dict:
     """Immutable address JSON for collection logistics (no live FK to patient address)."""
-    profile = order.patient_profile
-    snapshot: dict = {}
-    if profile:
-        for key in ("address_line_1", "address_line_2", "landmark", "city", "state", "pincode"):
-            val = getattr(profile, key, None)
-            if val:
-                snapshot[key] = val
-    meta = getattr(order, "metadata", None) or {}
-    if isinstance(meta, dict):
-        addr = meta.get("delivery_address") or meta.get("address") or meta.get("home_address")
-        if isinstance(addr, dict):
-            snapshot = {**snapshot, **{k: v for k, v in addr.items() if v}}
-    return snapshot
+    from labs.api.services.lab_order_booking_address import (
+        booking_address_for_order,
+        format_patient_address,
+        snapshot_from_patient_address,
+    )
+    from diagnostics_engine.services.routing.routing_helpers import resolve_patient_address
+
+    booking = booking_address_for_order(order)
+    if isinstance(booking, dict) and format_patient_address(booking):
+        snapshot = {
+            key: booking.get(key)
+            for key in (
+                "patient_address_id",
+                "address_type",
+                "address_line_1",
+                "city",
+                "state",
+                "country",
+                "pincode",
+                "area",
+                "landmark",
+            )
+            if booking.get(key)
+        }
+        if snapshot.get("address_line_1") or snapshot.get("pincode"):
+            return snapshot
+
+    address = resolve_patient_address(order.patient_profile)
+    if address is not None:
+        return snapshot_from_patient_address(address)
+    return {}
 
 
 def preferred_slot_from_order(order: DiagnosticOrder) -> tuple:
     """Return (preferred_date, preferred_slot label)."""
+    from datetime import datetime
+
+    from labs.api.services.lab_order_booking_slot import booking_slot_for_order
+
+    booking = booking_slot_for_order(order)
+    if booking:
+        try:
+            parsed = datetime.strptime(booking["preferred_date"], "%Y-%m-%d").date()
+            return parsed, booking["preferred_slot"][:30]
+        except ValueError:
+            pass
+
     today = timezone.localdate()
     slot_label = "Flexible"
     if order.scheduled_at:
         local = timezone.localtime(order.scheduled_at)
         today = local.date()
         slot_label = local.strftime("%I:%M %p").lstrip("0")
-    meta = getattr(order, "metadata", None) or {}
+    meta = getattr(order, "operational_metadata", None) or {}
     if isinstance(meta, dict):
         slot_label = (
             meta.get("preferred_slot")

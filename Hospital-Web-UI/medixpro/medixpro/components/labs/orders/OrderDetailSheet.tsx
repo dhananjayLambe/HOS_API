@@ -15,8 +15,10 @@ import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLabOrderDetail } from "@/hooks/labs/useLabOrderDetail";
+import { fetchLabOrderAssignment } from "@/lib/labs/api/fetch-lab-order-assignment";
 import type { ReportOrderDrawerPanel } from "@/hooks/labs/useReportOrderDrawer";
 import type { LabOrderRow } from "@/lib/labs/types";
+import { useEffect, useState } from "react";
 
 export type ReportDrawerActions = {
   onMarkReady?: (reportId: string) => void;
@@ -46,6 +48,9 @@ export function OrderDetailSheet({
   refreshingLineage?: boolean;
   reportActions?: ReportDrawerActions;
 }) {
+  const [hydratedOrder, setHydratedOrder] = useState<LabOrderRow | null>(null);
+  const displayOrder = hydratedOrder ?? order;
+
   const {
     rejectDialogOpen,
     setRejectDialogOpen,
@@ -55,21 +60,45 @@ export function OrderDetailSheet({
     runAction,
     confirmReject,
     isActionEnabled,
-  } = useLabOrderDetail(order, { onOrderPatched, onQueueRefresh });
+  } = useLabOrderDetail(displayOrder, { onOrderPatched, onQueueRefresh });
 
-  if (!order) return null;
+  useEffect(() => {
+    setHydratedOrder(null);
+  }, [order?.assignmentId]);
+
+  useEffect(() => {
+    if (!open || !order?.assignmentId) return;
+    const controller = new AbortController();
+    fetchLabOrderAssignment(order.assignmentId, {
+      signal: controller.signal,
+      branchLabel: order.branch,
+    })
+      .then((row) => {
+        setHydratedOrder({
+          ...row,
+          timeline: order.timeline,
+          notes: order.notes,
+        });
+      })
+      .catch(() => {
+        /* Keep the list row if detail hydration fails. */
+      });
+    return () => controller.abort();
+  }, [open, order?.assignmentId, order?.branch, order?.timeline, order?.notes]);
+
+  if (!order || !displayOrder) return null;
 
   const showReportPanel = !!reportPanel;
   const orderLoading = reportPanel?.loading.order ?? false;
-  const hideTimeline = showReportPanel || order.timeline.length === 0;
+  const hideTimeline = showReportPanel || displayOrder.timeline.length === 0;
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
-        className="flex w-full flex-col gap-0 border-l border-[#ECEBFF] bg-white p-0 sm:max-w-lg md:max-w-xl"
+        className="flex w-full flex-col gap-0 border-l border-[#ECEBFF] bg-white p-0 sm:max-w-2xl lg:max-w-3xl"
       >
-        <OrderDetailHeader order={order} />
+        <OrderDetailHeader order={displayOrder} />
 
         <ScrollArea className="min-h-0 flex-1">
           <div className="space-y-4 px-4 py-5 sm:px-6">
@@ -81,15 +110,27 @@ export function OrderDetailSheet({
               </div>
             ) : (
               <>
-                <OrderDetailPatientSection order={order} />
+                <OrderDetailPatientSection
+                  order={displayOrder}
+                  onOrderUpdated={(row) => {
+                    setHydratedOrder(row);
+                    onOrderPatched?.(row);
+                  }}
+                />
                 <Separator className="bg-[#ECEBFF]" />
-                <OrderDetailDoctorSection order={order} />
+                <OrderDetailDoctorSection order={displayOrder} />
                 <Separator className="bg-[#ECEBFF]" />
-                <OrderDetailInvestigationsSection order={order} />
+                <OrderDetailInvestigationsSection order={displayOrder} />
                 <Separator className="bg-[#ECEBFF]" />
-                <OrderDetailCollectionSection order={order} />
+                <OrderDetailCollectionSection
+                  order={displayOrder}
+                  onOrderUpdated={(row) => {
+                    setHydratedOrder(row);
+                    onOrderPatched?.(row);
+                  }}
+                />
                 <Separator className="bg-[#ECEBFF]" />
-                <OrderDetailWorkflowSection order={order} />
+                <OrderDetailWorkflowSection order={displayOrder} />
               </>
             )}
 
@@ -108,16 +149,16 @@ export function OrderDetailSheet({
             {!hideTimeline ? (
               <>
                 <Separator className="bg-[#ECEBFF]" />
-                <OrderDetailTimelineSection events={order.timeline} />
+                <OrderDetailTimelineSection events={displayOrder.timeline} />
               </>
             ) : null}
-            {order.notes ? (
+            {displayOrder.notes ? (
               <>
                 <Separator className="bg-[#ECEBFF]" />
                 <section>
                   <h3 className={sectionTitle}>Notes</h3>
                   <p className="rounded-xl border border-[color:rgba(124,92,252,0.2)] bg-[#F4F1FF]/80 p-3 text-sm leading-relaxed text-[#374151]">
-                    {order.notes}
+                    {displayOrder.notes}
                   </p>
                 </section>
               </>
@@ -126,7 +167,7 @@ export function OrderDetailSheet({
         </ScrollArea>
 
         <OrderDetailWorkflowFooter
-          order={order}
+          order={displayOrder}
           actionLoading={actionLoading}
           isActionEnabled={isActionEnabled}
           onAction={runAction}

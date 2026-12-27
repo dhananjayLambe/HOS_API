@@ -278,16 +278,22 @@ class AssignmentService:
             routing_status=DiagnosticOrderRoutingStatus.ASSIGNED,
             updated_at=timezone.now(),
         )
+        order.refresh_from_db()
         if old_branch_id != top_snap.branch_id:
             from business_audit.booking.hooks import schedule_booking_business_modified_lab_reassignment
 
-            order.refresh_from_db()
             schedule_booking_business_modified_lab_reassignment(
                 order=order,
                 user=triggered_by,
                 old_branch_id=old_branch_id,
                 new_branch_id=top_snap.branch_id,
             )
+
+        from diagnostics_engine.domain.investigation_resolution import (
+            recompute_order_collection_eligibility,
+        )
+
+        recompute_order_collection_eligibility(order, top_snap.branch)
 
         from labs.api.services.lab_assignment_provisioning import ensure_lab_order_assignment
 

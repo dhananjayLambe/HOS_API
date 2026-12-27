@@ -5,6 +5,8 @@ from __future__ import annotations
 import uuid
 from decimal import Decimal
 
+from datetime import timedelta
+
 from django.test import TestCase
 from django.utils import timezone
 
@@ -109,6 +111,33 @@ class CollectionRequestProvisioningTests(TestCase):
             build_address_snapshot_from_order(order),
         )
 
+    def test_snapshot_uses_booking_then_patient_address(self):
+        from patient_account.models import PatientAddress
+
+        assignment, order, _ = _assignment()
+        PatientAddress.objects.create(
+            account=order.patient_profile.account,
+            address_type=PatientAddress.HOME,
+            street="Saved Street",
+            city="Pune",
+            pincode="411001",
+        )
+        from_saved = build_address_snapshot_from_order(order)
+        self.assertEqual(from_saved["address_line_1"], "Saved Street")
+
+        order.operational_metadata = {
+            "booking_address": {
+                "address_type": "work",
+                "address_line_1": "Booking Street",
+                "city": "Pune",
+                "pincode": "411009",
+            }
+        }
+        order.save(update_fields=["operational_metadata"])
+        from_booking = build_address_snapshot_from_order(order)
+        self.assertEqual(from_booking["address_line_1"], "Booking Street")
+        self.assertEqual(from_booking["address_type"], "work")
+
     def test_preferred_slot_flexible_fallback(self):
         assignment, order, _ = _assignment()
         order.scheduled_at = None
@@ -116,3 +145,17 @@ class CollectionRequestProvisioningTests(TestCase):
         collection, _ = ensure_lab_collection_request(assignment=assignment)
         self.assertEqual(collection.preferred_slot, "Flexible")
         self.assertEqual(collection.preferred_date, timezone.localdate())
+
+    def test_preferred_slot_from_booking_slot(self):
+        assignment, order, _ = _assignment()
+        tomorrow = timezone.localdate() + timedelta(days=1)
+        order.operational_metadata = {
+            "booking_slot": {
+                "preferred_date": tomorrow.isoformat(),
+                "preferred_slot": "8 AM - 10 AM",
+            }
+        }
+        order.save(update_fields=["operational_metadata"])
+        collection, _ = ensure_lab_collection_request(assignment=assignment)
+        self.assertEqual(collection.preferred_date, tomorrow)
+        self.assertEqual(collection.preferred_slot, "8 AM - 10 AM")

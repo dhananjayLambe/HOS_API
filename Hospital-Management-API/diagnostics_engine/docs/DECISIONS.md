@@ -67,3 +67,16 @@ Template: [shared_docs/standards/adr-template.md](../../shared_docs/standards/ad
 | Decision | S3 via django-storages; tokenized download in API |
 | Alternatives | DB blobs (rejected) |
 | References | `HOS_API/docs/backend/Hospital-Management-API/REPORT_STORAGE_S3_SETUP.md` |
+
+## ADR-006: Order collection mode requires every item to be home-eligible
+
+| Field | Value |
+|---|---|
+| Status | Accepted |
+| Date | 2026-12-28 |
+| Context | Mixed home + visit orders were stored as home because any home-eligible line flipped the order mode |
+| Decision | `sample_collection_mode=home` only when every active item is home-eligible and the fulfilling branch can home-collect; otherwise `lab`. Recompute item flags and mode after routing assigns a branch |
+| Alternatives | Keep ANY-item home rule (rejected: patient still must visit the lab) |
+| Consequences | Mixed orders route, list, and accept as Visit. Pending mixed HOME rows are backfilled; accepted logistics rows stay unchanged |
+| Migration Plan | `python manage.py backfill_mixed_collection_mode` for PENDING assignments; review ACCEPTED mixed HOME orders manually |
+| References | `docs/backend/Hospital-Management-API/MIXED_COLLECTION_TYPE_FIX_PLAN.md` |

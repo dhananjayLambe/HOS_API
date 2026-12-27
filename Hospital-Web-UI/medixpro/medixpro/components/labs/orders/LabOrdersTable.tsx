@@ -14,6 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { preferredSlotDisplay } from "@/lib/labs/orders/preferred-slot";
 import type { LabOrderRow } from "@/lib/labs/types";
 import { cn } from "@/lib/utils";
 
@@ -52,7 +53,9 @@ export function LabOrdersTable({ rows, onRowOpen }: LabOrdersTableProps) {
               <TableCell className="text-sm font-medium text-[#111827]">
                 {o.collectionType === "HOME" ? "Home" : "Visit"}
               </TableCell>
-              <TableCell className="whitespace-nowrap text-sm text-[#6B7280]">{o.preferredSlot}</TableCell>
+              <TableCell className="whitespace-nowrap text-sm text-[#6B7280]">
+                {preferredSlotDisplay(o.status, o.preferredSlot)}
+              </TableCell>
               <TableCell onClick={(e) => e.stopPropagation()}>
                 <LabUrgencyBadge level={o.urgency} />
               </TableCell>

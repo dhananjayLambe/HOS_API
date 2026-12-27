@@ -50,17 +50,25 @@ def base_assignments_queryset(lab_user: LabUser):
             "diagnostic_order",
             "diagnostic_order__patient_profile",
             "diagnostic_order__patient_profile__account__user",
+            "diagnostic_order__patient_profile__account",
             "diagnostic_order__doctor",
             "diagnostic_order__doctor__user",
             "diagnostic_order__consultation",
             "diagnostic_order__consultation__encounter",
             "diagnostic_order__consultation__encounter__clinic",
+            "diagnostic_order__consultation__encounter__clinic__address",
+            "diagnostic_order__branch",
             "lab_branch",
+            "lab_branch__address",
         )
         .prefetch_related(
             Prefetch(
                 "diagnostic_order__test_lines",
-                queryset=DiagnosticOrderTestLine.objects.select_related("service").prefetch_related(
+                queryset=DiagnosticOrderTestLine.objects.select_related(
+                    "service",
+                    "service__category",
+                    "order_item",
+                ).prefetch_related(
                     "sample_tracking",
                     Prefetch(
                         "test_reports",
@@ -89,6 +97,8 @@ def base_assignments_queryset(lab_user: LabUser):
             ),
             "diagnostic_order__collection_request",
             "diagnostic_order__visit_appointment",
+            "diagnostic_order__patient_profile__account__addresses",
+            "lab_branch__service_areas",
         )
     )
 

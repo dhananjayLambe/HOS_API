@@ -5,21 +5,36 @@ import { Button } from "@/components/ui/button";
 import type { LabOrderRow } from "@/lib/labs/types";
 import { ExternalLink } from "lucide-react";
 
+function telHref(phone: string): string {
+  const digits = phone.replace(/[^\d+]/g, "");
+  return digits ? `tel:${digits}` : "";
+}
+
 export function OrderDetailDoctorSection({ order }: { order: LabOrderRow }) {
+  const clinicPhone = (order.clinicPhone || "").trim();
+  const callHref = telHref(clinicPhone);
+
   return (
     <section>
       <h3 className={sectionTitle}>Doctor</h3>
-      <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
-        <div>
-          <dt className={dtClass}>Name</dt>
-          <dd className={ddClass}>{order.doctor || "—"}</dd>
-        </div>
-        <div>
-          <dt className={dtClass}>Clinic</dt>
-          <dd className={ddMuted}>{order.clinic || "—"}</dd>
-        </div>
-        {order.prescriptionUrl ? (
-          <div className="sm:col-span-2">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
+        <span className={ddClass}>{order.doctor || "—"}</span>
+        <span className={ddMuted}>{order.clinic || "—"}</span>
+        {clinicPhone && callHref ? (
+          <a
+            href={callHref}
+            className="font-medium text-[#5B4BDB] underline-offset-2 hover:underline"
+            title="Call clinic"
+          >
+            {clinicPhone}
+          </a>
+        ) : (
+          <span className={ddMuted}>—</span>
+        )}
+      </div>
+      {order.prescriptionUrl ? (
+        <dl className="mt-2 text-sm">
+          <div>
             <dt className={dtClass}>Prescription</dt>
             <dd>
               <Button variant="link" className="h-auto p-0 text-[#7C5CFC]" asChild>
@@ -29,8 +44,8 @@ export function OrderDetailDoctorSection({ order }: { order: LabOrderRow }) {
               </Button>
             </dd>
           </div>
-        ) : null}
-      </dl>
+        </dl>
+      ) : null}
     </section>
   );
 }

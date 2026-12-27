@@ -13,10 +13,18 @@ status: approved
 
 | Method | Role |
 |---|---|
-| `accept_assignment()` | ACCEPT assignment; create logistics row |
+| `accept_assignment()` | ACCEPT assignment; create home collection or visit appointment from stored order mode |
 | Reject/cancel transitions | Assignment terminal states |
 
 **Transaction:** `@transaction.atomic` — assignment + logistics creation.
+
+## lab_order_booking_address.py
+
+Pending assignment address writes: create/select/update/delete `PatientAddress`, persist `operational_metadata.booking_address`. Delete clears the booking snapshot when it pointed at the removed address. Collection provisioning reads that snapshot first, then `PatientAddress`. Assignment detail also returns `address_defaults` for Add address: booking locality, else clinic city/state/pincode, else lab city/state plus a single home-collection service pincode.
+
+## lab_order_booking_slot.py
+
+Pending or accepted assignment slot writes: persist `operational_metadata.booking_slot` (`preferred_date`, `preferred_slot`). PATCH adds or updates the preference. DELETE clears the booking snapshot and empties the logistics preferred/appointment slot without changing home `confirmed_*`. Accept copies that preference through `preferred_slot_from_order`. After Accept, home writes update collection `preferred_date` / `preferred_slot` without changing `confirmed_*`; visit writes update `appointment_date` / `appointment_slot`. Supported windows: `8 AM - 10 AM`, `10 AM - 12 PM`, `12 PM - 2 PM`, `2 PM - 4 PM`, `4 PM - 6 PM`, `Flexible`. Past dates are rejected. Slot is not required before Accept.
 
 ## collection_workflow.py
 

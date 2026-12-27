@@ -29,6 +29,8 @@ Lab network, branch pricing, order assignment, home collection, branch visits, t
 | `services/collection_workflow.py` | Home collection state machine |
 | `services/visit_workflow.py` | Branch visit state machine |
 | `services/test_execution_provisioning.py` | Execution rows at check-in/collection |
+| `api/services/lab_order_booking_address.py` | Pending booking address writes |
+| `api/services/lab_order_booking_slot.py` | Pending/accepted preferred date and slot writes |
 
 ## Important Models
 

@@ -2,6 +2,29 @@ import type { LabOrderListItem } from "@/lib/labs/api/orders-types";
 import { resolveAllowedActions } from "@/lib/labs/orders/order-workflow-config";
 import type { LabOrderRow } from "@/lib/labs/types";
 
+function mapOrderTests(dto: LabOrderListItem) {
+  if (dto.tests?.length) {
+    return dto.tests.map((test) => ({
+      name: test.name,
+      category: test.category ?? "",
+      urgency: dto.urgency,
+      homeEligible: Boolean(test.is_home_collection_eligible),
+      sellingPrice: test.selling_price ?? "",
+      tatHours: test.tat_hours ?? null,
+      tatLabel: test.tat_label ?? "",
+    }));
+  }
+  return dto.test_names.map((name) => ({
+    name,
+    category: "",
+    urgency: dto.urgency,
+    homeEligible: false,
+    sellingPrice: "",
+    tatHours: null,
+    tatLabel: "",
+  }));
+}
+
 /** Maps list API DTO → UI/detail row. */
 export function mapLabOrderListItem(dto: LabOrderListItem, branchLabel = ""): LabOrderRow {
   const homeCollection = dto.home_collection ?? dto.collection_type === "HOME";
@@ -14,16 +37,17 @@ export function mapLabOrderListItem(dto: LabOrderListItem, branchLabel = ""): La
     patientAge: dto.patient_age ?? 0,
     patientGender: dto.patient_gender ?? "—",
     patientAddress: dto.patient_address ?? "",
+    patientAddresses: dto.patient_addresses ?? [],
+    bookingAddress: dto.booking_address ?? null,
+    addressDefaults: dto.address_defaults ?? null,
     doctor: dto.doctor_name,
     clinic: dto.clinic_name ?? "",
-    tests: dto.test_names.map((name) => ({
-      name,
-      category: "",
-      urgency: dto.urgency,
-      homeEligible: homeCollection,
-    })),
+    clinicPhone: dto.clinic_phone ?? "",
+    tests: mapOrderTests(dto),
     collectionType: dto.collection_type,
     preferredSlot: dto.preferred_slot_label,
+    preferredDate: dto.preferred_date ?? null,
+    preferredSlotValue: dto.preferred_slot ?? null,
     branch: branchLabel,
     status: dto.status,
     sampleStatus: dto.sample_status ?? null,

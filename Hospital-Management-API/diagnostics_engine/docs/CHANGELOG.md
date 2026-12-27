@@ -9,6 +9,12 @@ status: approved
 
 # Changelog — diagnostics_engine
 
+## 2026-12-28
+
+- Order `sample_collection_mode` is home only when every item is home-eligible (ADR-006)
+- Routing recomputes item eligibility and mode after branch assignment
+- Added `backfill_mixed_collection_mode` for pending mixed HOME orders
+
 ## 2026-06-27
 
 - Documentation First v2 rollout: structured docs/, AI_CONTEXT.md

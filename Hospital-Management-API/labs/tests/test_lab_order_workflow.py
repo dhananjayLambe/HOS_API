@@ -120,6 +120,15 @@ class LabOrderWorkflowAPITests(TestCase):
         assignment.refresh_from_db()
         self.assertEqual(assignment.status, LabAssignmentStatus.ACCEPTED)
 
+    def test_accept_lab_mode_creates_visit_appointment(self):
+        from labs.models import LabCollectionRequest, LabVisitAppointment
+
+        assignment, order = _minimal_assignment(self.branch)
+        res = self.client.post(self._accept_url(assignment.id))
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertTrue(LabVisitAppointment.objects.filter(diagnostic_order=order).exists())
+        self.assertFalse(LabCollectionRequest.objects.filter(diagnostic_order=order).exists())
+
     def test_reject_success(self):
         assignment, _ = _minimal_assignment(self.branch)
         res = self.client.post(

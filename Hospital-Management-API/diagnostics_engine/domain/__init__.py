@@ -7,6 +7,7 @@ from diagnostics_engine.domain.investigation_resolution import (
     extract_required_service_ids,
     load_convertible_investigation_items,
     normalize_package_composition,
+    recompute_order_collection_eligibility,
 )
 from diagnostics_engine.domain.order_creation import DiagnosticOrderCreationResult, DiagnosticOrderCreationService
 from diagnostics_engine.domain.order_status import OrderStatusAggregationService
@@ -34,4 +35,5 @@ __all__ = [
     "extract_required_service_ids",
     "load_convertible_investigation_items",
     "normalize_package_composition",
+    "recompute_order_collection_eligibility",
 ]

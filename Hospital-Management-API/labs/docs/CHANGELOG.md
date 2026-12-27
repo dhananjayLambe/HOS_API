@@ -9,6 +9,19 @@ status: approved
 
 # Changelog — labs
 
+## 2026-12-28
+
+- Lab orders list/detail expose per-test home eligibility (ADR-L004)
+- Mixed home + visit orders present as Visit
+- Lab order drawer can add/select booking address from `PatientAddress` (ADR-L005)
+- Pending assignment detail accepts `PATCH` to write the booking address
+- Add address prefills city, state, and pincode from clinic defaults when no booking address exists
+- Pending orders can delete a mistaken saved booking address
+- Lab order list/detail rows include `clinic_phone` for the Doctor drawer
+- Lab order `tests[]` include category, selling price, and TAT for the drawer Tests cards
+- Lab order drawer can add or edit preferred date/slot while the assignment is pending or accepted (ADR-L006)
+- Preferred slot PATCH updates a saved window; DELETE clears a mistaken slot on pending or accepted orders
+
 ## 2026-06-27
 
 - Documentation First v2: `labs/docs/` standard structure

@@ -32,6 +32,8 @@ status: approved
 |---|---|
 | `order_status.py` | `OrderStatusAggregationService` — roll up line states |
 | `package_orders.py` | Expand packages at confirm |
+| `investigation_resolution.py` | ALL-items home eligibility, mode derivation, post-routing recompute |
+| `order_creation.py` | Persist item home flags and `sample_collection_mode` |
 
 ## CancellationService
 
@@ -40,3 +42,5 @@ Cancels package lines with cascade to test lines. See [WORKFLOWS.md](WORKFLOWS.m
 ## Management commands
 
 Catalog sync, routing debug, lab onboarding validation — see `management/commands/`.
+
+`backfill_mixed_collection_mode` recomputes pending assignment collection mode after the ALL-items rule. Accepted mixed HOME orders are listed for manual review.

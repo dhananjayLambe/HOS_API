@@ -1,7 +1,13 @@
 "use client";
 
 import { backendAxiosClient } from "@/lib/axiosClient";
-import type { LabOrderWorkflowResponse, LabOrdersListResponse } from "@/lib/labs/api/orders-types";
+import type {
+  LabBookingAddressWrite,
+  LabBookingSlotWrite,
+  LabOrderListItem,
+  LabOrderWorkflowResponse,
+  LabOrdersListResponse,
+} from "@/lib/labs/api/orders-types";
 import { buildLabOrdersQueryParams, type LabOrdersQueryInput } from "@/lib/labs/orders/build-lab-orders-query";
 
 export type {
@@ -35,6 +41,49 @@ export async function rejectLabOrder(
   const { data } = await backendAxiosClient.post<LabOrderWorkflowResponse>(
     `labs/orders/${assignmentId}/reject/`,
     { reason },
+  );
+  return data;
+}
+
+/** PATCH /api/labs/orders/assignments/<id>/booking-address/ — pending assignments only. */
+export async function patchLabOrderBookingAddress(
+  assignmentId: string,
+  payload: LabBookingAddressWrite,
+): Promise<LabOrderListItem> {
+  const { data } = await backendAxiosClient.patch<LabOrderListItem>(
+    `labs/orders/assignments/${encodeURIComponent(assignmentId)}/booking-address/`,
+    payload,
+  );
+  return data;
+}
+
+/** PATCH /api/labs/orders/assignments/<id>/booking-slot/ — add or update pending/accepted slot. */
+export async function patchLabOrderBookingSlot(
+  assignmentId: string,
+  payload: LabBookingSlotWrite,
+): Promise<LabOrderListItem> {
+  const { data } = await backendAxiosClient.patch<LabOrderListItem>(
+    `labs/orders/assignments/${encodeURIComponent(assignmentId)}/booking-slot/`,
+    payload,
+  );
+  return data;
+}
+
+/** DELETE /api/labs/orders/assignments/<id>/booking-slot/ — pending or accepted. */
+export async function deleteLabOrderBookingSlot(assignmentId: string): Promise<LabOrderListItem> {
+  const { data } = await backendAxiosClient.delete<LabOrderListItem>(
+    `labs/orders/assignments/${encodeURIComponent(assignmentId)}/booking-slot/`,
+  );
+  return data;
+}
+
+/** DELETE /api/labs/orders/assignments/<id>/booking-address/<patient_address_id>/ — pending only. */
+export async function deleteLabOrderBookingAddress(
+  assignmentId: string,
+  patientAddressId: string,
+): Promise<LabOrderListItem> {
+  const { data } = await backendAxiosClient.delete<LabOrderListItem>(
+    `labs/orders/assignments/${encodeURIComponent(assignmentId)}/booking-address/${encodeURIComponent(patientAddressId)}/`,
   );
   return data;
 }

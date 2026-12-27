@@ -25,7 +25,7 @@ Network and branch entities. Branch holds pricing, service areas, pincode covera
 
 ## LabCollectionRequest
 
-Home collection logistics. Status via `collection_workflow.py`.
+Home collection logistics. Status via `collection_workflow.py`. `address_snapshot` is copied from the order booking address, then `PatientAddress`, at Accept.
 
 ## LabVisitAppointment
 

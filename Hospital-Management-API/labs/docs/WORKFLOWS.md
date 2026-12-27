@@ -30,6 +30,8 @@ stateDiagram-v2
 
 Entry: `workflow_transitions.accept_assignment()`.
 
+Accept uses stored `sample_collection_mode`: `home` provisions `LabCollectionRequest`; `lab` provisions `LabVisitAppointment`. Mixed orders are `lab`.
+
 ## Home collection state machine
 
 Controller: `collection_workflow.py`

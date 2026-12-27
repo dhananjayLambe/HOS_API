@@ -29,6 +29,9 @@ from consultations_core.models.investigation import (
     PrescriptionSource,
 )
 from diagnostics_engine.domain.investigation_resolution import (
+    branch_allows_home_collection,
+    collection_mode_from_eligibility,
+    investigation_is_home_collection_eligible,
     load_convertible_investigation_items,
     normalize_package_composition,
 )
@@ -40,7 +43,7 @@ from diagnostics_engine.domain.package_orders import (
 from diagnostics_engine.domain.pricing import PricingQuoteService
 from diagnostics_engine.models.choices import OrderLineType, OrderStatus
 from diagnostics_engine.models.orders import DiagnosticOrder, DiagnosticOrderItem, DiagnosticOrderTestLine
-from labs.models import BranchPackagePricing, LabBranch
+from labs.models import LabBranch
 from shared.logging.context import get_context_manager
 
 if TYPE_CHECKING:
@@ -287,7 +290,7 @@ class DiagnosticOrderCreationService:
         created_by: User | None,
     ) -> list[tuple[InvestigationItem, DiagnosticOrderItem]]:
         pairs: list[tuple[InvestigationItem, DiagnosticOrderItem]] = []
-        any_home = False
+        home_flags: list[bool] = []
         for display_order, inv in enumerate(investigations, start=1):
             if inv.source == InvestigationSource.CATALOG:
                 svc = inv.catalog_item
@@ -301,11 +304,11 @@ class DiagnosticOrderCreationService:
                     plat = quote["platform_earning_snapshot"]
                     doc = quote["doctor_earning_snapshot"]
                     lab = quote["lab_payout_snapshot"]
-                    is_home = bool(quote.get("home_collection_supported"))
+                    is_home = investigation_is_home_collection_eligible(inv, branch=branch)
                 else:
                     price = Decimal("0.00")
                     plat = doc = lab = Decimal("0.00")
-                    is_home = bool(svc.home_collection_possible)
+                    is_home = investigation_is_home_collection_eligible(inv, branch=None)
                 meta: dict[str, Any] = {"investigation_item_id": str(inv.id)}
                 if branch is None:
                     meta["pricing_pending_branch"] = True
@@ -330,7 +333,7 @@ class DiagnosticOrderCreationService:
                     updated_by=created_by,
                 )
                 pairs.append((inv, oi))
-                any_home = any_home or is_home
+                home_flags.append(is_home)
             else:
                 pkg = inv.diagnostic_package
                 assert pkg is not None
@@ -346,14 +349,12 @@ class DiagnosticOrderCreationService:
                     doc = quote.get("doctor_commission_value") or Decimal("0.00")
                     lab = quote.get("lab_payout_snapshot") or Decimal("0.00")
                     is_price_derived = bool(quote.get("is_price_derived"))
-                    bpp_id = quote.get("branch_package_pricing_id")
-                    bpp = BranchPackagePricing.objects.filter(pk=bpp_id).first() if bpp_id else None
-                    is_home = bool(bpp.home_collection_supported) if bpp else False
+                    is_home = investigation_is_home_collection_eligible(inv, branch=branch)
                 else:
                     price = Decimal("0.00")
                     plat = doc = lab = Decimal("0.00")
                     is_price_derived = False
-                    is_home = False
+                    is_home = investigation_is_home_collection_eligible(inv, branch=None)
                 meta = {"investigation_item_id": str(inv.id)}
                 if branch is None:
                     meta["pricing_pending_branch"] = True
@@ -380,9 +381,12 @@ class DiagnosticOrderCreationService:
                     updated_by=created_by,
                 )
                 pairs.append((inv, oi))
-                any_home = any_home or is_home
+                home_flags.append(is_home)
 
-        order.sample_collection_mode = "home" if any_home else "lab"
+        mode = collection_mode_from_eligibility(home_flags)
+        if mode == "home" and not branch_allows_home_collection(branch):
+            mode = "lab"
+        order.sample_collection_mode = mode
         order.save(update_fields=["sample_collection_mode", "updated_at"])
         return pairs
 

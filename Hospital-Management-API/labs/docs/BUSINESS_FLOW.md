@@ -49,5 +49,11 @@ Migrated from `documents/HOME_ORDER_ACCEPTANCE_WORKFLOW.md`.
 ## Edge cases
 
 - Home OR branch visit — not both for same fulfillment path
+- Mixed home + visit orders are Visit; Accept creates `LabVisitAppointment`
+- Investigation rows show each test’s own home eligibility, not the order-level Type
+- Pending orders can set a booking address (`PatientAddress` + `operational_metadata.booking_address`) before Accept
+- Pending or accepted orders can set preferred date/slot (`operational_metadata.booking_slot`); Accept copies that preference into collection or visit logistics
+- Add address prefills city/state/pincode from booking, then referring clinic, then lab fallback; street stays empty and fields remain editable
+- Pending orders can delete a mistaken saved address; accepted collection snapshots stay unchanged
 - Collection/visit rows stay `PENDING` after accept until field ops complete
 - Test executions provisioned after logistics milestone (check-in / collected)

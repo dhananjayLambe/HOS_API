@@ -12,6 +12,11 @@ from labs.api.views.home_collections import (
     HomeCollectionsSummaryView,
     PhlebotomistsListView,
 )
+from labs.api.views.lab_order_booking_address import (
+    LabOrderBookingAddressDeleteView,
+    LabOrderBookingAddressView,
+)
+from labs.api.views.lab_order_booking_slot import LabOrderBookingSlotView
 from labs.api.views.lab_order_workflow import LabOrderAcceptView, LabOrderRejectView
 from labs.api.views.lab_orders import LabOrderAssignmentDetailView, LabOrdersListView
 from labs.api.views.lab_session import LabSessionView
@@ -42,6 +47,21 @@ urlpatterns = [
         "orders/assignments/<uuid:assignment_id>/",
         LabOrderAssignmentDetailView.as_view(),
         name="lab-order-assignment-detail",
+    ),
+    path(
+        "orders/assignments/<uuid:assignment_id>/booking-address/",
+        LabOrderBookingAddressView.as_view(),
+        name="lab-order-booking-address",
+    ),
+    path(
+        "orders/assignments/<uuid:assignment_id>/booking-address/<uuid:patient_address_id>/",
+        LabOrderBookingAddressDeleteView.as_view(),
+        name="lab-order-booking-address-delete",
+    ),
+    path(
+        "orders/assignments/<uuid:assignment_id>/booking-slot/",
+        LabOrderBookingSlotView.as_view(),
+        name="lab-order-booking-slot",
     ),
     path(
         "orders/<uuid:assignment_id>/accept/",

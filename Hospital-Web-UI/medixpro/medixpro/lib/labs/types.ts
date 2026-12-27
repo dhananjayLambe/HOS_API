@@ -11,6 +11,7 @@ import type { AppointmentStatus } from "@/lib/labs/constants/status";
 import type { SampleStatus } from "@/lib/labs/constants/status";
 import type { UrgencyLevel } from "@/lib/labs/constants/urgency";
 import type { LabOrderActionKey } from "@/lib/labs/orders/order-workflow-config";
+import type { LabAddressDefaults, LabBookingAddress, LabPatientAddress } from "@/lib/labs/api/orders-types";
 
 export type LabTimelineEvent = {
   at: string;
@@ -25,6 +26,9 @@ export type LabOrderTest = {
   category: string;
   urgency: UrgencyLevel;
   homeEligible: boolean;
+  sellingPrice?: string;
+  tatHours?: number | null;
+  tatLabel?: string;
 };
 
 export type LabOrderRow = {
@@ -37,12 +41,18 @@ export type LabOrderRow = {
   patientAge: number;
   patientGender: string;
   patientAddress: string;
+  patientAddresses?: LabPatientAddress[];
+  bookingAddress?: LabBookingAddress | null;
+  addressDefaults?: LabAddressDefaults | null;
   doctor: string;
   clinic: string;
+  clinicPhone?: string;
   prescriptionUrl?: string;
   tests: LabOrderTest[];
   collectionType: "HOME" | "VISIT";
   preferredSlot: string;
+  preferredDate?: string | null;
+  preferredSlotValue?: string | null;
   branch: string;
   status: OrderStatus;
   sampleStatus: string | null;

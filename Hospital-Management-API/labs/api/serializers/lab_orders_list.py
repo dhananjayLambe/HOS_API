@@ -14,9 +14,13 @@ class LabOrderListItemSerializer(serializers.Serializer):
     patient_address = serializers.CharField(allow_blank=True, required=False)
     doctor_name = serializers.CharField(allow_blank=True)
     clinic_name = serializers.CharField(allow_blank=True, required=False)
+    clinic_phone = serializers.CharField(allow_blank=True, required=False)
     test_names = serializers.ListField(child=serializers.CharField())
+    tests = serializers.ListField(child=serializers.DictField(), required=False)
     collection_type = serializers.ChoiceField(choices=["HOME", "VISIT"])
     preferred_slot_label = serializers.CharField(allow_blank=True)
+    preferred_date = serializers.CharField(allow_null=True, allow_blank=True, required=False)
+    preferred_slot = serializers.CharField(allow_null=True, allow_blank=True, required=False)
     urgency = serializers.ChoiceField(choices=["STAT", "URGENT", "ROUTINE"])
     status = serializers.CharField()
     created_at = serializers.DateTimeField()
@@ -27,6 +31,9 @@ class LabOrderListItemSerializer(serializers.Serializer):
     sample_status = serializers.CharField(allow_null=True, required=False)
     report_status = serializers.CharField(allow_null=True, required=False)
     home_collection = serializers.BooleanField()
+    patient_addresses = serializers.ListField(child=serializers.DictField(), required=False)
+    booking_address = serializers.DictField(allow_null=True, required=False)
+    address_defaults = serializers.DictField(required=False)
 
 
 def dto_to_representation(dto) -> dict:
@@ -41,9 +48,13 @@ def dto_to_representation(dto) -> dict:
         "patient_address": dto.patient_address,
         "doctor_name": dto.doctor_name,
         "clinic_name": dto.clinic_name,
+        "clinic_phone": dto.clinic_phone,
         "test_names": dto.test_names,
+        "tests": dto.tests,
         "collection_type": dto.collection_type,
         "preferred_slot_label": dto.preferred_slot_label,
+        "preferred_date": dto.preferred_date,
+        "preferred_slot": dto.preferred_slot,
         "urgency": dto.urgency,
         "status": dto.status,
         "created_at": dto.created_at,
@@ -54,4 +65,7 @@ def dto_to_representation(dto) -> dict:
         "sample_status": dto.sample_status,
         "report_status": dto.report_status,
         "home_collection": dto.home_collection,
+        "patient_addresses": dto.patient_addresses,
+        "booking_address": dto.booking_address,
+        "address_defaults": dto.address_defaults,
     }

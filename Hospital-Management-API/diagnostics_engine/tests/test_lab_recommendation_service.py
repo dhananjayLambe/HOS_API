@@ -25,6 +25,7 @@ from consultations_core.services.encounter_service import EncounterService
 from diagnostics_engine.domain.investigation_resolution import (
     derive_sample_collection_mode,
     extract_required_service_ids,
+    load_convertible_investigation_items,
     normalize_package_composition,
 )
 from diagnostics_engine.domain.order_creation import DiagnosticOrderCreationService
@@ -359,3 +360,32 @@ class LabRecommendationServiceTests(TestCase):
 
         rec = LabRecommendationService.recommend(consultation=consultation)
         self.assertEqual(rec.collection_mode, mode)
+
+    def test_mixed_home_and_visit_recommends_lab(self):
+        consultation, _, _, _, _, _ = _consultation_with_investigations(
+            self.user,
+            self.doc,
+            with_catalog=True,
+            svc=self.svc,
+        )
+        visit_svc = DiagnosticServiceMaster.objects.create(
+            code=f"rec_visit_{uuid.uuid4().hex[:6]}",
+            name="Visit Only Rec",
+            category=self.cat,
+            home_collection_possible=False,
+        )
+        ci = ConsultationInvestigations.objects.get(consultation=consultation)
+        InvestigationItem.objects.create(
+            investigations=ci,
+            source=InvestigationSource.CATALOG,
+            catalog_item=visit_svc,
+            name=visit_svc.name,
+            investigation_type="lab",
+            urgency=InvestigationUrgency.ROUTINE,
+            status=InvestigationStatus.SUGGESTED,
+            position=2,
+        )
+        inv_items = load_convertible_investigation_items(consultation)
+        self.assertEqual(derive_sample_collection_mode(inv_items, branch=None), "lab")
+        rec = LabRecommendationService.recommend(consultation=consultation)
+        self.assertEqual(rec.collection_mode, "lab")

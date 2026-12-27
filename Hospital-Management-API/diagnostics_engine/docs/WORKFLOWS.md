@@ -37,6 +37,8 @@ stateDiagram-v2
 
 **Side effect on confirm:** Expands packages and creates `DiagnosticOrderTestLine` rows.
 
+**Collection mode:** Home only when every order item is home-eligible. After routing assigns a branch, item flags and `sample_collection_mode` are recomputed from that branch.
+
 ## Routing lifecycle
 
 ```mermaid

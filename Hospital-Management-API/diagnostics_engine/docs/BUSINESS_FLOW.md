@@ -76,6 +76,14 @@ See [shared_docs/architecture/patient_journey.md](../../shared_docs/architecture
 | Decision | ADR-002 |
 | Invariant | INV-006 |
 
+### Rule: Home collection requires every item
+
+| Trace | Location |
+|---|---|
+| Implemented In | `derive_sample_collection_mode`, `DiagnosticOrderCreationService`, `recompute_order_collection_eligibility` |
+| Decision | ADR-006 |
+| Rule | Mixed home + visit orders are `lab` / Visit. Home only when every item is home-eligible |
+
 ### Rule: Test lines created at confirm, not cart
 
 | Trace | Location |
