@@ -245,6 +245,8 @@ class DiagnosticOrderCreationServiceTests(TestCase):
         self.assertEqual(r.test_lines_created, 4)
         order = r.order
         self.assertEqual(order.status, OrderStatus.CONFIRMED)
+        self.assertEqual(order.booking_info_source, "not_provided")
+        self.assertFalse(order.patient_agreed_to_booking)
         self.assertEqual(order.items.count(), 2)
         self.assertEqual(order.test_lines.count(), 4)
         self.assertEqual(Decimal(order.final_amount), Decimal("170.00"))

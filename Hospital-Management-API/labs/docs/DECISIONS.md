@@ -68,3 +68,15 @@ status: approved
 | Alternatives | Require slot before Accept; create logistics rows at order create (rejected) |
 | Consequences | Drawer can show and edit preferred slot during the call. Slot remains optional before Accept |
 | References | `docs/frontend/Hospital-Web-UI/LAB_ORDER_PREFERRED_SLOT.md` |
+
+## ADR-L007: Accept requires patient confirmation of the collected amount
+
+| Field | Value |
+|---|---|
+| Status | Accepted |
+| Date | 2026-12-28 |
+| Context | The drawer showed per-test selling prices only after expand, and Accept did not record that the patient agreed to pay |
+| Decision | Assignment detail returns payment lines from `DiagnosticOrderItem.price_snapshot`. Each line and the order total show display MRP at +15%, display discount as MRP minus collected amount, then collected amount. Orders created without a branch snapshot the assigned branch quote when routing assigns the lab. Pending labs PATCH `patient_agreed_to_booking`. Accept requires that confirmation and a matching `patient_agreed_amount`. Display discount is not written to `DiagnosticOrder.discount_amount` |
+| Alternatives | Let the lab quote a custom amount; persist the 15% display discount on the order (rejected) |
+| Consequences | Lab admin collects only the summed selling total. One test or many tests on the same order both show per-line and total amounts. Reject remains available without confirmation |
+| References | `docs/backend/Hospital-Management-API/LAB_ORDER_PAYMENT_DETAILS_PLAN.md` |

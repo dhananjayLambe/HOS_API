@@ -17,6 +17,7 @@ from labs.services.workflow_transitions import (
     reject_assignment,
 )
 from labs.tests.support.workflow_factories import (
+    confirm_patient_payment,
     home_assignment,
     lab_admin_client,
     lab_mode_assignment,
@@ -38,6 +39,7 @@ class WorkflowTransitionsServiceTests(TestCase):
 
     def test_accept_assignment_sets_accepted_timestamp(self):
         assignment, _ = home_assignment(self.branch)
+        confirm_patient_payment(assignment)
         result = accept_assignment(assignment.id, self.lab_user)
         result.refresh_from_db()
         self.assertEqual(result.status, LabAssignmentStatus.ACCEPTED)
@@ -58,6 +60,7 @@ class WorkflowTransitionsServiceTests(TestCase):
 
     def test_accept_home_provisions_collection_request(self):
         assignment, order = home_assignment(self.branch)
+        confirm_patient_payment(assignment)
         accept_assignment(assignment.id, self.lab_user)
         collection = LabCollectionRequest.objects.get(diagnostic_order=order)
         self.assertEqual(collection.collection_type, "HOME")
@@ -65,6 +68,7 @@ class WorkflowTransitionsServiceTests(TestCase):
 
     def test_accept_lab_provisions_visit_not_collection(self):
         assignment, order = lab_mode_assignment(self.branch)
+        confirm_patient_payment(assignment)
         accept_assignment(assignment.id, self.lab_user)
         self.assertFalse(LabCollectionRequest.objects.filter(diagnostic_order=order).exists())
         self.assertTrue(LabVisitAppointment.objects.filter(diagnostic_order=order).exists())
@@ -96,6 +100,7 @@ class WorkflowTransitionsServiceTests(TestCase):
 
     def test_double_accept_second_raises(self):
         assignment, _ = home_assignment(self.branch)
+        confirm_patient_payment(assignment)
         accept_assignment(assignment.id, self.lab_user)
         with self.assertRaises(WorkflowTransitionError):
             accept_assignment(assignment.id, self.lab_user)

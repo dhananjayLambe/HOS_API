@@ -12,6 +12,7 @@ from labs.api.views.home_collections import (
     HomeCollectionsSummaryView,
     PhlebotomistsListView,
 )
+from labs.api.views.lab_order_booking import LabOrderBookingView
 from labs.api.views.lab_order_booking_address import (
     LabOrderBookingAddressDeleteView,
     LabOrderBookingAddressView,
@@ -62,6 +63,11 @@ urlpatterns = [
         "orders/assignments/<uuid:assignment_id>/booking-slot/",
         LabOrderBookingSlotView.as_view(),
         name="lab-order-booking-slot",
+    ),
+    path(
+        "orders/<uuid:assignment_id>/booking/",
+        LabOrderBookingView.as_view(),
+        name="lab-order-booking",
     ),
     path(
         "orders/<uuid:assignment_id>/accept/",

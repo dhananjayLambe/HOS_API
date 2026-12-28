@@ -11,7 +11,12 @@ from rest_framework import status
 
 from labs.choices.workflow import LabAssignmentStatus
 from labs.models import LabCollectionRequest, LabVisitAppointment
-from labs.tests.support.workflow_factories import home_assignment, lab_admin_client, lab_mode_assignment
+from labs.tests.support.workflow_factories import (
+    confirm_patient_payment,
+    home_assignment,
+    lab_admin_client,
+    lab_mode_assignment,
+)
 
 
 class LabOrderBookingSlotAPITests(TestCase):
@@ -59,6 +64,7 @@ class LabOrderBookingSlotAPITests(TestCase):
         assignment, order = home_assignment(self.branch)
         save = self.client.patch(self._patch_url(assignment.id), self._payload("4 PM - 6 PM"), format="json")
         self.assertEqual(save.status_code, status.HTTP_200_OK)
+        confirm_patient_payment(assignment)
         accept = self.client.post(self._accept_url(assignment.id))
         self.assertEqual(accept.status_code, status.HTTP_200_OK)
         collection = LabCollectionRequest.objects.get(diagnostic_order=order)
@@ -90,6 +96,7 @@ class LabOrderBookingSlotAPITests(TestCase):
         assignment, order = lab_mode_assignment(self.branch)
         save = self.client.patch(self._patch_url(assignment.id), self._payload("12 PM - 2 PM"), format="json")
         self.assertEqual(save.status_code, status.HTTP_200_OK)
+        confirm_patient_payment(assignment)
         accept = self.client.post(self._accept_url(assignment.id))
         self.assertEqual(accept.status_code, status.HTTP_200_OK)
         visit = LabVisitAppointment.objects.get(diagnostic_order=order)

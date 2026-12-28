@@ -31,6 +31,7 @@ Lab network, branch pricing, order assignment, home collection, branch visits, t
 | `services/test_execution_provisioning.py` | Execution rows at check-in/collection |
 | `api/services/lab_order_booking_address.py` | Pending booking address writes |
 | `api/services/lab_order_booking_slot.py` | Pending/accepted preferred date and slot writes |
+| `api/services/lab_order_booking.py` | Payment display and patient confirmation of the collected amount |
 
 ## Important Models
 

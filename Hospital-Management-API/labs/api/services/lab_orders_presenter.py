@@ -13,6 +13,7 @@ from consultations_core.models.investigation import InvestigationItem, Investiga
 from diagnostics_engine.domain.investigation_resolution import service_is_home_collection_eligible
 from diagnostics_engine.domain.reports import get_active_report_for_line
 from diagnostics_engine.models.choices import ReportLifecycleStatus
+from labs.api.services.lab_order_booking import payment_payload_for_assignment
 from labs.api.services.lab_order_booking_address import (
     address_defaults_for_assignment,
     booking_address_for_order,
@@ -295,6 +296,9 @@ class LabOrderListRowDTO:
     patient_addresses: list[dict[str, Any]] = field(default_factory=list)
     booking_address: dict[str, Any] | None = None
     address_defaults: dict[str, str] = field(default_factory=dict)
+    payment: dict[str, Any] = field(default_factory=dict)
+    patient_agreed_to_booking: bool = False
+    patient_agreed_amount: str | None = None
 
 
 def build_list_row_dto(assignment, investigations_by_item_id: dict[str, InvestigationItem]) -> LabOrderListRowDTO:
@@ -352,4 +356,5 @@ def build_list_row_dto(assignment, investigations_by_item_id: dict[str, Investig
         patient_addresses=patient_addresses,
         booking_address=booking_address,
         address_defaults=address_defaults_for_assignment(assignment, booking_address),
+        **payment_payload_for_assignment(assignment),
     )

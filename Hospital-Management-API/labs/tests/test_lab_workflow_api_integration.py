@@ -19,6 +19,7 @@ from labs.models import LabCollectionRequest, LabOrderAssignment, LabOrderTestEx
 from labs.services.collection_workflow import allowed_actions_for_status
 from labs.tests.support.workflow_factories import (
     collection_at_status,
+    confirm_patient_payment,
     home_assignment,
     lab_admin_client,
     other_branch,
@@ -100,6 +101,7 @@ class LabWorkflowEndpointContractTests(TestCase):
 
     def test_post_accept_contract(self):
         assignment, _ = home_assignment(self.branch)
+        confirm_patient_payment(assignment)
         res = self.client.post(reverse("lab-order-accept", kwargs={"assignment_id": assignment.id}))
         self.assertEqual(res.status_code, status.HTTP_200_OK)
         data = res.json()
@@ -123,6 +125,7 @@ class LabWorkflowEndpointContractTests(TestCase):
 
     def test_get_home_collections_list_contract(self):
         assignment, _ = home_assignment(self.branch)
+        confirm_patient_payment(assignment)
         self.client.post(reverse("lab-order-accept", kwargs={"assignment_id": assignment.id}))
         res = self.client.get(reverse("lab-home-collections-list"))
         self.assertEqual(res.status_code, status.HTTP_200_OK)
@@ -249,6 +252,7 @@ class BranchIsolationAPITests(TestCase):
     def test_list_excludes_other_branch_collection(self):
         collection = self._collection_on_other_branch()
         assignment, order = home_assignment(self.branch)
+        confirm_patient_payment(assignment)
         self.client.post(reverse("lab-order-accept", kwargs={"assignment_id": assignment.id}))
         res = self.client.get(reverse("lab-home-collections-list"))
         ids = {row["id"] for row in res.json()["results"]}
@@ -337,6 +341,7 @@ class WorkflowAuthSmokeTests(TestCase):
     def setUp(self):
         self.auth_client, self.lab_user, self.branch, _org = lab_admin_client()
         assignment, order = home_assignment(self.branch)
+        confirm_patient_payment(assignment)
         self.auth_client.post(reverse("lab-order-accept", kwargs={"assignment_id": assignment.id}))
         self.collection = LabCollectionRequest.objects.get(diagnostic_order=order)
         self.assignment = assignment
@@ -389,6 +394,7 @@ class LabWorkflowE2ECapstoneTests(TestCase):
     def test_full_home_operator_journey(self):
         client, lab_user, branch, _org = lab_admin_client()
         assignment, order = home_assignment(branch)
+        confirm_patient_payment(assignment)
 
         accept_res = client.post(reverse("lab-order-accept", kwargs={"assignment_id": assignment.id}))
         self.assertEqual(accept_res.status_code, status.HTTP_200_OK)

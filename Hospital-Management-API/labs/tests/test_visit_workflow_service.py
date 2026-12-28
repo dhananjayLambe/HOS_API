@@ -34,7 +34,11 @@ from labs.tests.support.visit_workflow_assertions import (
     assert_events_ordered,
     assert_status_contract,
 )
-from labs.tests.support.workflow_factories import lab_admin_client, lab_mode_assignment
+from labs.tests.support.workflow_factories import (
+    confirm_patient_payment,
+    lab_admin_client,
+    lab_mode_assignment,
+)
 
 # ---------------------------------------------------------------------------
 # 17. Transition validation unit tests
@@ -88,6 +92,7 @@ class VisitTerminalImmutabilityTests(TestCase):
 
     def _pending_visit(self) -> LabVisitAppointment:
         assignment, order = lab_mode_assignment(self.branch)
+        confirm_patient_payment(assignment)
         accept_assignment(assignment.id, self.lab_user)
         return LabVisitAppointment.objects.get(diagnostic_order=order)
 
@@ -143,6 +148,7 @@ class VisitWorkflowEventsTests(TestCase):
 
     def _pending_visit(self) -> LabVisitAppointment:
         assignment, order = lab_mode_assignment(self.branch)
+        confirm_patient_payment(assignment)
         accept_assignment(assignment.id, self.lab_user)
         return LabVisitAppointment.objects.get(diagnostic_order=order)
 
@@ -205,6 +211,7 @@ class VisitAuditTimestampTests(TestCase):
 
     def _pending_visit(self) -> LabVisitAppointment:
         assignment, order = lab_mode_assignment(self.branch)
+        confirm_patient_payment(assignment)
         accept_assignment(assignment.id, self.lab_user)
         return LabVisitAppointment.objects.get(diagnostic_order=order)
 
@@ -304,6 +311,7 @@ class VisitBranchIsolationTests(TestCase):
 
     def _pending_visit(self) -> LabVisitAppointment:
         assignment, order = lab_mode_assignment(self.branch)
+        confirm_patient_payment(assignment)
         accept_assignment(assignment.id, self.lab_user)
         return LabVisitAppointment.objects.get(diagnostic_order=order)
 
@@ -338,6 +346,7 @@ class VisitWorkflowConcurrencyTests(TransactionTestCase):
 
     def _pending_visit(self) -> LabVisitAppointment:
         assignment, order = lab_mode_assignment(self.branch)
+        confirm_patient_payment(assignment)
         accept_assignment(assignment.id, self.lab_user)
         return LabVisitAppointment.objects.get(diagnostic_order=order)
 
@@ -434,6 +443,7 @@ class VisitWorkflowProvisioningTests(TestCase):
 
     def _pending_visit(self) -> LabVisitAppointment:
         assignment, order = lab_mode_assignment(self.branch)
+        confirm_patient_payment(assignment)
         accept_assignment(assignment.id, self.lab_user)
         return LabVisitAppointment.objects.get(diagnostic_order=order)
 
@@ -516,6 +526,7 @@ class VisitWorkflowLifecycleTests(TestCase):
 
     def _pending_visit(self) -> LabVisitAppointment:
         assignment, order = lab_mode_assignment(self.branch)
+        confirm_patient_payment(assignment)
         accept_assignment(assignment.id, self.lab_user)
         return LabVisitAppointment.objects.get(diagnostic_order=order)
 

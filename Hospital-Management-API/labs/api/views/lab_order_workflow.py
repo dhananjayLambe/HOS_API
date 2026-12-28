@@ -14,6 +14,7 @@ from rest_framework.views import APIView
 
 from labs.api.permissions import IsLabAdminUser
 from labs.api.serializers.lab_order_workflow import LabOrderRejectRequestSerializer
+from labs.api.services.lab_order_booking import BookingError
 from labs.api.services.lab_session_resolver import LabSessionDenied, require_lab_operational_access
 from labs.choices.workflow import LabAssignmentStatus
 from labs.services.workflow_transitions import (
@@ -63,6 +64,8 @@ class LabOrderAcceptView(APIView):
             assignment = accept_assignment(assignment_id, resolved.lab_user)
         except AssignmentNotFoundError:
             return Response({"detail": "Assignment not found."}, status=status.HTTP_404_NOT_FOUND)
+        except BookingError as exc:
+            return Response({"detail": exc.message}, status=exc.status_code)
         except WorkflowTransitionError as exc:
             return Response({"detail": exc.message}, status=status.HTTP_409_CONFLICT)
 

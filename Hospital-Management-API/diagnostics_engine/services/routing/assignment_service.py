@@ -292,7 +292,9 @@ class AssignmentService:
         from diagnostics_engine.domain.investigation_resolution import (
             recompute_order_collection_eligibility,
         )
+        from diagnostics_engine.domain.pending_branch_pricing import apply_pending_branch_pricing
 
+        apply_pending_branch_pricing(order, top_snap.branch)
         recompute_order_collection_eligibility(order, top_snap.branch)
 
         from labs.api.services.lab_assignment_provisioning import ensure_lab_order_assignment

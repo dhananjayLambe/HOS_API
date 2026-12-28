@@ -97,7 +97,7 @@ Owner app for commercial diagnostic entities. See [ownership.md](../../shared_do
 ### `DiagnosticOrder`
 
 - **Source:** `diagnostics_engine/models/orders.py`
-- **Fields:** `id`, `order_number`, `encounter`, `consultation`, `patient_profile`, `doctor`, `branch`, `status`, `source`, `total_amount_snapshot`, `discount_amount`, `final_amount`, `accepted_by_lab`, `accepted_at`, `sample_collection_mode`, `routing_status`, `scheduled_at`, `collected_at`, `processing_started_at`, `report_ready_at`, `completed_at`, `cancelled_at`, `cancelled_reason`, `cancelled_by`, `is_active` (+4 more)
+- **Fields:** `id`, `order_number`, `encounter`, `consultation`, `patient_profile`, `doctor`, `branch`, `status`, `source`, `total_amount_snapshot`, `discount_amount`, `final_amount`, `accepted_by_lab`, `accepted_at`, `sample_collection_mode`, `booking_info_source`, `patient_agreed_to_booking`, `patient_agreed_at`, `patient_agreed_amount`, `routing_status`, `scheduled_at`, `collected_at`, `processing_started_at`, `report_ready_at`, `completed_at`, `cancelled_at`, `cancelled_reason`, `cancelled_by`, `is_active` (+4 more)
 
 ### `DiagnosticOrderItem`
 

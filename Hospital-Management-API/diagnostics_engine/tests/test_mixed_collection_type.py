@@ -309,6 +309,9 @@ class MixedCollectionTypeTests(TestCase):
             employee_code=f"EMP-{uuid.uuid4().hex[:6]}",
             is_primary_admin=True,
         )
+        from labs.tests.support.workflow_factories import confirm_patient_payment
+
+        confirm_patient_payment(assignment)
         accept_assignment(assignment.id, lab_user)
         self.assertTrue(LabVisitAppointment.objects.filter(diagnostic_order=order).exists())
         self.assertFalse(LabCollectionRequest.objects.filter(diagnostic_order=order).exists())

@@ -11,7 +11,12 @@ import type { AppointmentStatus } from "@/lib/labs/constants/status";
 import type { SampleStatus } from "@/lib/labs/constants/status";
 import type { UrgencyLevel } from "@/lib/labs/constants/urgency";
 import type { LabOrderActionKey } from "@/lib/labs/orders/order-workflow-config";
-import type { LabAddressDefaults, LabBookingAddress, LabPatientAddress } from "@/lib/labs/api/orders-types";
+import type {
+  LabAddressDefaults,
+  LabBookingAddress,
+  LabOrderPayment,
+  LabPatientAddress,
+} from "@/lib/labs/api/orders-types";
 
 export type LabTimelineEvent = {
   at: string;
@@ -68,6 +73,9 @@ export type LabOrderRow = {
   acceptedAt?: string | null;
   rejectedAt?: string | null;
   rejectionReason?: string | null;
+  payment?: LabOrderPayment | null;
+  patientAgreedToBooking?: boolean;
+  patientAgreedAmount?: string | null;
 };
 
 export type LabCollectionRow = {

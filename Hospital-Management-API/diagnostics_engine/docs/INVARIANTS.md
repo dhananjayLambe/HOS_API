@@ -16,7 +16,7 @@ Extends [shared_docs/INVARIANTS.md](../../shared_docs/INVARIANTS.md).
 | INV-001 | Report requires confirmed order/line | `services/reports/` |
 | INV-002 | Booking has ≥1 test | Order validation |
 | INV-005 | Report immutable after delivery | Report services |
-| INV-006 | Price snapshotted at confirm | `DiagnosticOrderItem` |
+| INV-006 | Price snapshotted at confirm; pending branch prices written when routing assigns a branch | `DiagnosticOrderItem` |
 | INV-007 | Upload uses report_id | `api/views/reports/` |
 
 ## Local rules

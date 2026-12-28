@@ -179,8 +179,29 @@ def lab_mode_assignment(
     return assignment, order
 
 
+def confirm_patient_payment(assignment: LabOrderAssignment) -> None:
+    """Record patient agreement to the collected amount so Accept can proceed in tests."""
+    from django.utils import timezone
+
+    from labs.api.services.lab_order_booking import collected_amount_decimal
+
+    order = assignment.diagnostic_order
+    order.patient_agreed_to_booking = True
+    order.patient_agreed_at = timezone.now()
+    order.patient_agreed_amount = collected_amount_decimal(order)
+    order.save(
+        update_fields=[
+            "patient_agreed_to_booking",
+            "patient_agreed_at",
+            "patient_agreed_amount",
+            "updated_at",
+        ]
+    )
+
+
 def accept_lab_visit(client: APIClient, assignment: LabOrderAssignment) -> LabVisitAppointment:
     """Accept lab-mode assignment via API and return provisioned visit."""
+    confirm_patient_payment(assignment)
     url = reverse("lab-order-accept", kwargs={"assignment_id": assignment.id})
     res = client.post(url)
     assert res.status_code == 200, res.content
@@ -189,6 +210,7 @@ def accept_lab_visit(client: APIClient, assignment: LabOrderAssignment) -> LabVi
 
 def accept_home_collection(client: APIClient, assignment: LabOrderAssignment) -> LabCollectionRequest:
     """Accept assignment via API and return provisioned collection."""
+    confirm_patient_payment(assignment)
     url = reverse("lab-order-accept", kwargs={"assignment_id": assignment.id})
     res = client.post(url)
     assert res.status_code == 200, res.content

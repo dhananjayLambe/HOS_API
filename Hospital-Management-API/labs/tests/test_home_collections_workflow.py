@@ -31,6 +31,7 @@ from diagnostics_engine.tests.test_order_creation_service import (
 from labs.choices.auth import LabUserRole
 from labs.choices.workflow import CollectionStatus, LabAssignmentStatus
 from labs.models import LabBranch, LabCollectionRequest, LabOrderAssignment, LabOrderTestExecution, LabUser
+from labs.tests.support.workflow_factories import confirm_patient_payment
 
 User = get_user_model()
 
@@ -113,6 +114,7 @@ class HomeCollectionWorkflowTests(TestCase):
 
     def _accept_and_get_collection(self):
         assignment, order = _home_assignment(self.branch)
+        confirm_patient_payment(assignment)
         accept_url = reverse("lab-order-accept", kwargs={"assignment_id": assignment.id})
         res = self.client.post(accept_url)
         self.assertEqual(res.status_code, status.HTTP_200_OK)
@@ -125,6 +127,7 @@ class HomeCollectionWorkflowTests(TestCase):
         assignment, order = _home_assignment(self.branch)
         order.sample_collection_mode = "lab"
         order.save(update_fields=["sample_collection_mode"])
+        confirm_patient_payment(assignment)
         self.client.post(reverse("lab-order-accept", kwargs={"assignment_id": assignment.id}))
         self.assertFalse(LabCollectionRequest.objects.filter(diagnostic_order=order).exists())
         self.assertTrue(LabVisitAppointment.objects.filter(diagnostic_order=order).exists())
@@ -238,6 +241,7 @@ class HomeCollectionsListAPITests(TestCase):
         self.assertEqual(res.status_code, status.HTTP_200_OK)
         self.assertEqual(res.json()["total"], 0)
 
+        confirm_patient_payment(assignment)
         self.client.post(reverse("lab-order-accept", kwargs={"assignment_id": assignment.id}))
         res2 = self.client.get(self.list_url)
         self.assertEqual(res2.json()["total"], 1)
@@ -249,6 +253,7 @@ class HomeCollectionsListAPITests(TestCase):
 
     def test_list_includes_assignment_note_after_assign(self):
         assignment, order = _home_assignment(self.branch)
+        confirm_patient_payment(assignment)
         self.client.post(reverse("lab-order-accept", kwargs={"assignment_id": assignment.id}))
         collection = LabCollectionRequest.objects.get(diagnostic_order=order)
         self.client.post(

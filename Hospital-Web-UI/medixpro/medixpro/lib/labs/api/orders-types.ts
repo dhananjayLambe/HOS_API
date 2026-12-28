@@ -53,6 +53,26 @@ export type LabBookingSlotWrite = {
   preferred_slot: LabPreferredSlot | string;
 };
 
+export type LabPaymentLine = {
+  name: string;
+  selling_price: string;
+  collected_amount?: string;
+  mrp?: string;
+  discount_amount?: string;
+};
+
+export type LabOrderPayment = {
+  lines: LabPaymentLine[];
+  collected_amount: string;
+  mrp: string;
+  discount_amount: string;
+  currency?: string;
+};
+
+export type LabBookingConfirmationWrite = {
+  patient_agreed_to_booking: boolean;
+};
+
 export type LabBookingAddressWrite = {
   patient_address_id?: string;
   address_type?: LabAddressType;
@@ -105,6 +125,9 @@ export type LabOrderListItem = {
   accepted_at?: string | null;
   rejected_at?: string | null;
   rejection_reason?: string | null;
+  payment?: LabOrderPayment | null;
+  patient_agreed_to_booking?: boolean;
+  patient_agreed_amount?: string | null;
 };
 
 export type LabOrderWorkflowResponse = {

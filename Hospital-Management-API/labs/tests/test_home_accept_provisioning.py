@@ -9,7 +9,11 @@ from rest_framework import status
 from labs.choices.workflow import CollectionStatus, LabAssignmentStatus
 from labs.models import LabCollectionRequest, LabOrderAssignment, LabOrderTestExecution
 from labs.services.collection_request_provisioning import build_address_snapshot_from_order
-from labs.tests.support.workflow_factories import home_assignment, lab_admin_client
+from labs.tests.support.workflow_factories import (
+    confirm_patient_payment,
+    home_assignment,
+    lab_admin_client,
+)
 
 
 class HomeAcceptProvisioningTests(TestCase):
@@ -21,6 +25,7 @@ class HomeAcceptProvisioningTests(TestCase):
 
     def test_accept_home_creates_single_collection(self):
         assignment, order = home_assignment(self.branch)
+        confirm_patient_payment(assignment)
         res = self.client.post(self._accept_url(assignment.id))
         self.assertEqual(res.status_code, status.HTTP_200_OK)
         collections = LabCollectionRequest.objects.filter(diagnostic_order=order)
@@ -31,6 +36,7 @@ class HomeAcceptProvisioningTests(TestCase):
 
     def test_double_accept_idempotent(self):
         assignment, order = home_assignment(self.branch)
+        confirm_patient_payment(assignment)
         self.assertEqual(self.client.post(self._accept_url(assignment.id)).status_code, 200)
         res2 = self.client.post(self._accept_url(assignment.id))
         self.assertEqual(res2.status_code, status.HTTP_409_CONFLICT)
@@ -40,6 +46,7 @@ class HomeAcceptProvisioningTests(TestCase):
 
     def test_collection_linked_to_order_and_branch(self):
         assignment, order = home_assignment(self.branch)
+        confirm_patient_payment(assignment)
         self.client.post(self._accept_url(assignment.id))
         collection = LabCollectionRequest.objects.get(diagnostic_order=order)
         self.assertEqual(collection.diagnostic_order_id, order.id)
@@ -47,6 +54,7 @@ class HomeAcceptProvisioningTests(TestCase):
 
     def test_no_executions_after_accept(self):
         assignment, order = home_assignment(self.branch)
+        confirm_patient_payment(assignment)
         self.client.post(self._accept_url(assignment.id))
         self.assertEqual(
             LabOrderTestExecution.objects.filter(assignment=assignment).count(),
@@ -55,6 +63,7 @@ class HomeAcceptProvisioningTests(TestCase):
 
     def test_address_snapshot_matches_provisioning_helper(self):
         assignment, order = home_assignment(self.branch)
+        confirm_patient_payment(assignment)
         self.client.post(self._accept_url(assignment.id))
         collection = LabCollectionRequest.objects.get(diagnostic_order=order)
         expected = build_address_snapshot_from_order(order)
@@ -64,6 +73,7 @@ class HomeAcceptProvisioningTests(TestCase):
         from django.utils import timezone
 
         assignment, order = home_assignment(self.branch)
+        confirm_patient_payment(assignment)
         order.scheduled_at = timezone.localtime().replace(
             hour=9, minute=30, second=0, microsecond=0
         )

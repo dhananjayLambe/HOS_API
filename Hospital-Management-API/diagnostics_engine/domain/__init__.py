@@ -16,6 +16,7 @@ from diagnostics_engine.domain.package_orders import (
     ensure_test_lines_for_test_items,
     expand_confirmed_order_packages,
 )
+from diagnostics_engine.domain.pending_branch_pricing import apply_pending_branch_pricing
 from diagnostics_engine.domain.pricing import PricingQuoteService
 from diagnostics_engine.domain.recommendation import LabRecommendationService, RecommendationResult
 
@@ -28,6 +29,7 @@ __all__ = [
     "OrderStatusAggregationService",
     "PricingQuoteService",
     "RecommendationResult",
+    "apply_pending_branch_pricing",
     "build_composition_snapshot",
     "derive_sample_collection_mode",
     "expand_confirmed_order_packages",

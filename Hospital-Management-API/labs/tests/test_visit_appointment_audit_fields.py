@@ -17,7 +17,11 @@ from labs.services.visit_workflow import (
     mark_no_show,
 )
 from labs.services.workflow_transitions import accept_assignment
-from labs.tests.support.workflow_factories import lab_admin_client, lab_mode_assignment
+from labs.tests.support.workflow_factories import (
+    confirm_patient_payment,
+    lab_admin_client,
+    lab_mode_assignment,
+)
 
 AUDIT_TIMESTAMP_FIELDS = (
     "confirmed_at",
@@ -68,6 +72,7 @@ class VisitAppointmentTimestampCompatibilityTests(TestCase):
 
     def _pending_visit(self) -> LabVisitAppointment:
         assignment, order = lab_mode_assignment(self.branch)
+        confirm_patient_payment(assignment)
         accept_assignment(assignment.id, self.lab_user)
         return LabVisitAppointment.objects.get(diagnostic_order=order)
 

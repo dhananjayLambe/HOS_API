@@ -266,6 +266,8 @@ class DiagnosticOrderCreationService:
                 branch=branch,
                 status=OrderStatus.CREATED,
                 source=source,
+                booking_info_source="not_provided",
+                patient_agreed_to_booking=False,
                 created_by=created_by,
                 updated_by=created_by,
                 operational_metadata=operational_metadata,

@@ -32,6 +32,7 @@ See `labs/api/urls.py` for full route list. Permissions in `labs/api/permissions
 - Assignment detail also returns `patient_addresses`, `booking_address`, and `address_defaults` (city/state/pincode from booking, then clinic, then lab). Pending assignments can `PATCH /api/labs/orders/assignments/<id>/` or `PATCH /api/labs/orders/assignments/<id>/booking-address/` (ADR-L005)
 - Pending assignments can `DELETE /api/labs/orders/assignments/<id>/booking-address/<patient_address_id>/` to remove a mistaken saved address and clear the booking snapshot when it matches
 - List and assignment detail rows include `preferred_date` and `preferred_slot`. Pending or accepted assignments can `PATCH /api/labs/orders/assignments/<id>/booking-slot/` to add or update `preferred_date` (`YYYY-MM-DD`) and a supported `preferred_slot` window, and `DELETE` the same route to clear a mistaken slot. Pending writes store `operational_metadata.booking_slot`. Accept copies that preference into collection or visit logistics. Accepted home writes update `LabCollectionRequest.preferred_*` and leave `confirmed_*` unchanged
+- List and assignment detail rows include `payment` (`lines`, `collected_amount`, `mrp`, `discount_amount`) from commercial `price_snapshot` values. Each line includes that test’s `mrp`, `discount_amount`, and `collected_amount`. Order totals are the sums of the lines. Rows also include `patient_agreed_to_booking` and `patient_agreed_amount`. Pending assignments can `PATCH /api/labs/orders/<id>/booking/` with `patient_agreed_to_booking`. Accept returns 400 until that confirmation matches the collected amount (ADR-L007)
 - Check-in visit → provisions test executions
 - Collection complete → updates diagnostics order status
 
@@ -53,6 +54,7 @@ See `labs/api/urls.py` for full route list. Permissions in `labs/api/permissions
 | `orders/assignments/<uuid:assignment_id>/booking-address/` | as_view | urls.py |
 | `orders/assignments/<uuid:assignment_id>/booking-address/<uuid:patient_address_id>/` | as_view | urls.py |
 | `orders/assignments/<uuid:assignment_id>/booking-slot/` | as_view | urls.py |
+| `orders/<uuid:assignment_id>/booking/` | as_view | urls.py |
 | `orders/<uuid:assignment_id>/accept/` | as_view | urls.py |
 | `orders/<uuid:assignment_id>/reject/` | as_view | urls.py |
 | `home-collections/` | as_view | urls.py |

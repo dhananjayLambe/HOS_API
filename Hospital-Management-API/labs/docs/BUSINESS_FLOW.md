@@ -37,6 +37,7 @@ Fulfillment layer for diagnostic orders: lab network, pricing at branch level, a
 
 - Routing creates `LabOrderAssignment` (from diagnostics_engine)
 - Lab API: accept/reject assignment
+- Accept requires patient confirmation of the collected selling amount
 - Collection/visit scheduling and completion
 
 ## Exit points

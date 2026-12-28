@@ -56,6 +56,13 @@ export function LabDashboardHome() {
 
   const handleAccept = useCallback(
     async (order: LabOrderRow) => {
+      if (!order.patientAgreedToBooking) {
+        setSelectedAssignmentId(order.assignmentId);
+        setSelectedOrderPatch(null);
+        setSheetOpen(true);
+        toast.error("Open the order and record patient confirmation of the collected amount.");
+        return;
+      }
       setAcceptingId(order.assignmentId);
       try {
         const response = await acceptLabOrder(order.assignmentId);

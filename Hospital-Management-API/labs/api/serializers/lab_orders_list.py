@@ -34,6 +34,9 @@ class LabOrderListItemSerializer(serializers.Serializer):
     patient_addresses = serializers.ListField(child=serializers.DictField(), required=False)
     booking_address = serializers.DictField(allow_null=True, required=False)
     address_defaults = serializers.DictField(required=False)
+    payment = serializers.DictField(required=False)
+    patient_agreed_to_booking = serializers.BooleanField(required=False)
+    patient_agreed_amount = serializers.CharField(allow_null=True, allow_blank=True, required=False)
 
 
 def dto_to_representation(dto) -> dict:
@@ -68,4 +71,7 @@ def dto_to_representation(dto) -> dict:
         "patient_addresses": dto.patient_addresses,
         "booking_address": dto.booking_address,
         "address_defaults": dto.address_defaults,
+        "payment": dto.payment,
+        "patient_agreed_to_booking": dto.patient_agreed_to_booking,
+        "patient_agreed_amount": dto.patient_agreed_amount,
     }

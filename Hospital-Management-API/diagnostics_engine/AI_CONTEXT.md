@@ -30,7 +30,7 @@ Diagnostic test catalog, patient booking (commercial orders), lab routing, prici
 | Booking / orders | `domain/`, `models/orders.py` | Order creation, status, line expansion |
 | Reports | `services/reports/` | Upload, delivery, immutability |
 | Catalog | `models/catalog.py`, import commands | Tests, packages, categories |
-| Pricing | Branch pricing integration with labs | SKU snapshots on confirm |
+| Pricing | Branch pricing integration with labs | SKU snapshots on confirm; pending branch prices written at assignment |
 
 ## Important Models
 

@@ -26,6 +26,7 @@ from labs.choices.auth import LabUserRole
 from labs.choices.workflow import LabAssignmentStatus
 from labs.models import LabBranch, LabOrderAssignment, LabUser
 from labs.services.workflow_transitions import AUTO_REJECT_REASON, reject_stale_pending_assignments
+from labs.tests.support.workflow_factories import confirm_patient_payment
 
 User = get_user_model()
 
@@ -110,6 +111,7 @@ class LabOrderWorkflowAPITests(TestCase):
 
     def test_accept_success(self):
         assignment, _ = _minimal_assignment(self.branch)
+        confirm_patient_payment(assignment)
         res = self.client.post(self._accept_url(assignment.id))
         self.assertEqual(res.status_code, status.HTTP_200_OK)
         data = res.json()
@@ -124,6 +126,7 @@ class LabOrderWorkflowAPITests(TestCase):
         from labs.models import LabCollectionRequest, LabVisitAppointment
 
         assignment, order = _minimal_assignment(self.branch)
+        confirm_patient_payment(assignment)
         res = self.client.post(self._accept_url(assignment.id))
         self.assertEqual(res.status_code, status.HTTP_200_OK)
         self.assertTrue(LabVisitAppointment.objects.filter(diagnostic_order=order).exists())
@@ -171,6 +174,7 @@ class LabOrderWorkflowAPITests(TestCase):
 
     def test_double_accept_returns_409(self):
         assignment, _ = _minimal_assignment(self.branch)
+        confirm_patient_payment(assignment)
         self.assertEqual(
             self.client.post(self._accept_url(assignment.id)).status_code,
             status.HTTP_200_OK,
@@ -242,6 +246,7 @@ class LabOrderWorkflowAPITests(TestCase):
     def test_list_includes_workflow_timestamps(self):
         assignment, _ = _minimal_assignment(self.branch)
         self.client.force_authenticate(user=self.user)
+        confirm_patient_payment(assignment)
         self.client.post(self._accept_url(assignment.id))
         res = self.client.get(reverse("lab-orders-list"))
         row = next(r for r in res.json()["results"] if r["assignment_id"] == str(assignment.id))

@@ -124,6 +124,27 @@ class DiagnosticOrder(models.Model):
         default="lab",
     )
 
+    booking_info_source = models.CharField(
+        max_length=20,
+        choices=[
+            ("not_provided", "Not provided"),
+            ("lab_admin", "Lab admin"),
+            ("whatsapp", "WhatsApp"),
+        ],
+        default="not_provided",
+        db_index=True,
+        help_text="How booking details were collected. Independent of order creation source.",
+    )
+    patient_agreed_to_booking = models.BooleanField(default=False)
+    patient_agreed_at = models.DateTimeField(null=True, blank=True)
+    patient_agreed_amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        help_text="Collected selling amount the patient agreed to.",
+    )
+
     routing_status = models.CharField(
         max_length=32,
         choices=DiagnosticOrderRoutingStatus.choices,
@@ -413,9 +434,14 @@ class DiagnosticOrderItem(models.Model):
                     "composition_snapshot",
                     "name_snapshot",
                 ]
+                pending_branch_price = bool(
+                    (existing.metadata_snapshot or {}).get("pricing_pending_branch")
+                )
 
                 for field in immutable_fields:
                     if getattr(existing, field) != getattr(self, field):
+                        if field == "price_snapshot" and pending_branch_price:
+                            continue
                         raise ValidationError(
                             f"Cannot modify '{field}' after order confirmation."
                         )

@@ -9,7 +9,12 @@ from rest_framework import status
 from labs.choices.workflow import LabAssignmentStatus
 from labs.models import LabCollectionRequest
 from labs.services.collection_request_provisioning import build_address_snapshot_from_order
-from labs.tests.support.workflow_factories import home_assignment, lab_admin_client, lab_mode_assignment
+from labs.tests.support.workflow_factories import (
+    confirm_patient_payment,
+    home_assignment,
+    lab_admin_client,
+    lab_mode_assignment,
+)
 from patient_account.models import PatientAddress
 
 
@@ -264,6 +269,7 @@ class LabOrderBookingAddressAPITests(TestCase):
         self.assertEqual(expected["address_line_1"], "Collect Here")
         self.assertEqual(expected["landmark"], "Near park")
 
+        confirm_patient_payment(assignment)
         accept = self.client.post(self._accept_url(assignment.id))
         self.assertEqual(accept.status_code, status.HTTP_200_OK)
         collection = LabCollectionRequest.objects.get(diagnostic_order=order)

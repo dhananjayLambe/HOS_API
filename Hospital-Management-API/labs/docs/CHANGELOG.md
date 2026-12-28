@@ -21,6 +21,9 @@ status: approved
 - Lab order `tests[]` include category, selling price, and TAT for the drawer Tests cards
 - Lab order drawer can add or edit preferred date/slot while the assignment is pending or accepted (ADR-L006)
 - Preferred slot PATCH updates a saved window; DELETE clears a mistaken slot on pending or accepted orders
+- Lab order detail returns payment lines, collected amount, display MRP, and display discount (ADR-L007)
+- Payment lines and order totals show MRP, discount amount, then collected amount for one or many tests
+- Accept requires patient confirmation of the collected amount
 
 ## 2026-06-27
 

@@ -63,6 +63,10 @@ export function useLabOrderDetail(order: LabOrderRow | null, options?: UseLabOrd
       }
 
       if (key !== "accept") return;
+      if (!order.patientAgreedToBooking) {
+        toast.error("Patient confirmation of the collected amount is required.");
+        return;
+      }
 
       setActionLoading(key);
       try {
@@ -107,7 +111,11 @@ export function useLabOrderDetail(order: LabOrderRow | null, options?: UseLabOrd
   }, [order, rejectReason, handleWorkflowSuccess, handleWorkflowError, toast]);
 
   const checkActionEnabled = useCallback(
-    (key: LabOrderActionKey) => (order ? isActionEnabled(key, order.status) : false),
+    (key: LabOrderActionKey) => {
+      if (!order || !isActionEnabled(key, order.status)) return false;
+      if (key === "accept") return Boolean(order.patientAgreedToBooking);
+      return true;
+    },
     [order],
   );
 

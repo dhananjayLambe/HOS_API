@@ -32,6 +32,8 @@ Entry: `workflow_transitions.accept_assignment()`.
 
 Accept uses stored `sample_collection_mode`: `home` provisions `LabCollectionRequest`; `lab` provisions `LabVisitAppointment`. Mixed orders are `lab`.
 
+Accept also requires patient confirmation of the collected selling amount (ADR-L007). Reject does not.
+
 ## Home collection state machine
 
 Controller: `collection_workflow.py`

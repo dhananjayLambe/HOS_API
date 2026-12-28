@@ -71,8 +71,8 @@ See [shared_docs/architecture/patient_journey.md](../../shared_docs/architecture
 
 | Trace | Location |
 |---|---|
-| Implemented In | `labs.BranchPackagePricing`, order item snapshots |
-| API | Order confirm flow |
+| Implemented In | `labs.BranchPackagePricing`, order item snapshots, `apply_pending_branch_pricing` |
+| API | Order confirm flow; routing assignment writes the branch quote when creation had no branch |
 | Decision | ADR-002 |
 | Invariant | INV-006 |
 

@@ -56,7 +56,7 @@ function WorkflowButton({
       size="sm"
       className={className}
       disabled={!enabled || actionLoading !== null}
-      title={!enabled ? WORKFLOW_ACTION_DISABLED_HINT : undefined}
+      title={!enabled ? (actionKey === "accept" ? "Patient confirmation of the collected amount is required." : WORKFLOW_ACTION_DISABLED_HINT) : undefined}
       onClick={() => onAction(actionKey)}
     >
       {loading ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden /> : null}

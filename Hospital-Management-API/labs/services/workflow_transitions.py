@@ -15,6 +15,7 @@ from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
+from labs.api.services.lab_order_booking import BookingError, assert_patient_confirmed_for_accept
 from labs.choices.workflow import AppointmentStatus, LabAssignmentStatus
 from labs.models import LabOrderAssignment, LabUser, LabVisitAppointment
 from labs.services.collection_request_provisioning import (
@@ -80,6 +81,11 @@ def accept_assignment(assignment_id: UUID | str, lab_user: LabUser) -> LabOrderA
             raise WorkflowTransitionError(
                 f"Cannot accept assignment in status {assignment.status}.",
             )
+        assignment = (
+            LabOrderAssignment.objects.select_related("diagnostic_order", "lab_branch")
+            .get(pk=assignment.pk)
+        )
+        assert_patient_confirmed_for_accept(assignment)
         now = timezone.now()
         assignment.status = LabAssignmentStatus.ACCEPTED
         assignment.accepted_at = now

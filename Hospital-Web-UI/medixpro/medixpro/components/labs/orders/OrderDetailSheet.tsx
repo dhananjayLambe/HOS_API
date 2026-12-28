@@ -5,6 +5,7 @@ import { OrderDetailDoctorSection } from "@/components/labs/orders/detail/OrderD
 import { OrderDetailHeader } from "@/components/labs/orders/detail/OrderDetailHeader";
 import { OrderDetailInvestigationsSection } from "@/components/labs/orders/detail/OrderDetailInvestigationsSection";
 import { OrderDetailPatientSection } from "@/components/labs/orders/detail/OrderDetailPatientSection";
+import { OrderDetailPaymentSection } from "@/components/labs/orders/detail/OrderDetailPaymentSection";
 import { OrderDetailTimelineSection } from "@/components/labs/orders/detail/OrderDetailTimelineSection";
 import { OrderDetailWorkflowFooter } from "@/components/labs/orders/detail/OrderDetailWorkflowFooter";
 import { OrderDetailWorkflowSection } from "@/components/labs/orders/detail/OrderDetailWorkflowSection";
@@ -123,6 +124,14 @@ export function OrderDetailSheet({
                 <OrderDetailInvestigationsSection order={displayOrder} />
                 <Separator className="bg-[#ECEBFF]" />
                 <OrderDetailCollectionSection
+                  order={displayOrder}
+                  onOrderUpdated={(row) => {
+                    setHydratedOrder(row);
+                    onOrderPatched?.(row);
+                  }}
+                />
+                <Separator className="bg-[#ECEBFF]" />
+                <OrderDetailPaymentSection
                   order={displayOrder}
                   onOrderUpdated={(row) => {
                     setHydratedOrder(row);

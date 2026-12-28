@@ -11,6 +11,7 @@ from labs.models import LabVisitAppointment
 from labs.tests.support.workflow_factories import (
     accept_lab_visit,
     collection_at_status,
+    confirm_patient_payment,
     home_assignment,
     lab_admin_client,
     lab_mode_assignment,
@@ -68,6 +69,7 @@ class ReportTaskQueueLogisticsGateTests(APITestCase):
 
     def test_home_accept_only_excluded_from_queue(self):
         assignment, _order = home_assignment(self.branch, assignment_status=LabAssignmentStatus.PENDING)
+        confirm_patient_payment(assignment)
         accept_res = self.client.post(
             reverse("lab-order-accept", kwargs={"assignment_id": assignment.id}),
         )
@@ -76,6 +78,7 @@ class ReportTaskQueueLogisticsGateTests(APITestCase):
 
     def test_visit_accept_only_without_appointment_check_in_excluded(self):
         assignment, order = lab_mode_assignment(self.branch)
+        confirm_patient_payment(assignment)
         accept_res = self.client.post(
             reverse("lab-order-accept", kwargs={"assignment_id": assignment.id}),
         )

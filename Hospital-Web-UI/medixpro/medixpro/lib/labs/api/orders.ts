@@ -3,6 +3,7 @@
 import { backendAxiosClient } from "@/lib/axiosClient";
 import type {
   LabBookingAddressWrite,
+  LabBookingConfirmationWrite,
   LabBookingSlotWrite,
   LabOrderListItem,
   LabOrderWorkflowResponse,
@@ -73,6 +74,18 @@ export async function patchLabOrderBookingSlot(
 export async function deleteLabOrderBookingSlot(assignmentId: string): Promise<LabOrderListItem> {
   const { data } = await backendAxiosClient.delete<LabOrderListItem>(
     `labs/orders/assignments/${encodeURIComponent(assignmentId)}/booking-slot/`,
+  );
+  return data;
+}
+
+/** PATCH /api/labs/orders/<id>/booking/ — pending patient confirmation of the collected amount. */
+export async function patchLabOrderBookingConfirmation(
+  assignmentId: string,
+  payload: LabBookingConfirmationWrite,
+): Promise<LabOrderListItem> {
+  const { data } = await backendAxiosClient.patch<LabOrderListItem>(
+    `labs/orders/${encodeURIComponent(assignmentId)}/booking/`,
+    payload,
   );
   return data;
 }

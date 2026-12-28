@@ -62,6 +62,9 @@ export function mapLabOrderListItem(dto: LabOrderListItem, branchLabel = ""): La
     urgency: dto.urgency,
     timeline: [],
     notes: undefined,
+    payment: dto.payment ?? null,
+    patientAgreedToBooking: Boolean(dto.patient_agreed_to_booking),
+    patientAgreedAmount: dto.patient_agreed_amount ?? null,
   };
 }
 

@@ -144,4 +144,23 @@ describe("mapLabOrderListItem", () => {
       homeEligible: true,
     });
   });
+
+  it("maps payment totals and patient confirmation", () => {
+    const row = mapLabOrderListItem({
+      ...mixedDto,
+      payment: {
+        lines: [{ name: "ANA Profile", selling_price: "600.00" }],
+        collected_amount: "600.00",
+        mrp: "690.00",
+        discount_amount: "90.00",
+      },
+      patient_agreed_to_booking: true,
+      patient_agreed_amount: "600.00",
+    });
+    expect(row.payment?.collected_amount).toBe("600.00");
+    expect(row.payment?.mrp).toBe("690.00");
+    expect(row.patientAgreedToBooking).toBe(true);
+    expect(row.patientAgreedAmount).toBe("600.00");
+  });
 });
+
