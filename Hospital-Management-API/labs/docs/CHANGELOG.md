@@ -24,6 +24,7 @@ status: approved
 - Lab order detail returns payment lines, collected amount, display MRP, and display discount (ADR-L007)
 - Payment lines and order totals show MRP, discount amount, then collected amount for one or many tests
 - Accept requires patient confirmation of the collected amount
+- Monthly Revenue is a separate lab menu page. Business generated is the primary figure for completed billable work (ADR-L008)
 
 ## 2026-06-27
 

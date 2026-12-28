@@ -21,6 +21,7 @@ Base: `/api/labs/`
 | Visits | Branch visit scheduling/check-in |
 | Pricing | Branch service/package pricing catalog |
 | Reports | Coordination with diagnostics upload (report_id) |
+| Monthly Revenue | Lab payout, business value, and platform fee for a month and branch |
 
 See `labs/api/urls.py` for full route list. Permissions in `labs/api/permissions.py`.
 
@@ -33,6 +34,7 @@ See `labs/api/urls.py` for full route list. Permissions in `labs/api/permissions
 - Pending assignments can `DELETE /api/labs/orders/assignments/<id>/booking-address/<patient_address_id>/` to remove a mistaken saved address and clear the booking snapshot when it matches
 - List and assignment detail rows include `preferred_date` and `preferred_slot`. Pending or accepted assignments can `PATCH /api/labs/orders/assignments/<id>/booking-slot/` to add or update `preferred_date` (`YYYY-MM-DD`) and a supported `preferred_slot` window, and `DELETE` the same route to clear a mistaken slot. Pending writes store `operational_metadata.booking_slot`. Accept copies that preference into collection or visit logistics. Accepted home writes update `LabCollectionRequest.preferred_*` and leave `confirmed_*` unchanged
 - List and assignment detail rows include `payment` (`lines`, `collected_amount`, `mrp`, `discount_amount`) from commercial `price_snapshot` values. Each line includes that test’s `mrp`, `discount_amount`, and `collected_amount`. Order totals are the sums of the lines. Rows also include `patient_agreed_to_booking` and `patient_agreed_amount`. Pending assignments can `PATCH /api/labs/orders/<id>/booking/` with `patient_agreed_to_booking`. Accept returns 400 until that confirmation matches the collected amount (ADR-L007)
+- `GET /api/labs/dashboard/owner-summary/` and `GET /api/labs/dashboard/owner-business/` return Monthly Revenue for `month=YYYY-MM` and `branch_id=<uuid|all>`. Lab payout, business value, and platform fee use the same completed billable snapshots. `collected_amount` is null. Primary admin may pass `all` (ADR-L008)
 - Check-in visit → provisions test executions
 - Collection complete → updates diagnostics order status
 
@@ -49,6 +51,8 @@ See `labs/api/urls.py` for full route list. Permissions in `labs/api/permissions
 | `investigations/` | — | urls.py |
 | `onboarding/` | as_view | urls.py |
 | `me/` | as_view | urls.py |
+| `dashboard/owner-summary/` | as_view | urls.py |
+| `dashboard/owner-business/` | as_view | urls.py |
 | `orders/` | as_view | urls.py |
 | `orders/assignments/<uuid:assignment_id>/` | as_view | urls.py |
 | `orders/assignments/<uuid:assignment_id>/booking-address/` | as_view | urls.py |

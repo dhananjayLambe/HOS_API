@@ -32,6 +32,7 @@ Lab network, branch pricing, order assignment, home collection, branch visits, t
 | `api/services/lab_order_booking_address.py` | Pending booking address writes |
 | `api/services/lab_order_booking_slot.py` | Pending/accepted preferred date and slot writes |
 | `api/services/lab_order_booking.py` | Payment display and patient confirmation of the collected amount |
+| `api/services/lab_owner_metrics.py` | Monthly Revenue business value, lab payout, and platform fee |
 
 ## Important Models
 

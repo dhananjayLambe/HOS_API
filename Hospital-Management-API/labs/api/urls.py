@@ -20,6 +20,7 @@ from labs.api.views.lab_order_booking_address import (
 from labs.api.views.lab_order_booking_slot import LabOrderBookingSlotView
 from labs.api.views.lab_order_workflow import LabOrderAcceptView, LabOrderRejectView
 from labs.api.views.lab_orders import LabOrderAssignmentDetailView, LabOrdersListView
+from labs.api.views.lab_owner_dashboard import LabOwnerDashboardBusinessView, LabOwnerDashboardSummaryView
 from labs.api.views.lab_session import LabSessionView
 from labs.api.views.pricing_catalog import (
     PricingCatalogSummaryView,
@@ -43,6 +44,8 @@ urlpatterns = [
     path("investigations/", include("labs.api.investigation_urls")),
     path("onboarding/", LabOnboardingView.as_view(), name="lab-onboarding"),
     path("me/", LabSessionView.as_view(), name="lab-session-me"),
+    path("dashboard/owner-summary/", LabOwnerDashboardSummaryView.as_view(), name="lab-owner-dashboard-summary"),
+    path("dashboard/owner-business/", LabOwnerDashboardBusinessView.as_view(), name="lab-owner-dashboard-business"),
     path("orders/", LabOrdersListView.as_view(), name="lab-orders-list"),
     path(
         "orders/assignments/<uuid:assignment_id>/",

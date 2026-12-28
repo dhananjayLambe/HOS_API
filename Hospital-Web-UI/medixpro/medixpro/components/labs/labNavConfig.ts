@@ -5,6 +5,7 @@ import {
   DollarSign,
   FileText,
   Home,
+  IndianRupee,
   LayoutDashboard,
 } from "lucide-react";
 
@@ -16,4 +17,5 @@ export const labSidebarNavItems: SidebarNavItem[] = [
   { title: "Visit Appointments", href: "/lab-dashboard/visit-appointments/", icon: CalendarCheck },
   { title: "Reports", href: "/lab-dashboard/reports/", icon: FileText },
   { title: "Pricing & Services", href: "/lab-dashboard/pricing/", icon: DollarSign },
+  { title: "Monthly Revenue", href: "/lab-dashboard/owner/", icon: IndianRupee },
 ];

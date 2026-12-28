@@ -15,6 +15,7 @@ status: approved
 | Booking address PATCH/DELETE only while assignment is `PENDING` | Do not rewrite accepted collection snapshots |
 | Booking slot PATCH/DELETE only while assignment is `PENDING` or `ACCEPTED` | Admin records the call preference; later logistics statuses stay locked |
 | Booking slot date is today or later; slot is a supported window | Matches drawer Today/Tomorrow and time-window buttons |
+| Monthly Revenue `month` is `YYYY-MM`; `branch_id` is an accessible branch or `all` for the primary admin | Prevents cross-branch leakage |
 | Booking address type is `home` / `work` / `other`; omitted type saves `home` | Matches `PatientAddress` |
 | Collection/visit transitions via service only | No direct status mutation |
 | Branch pricing `is_available` for quotes | STRICT catalog (diagnostics_engine) |

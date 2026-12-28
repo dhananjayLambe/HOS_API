@@ -56,5 +56,6 @@ Migrated from `documents/HOME_ORDER_ACCEPTANCE_WORKFLOW.md`.
 - Pending or accepted orders can set preferred date/slot (`operational_metadata.booking_slot`); Accept copies that preference into collection or visit logistics
 - Add address prefills city/state/pincode from booking, then referring clinic, then lab fallback; street stays empty and fields remain editable
 - Pending orders can delete a mistaken saved address; accepted collection snapshots stay unchanged
+- Monthly Revenue is a separate page. The primary figure is business generated from completed billable snapshots, not cash collected. Lab payout stays a supporting figure
 - Collection/visit rows stay `PENDING` after accept until field ops complete
 - Test executions provisioned after logistics milestone (check-in / collected)

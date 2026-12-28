@@ -80,3 +80,15 @@ status: approved
 | Alternatives | Let the lab quote a custom amount; persist the 15% display discount on the order (rejected) |
 | Consequences | Lab admin collects only the summed selling total. One test or many tests on the same order both show per-line and total amounts. Reject remains available without confirmation |
 | References | `docs/backend/Hospital-Management-API/LAB_ORDER_PAYMENT_DETAILS_PLAN.md` |
+
+## ADR-L008: Monthly Revenue leads with business generated
+
+| Field | Value |
+|---|---|
+| Status | Accepted |
+| Date | 2026-12-28 |
+| Context | Lab owners need a monthly view of what they can earn, separate from the daily operational dashboard |
+| Decision | Monthly Revenue is `/lab-dashboard/owner/`. The primary figure is business generated from `DiagnosticOrderItem.price_snapshot` for completed billable work. Lab payout and platform fee are supporting figures on the same items. Month and year are selected separately in Asia/Kolkata. `collected_amount` stays null |
+| Alternatives | Put the figures on the operational Dashboard; treat selling price as cash collected (rejected) |
+| Consequences | A previous month can change if an order received that month is completed later. No new models |
+| References | `docs/frontend/Hospital-Web-UI/MONTHLY_REVENUE.md` |
