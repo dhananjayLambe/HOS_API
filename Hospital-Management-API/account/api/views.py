@@ -7,6 +7,7 @@ import time
 
 # Django imports
 from django.conf import settings
+from django.contrib.auth import login
 from django.contrib.auth.models import Group, User
 from django.core.cache import cache
 from django.db import transaction
@@ -15,12 +16,14 @@ from django.db import transaction
 import jwt
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework import status
+from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework_simplejwt.tokens import RefreshToken
 
 # Local app imports
 from account.models import User
+from account.services.super_admin_service import user_is_super_admin_principal
 from shared.logging import LogModule, logger
 
 VALID_ROLES = ["doctor", "helpdesk", "superadmin","labadmin"]
@@ -961,4 +964,69 @@ class LogoutView(APIView):
             # If token is invalid or already blacklisted, still return success
             # (idempotent logout - don't leak info about token state)
             return Response({"message": "Logged out successfully"}, status=status.HTTP_200_OK)
+
+
+class AdminSessionJWTAuthentication(JWTAuthentication):
+    """Resolve the JWT user even when inactive so the view can return 403."""
+
+    def get_user(self, validated_token):
+        from django.utils.translation import gettext_lazy as _
+        from rest_framework_simplejwt.exceptions import AuthenticationFailed, InvalidToken
+        from rest_framework_simplejwt.settings import api_settings
+        from rest_framework_simplejwt.utils import get_md5_hash_password
+
+        try:
+            user_id = validated_token[api_settings.USER_ID_CLAIM]
+        except KeyError:
+            raise InvalidToken(_("Token contained no recognizable user identification"))
+
+        try:
+            user = self.user_model.objects.get(**{api_settings.USER_ID_FIELD: user_id})
+        except self.user_model.DoesNotExist:
+            raise AuthenticationFailed(_("User not found"), code="user_not_found")
+
+        if api_settings.CHECK_REVOKE_TOKEN:
+            if validated_token.get(
+                api_settings.REVOKE_TOKEN_CLAIM
+            ) != get_md5_hash_password(user.password):
+                raise AuthenticationFailed(
+                    _("The user's password has been changed."), code="password_changed"
+                )
+
+        return user
+
+
+class AdminSessionView(APIView):
+    """
+    POST /api/auth/admin-session/
+
+    After SuperUser OTP login, exchange the JWT for a Django Admin session.
+    Doctor, helpdesk, and labadmin accounts are rejected.
+    """
+
+    authentication_classes = [AdminSessionJWTAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        user = request.user
+        if not user.is_active or not user.is_staff or not user_is_super_admin_principal(user):
+            logger.warning(
+                "Admin session handoff denied",
+                module=LogModule.AUTHORIZATION,
+                action="auth.admin_session.denied",
+                metadata={"staff_user_id": str(getattr(user, "id", ""))},
+            )
+            return Response(
+                {"error": "Super Admin access is required."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+        logger.info(
+            "Admin session handoff succeeded",
+            module=LogModule.AUTHENTICATION,
+            action="auth.admin_session.created",
+            metadata={"staff_user_id": str(user.id)},
+        )
+        return Response({"admin_path": "/admin/"}, status=status.HTTP_200_OK)
 

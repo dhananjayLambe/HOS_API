@@ -1,5 +1,7 @@
 "use client";
 
+import { getDjangoAdminUrl } from "@/lib/superAdminSession";
+
 /**
  * Decode JWT token without verification (client-side only)
  * Note: This only decodes the payload, does not verify signature
@@ -69,7 +71,7 @@ export function getRoleRedirectPath(role: string | null | undefined): string {
       return "/lab-dashboard";
     case "superuser":
     case "superadmin":
-      return "/admin-dashboard";
+      return getDjangoAdminUrl();
     default:
       return "/auth/login";
   }

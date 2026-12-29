@@ -91,7 +91,12 @@ export function HelpdeskLayout({ children }: { children: React.ReactNode }) {
       return;
     }
     if (role.toLowerCase() !== "helpdesk") {
-      router.replace(getRoleRedirectPath(role));
+      const redirectPath = getRoleRedirectPath(role);
+      if (redirectPath.startsWith("http://") || redirectPath.startsWith("https://")) {
+        window.location.href = redirectPath;
+        return;
+      }
+      router.replace(redirectPath);
     }
   }, [role, sessionChecked, router]);
 

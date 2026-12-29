@@ -9,6 +9,8 @@ _BASE_DIR = Path(__file__).resolve().parent.parent.parent
 load_dotenv(_BASE_DIR / ".env.development")
 load_dotenv(_BASE_DIR / ".env", override=False)
 
+from corsheaders.defaults import default_headers, default_methods
+
 from .base import *  # noqa: E402, F401, F403
 from .base import SECRET_KEY, _env_list, LOGGING  # noqa: E402
 
@@ -17,9 +19,16 @@ ALLOWED_HOSTS = _env_list(
     "ALLOWED_HOSTS", "localhost,127.0.0.1,[::1],host.docker.internal"
 )
 CORS_ALLOW_ALL_ORIGINS = True
-CORS_ALLOW_HEADERS = ["*"]
-CORS_ALLOW_METHODS = ["*"]
-CORS_EXPOSE_HEADERS = ["*"]
+# Credentialed browser calls cannot use "*" for CORS headers or methods.
+CORS_ALLOW_HEADERS = list(default_headers) + [
+    "x-request-id",
+    "x-correlation-id",
+]
+CORS_ALLOW_METHODS = list(default_methods)
+CORS_EXPOSE_HEADERS = [
+    "x-request-id",
+    "x-correlation-id",
+]
 
 # Browser posts to Docker nginx on :8000/:8080; CSRF Origin must include those.
 _CSRF_DEV_ORIGINS = [

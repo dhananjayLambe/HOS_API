@@ -30,6 +30,7 @@ import BackgroundTest from "@/components/background-test";
 import { useRouter } from "next/navigation";
 import { getRoleRedirectPath, isTokenValid } from "@/lib/jwtUtils";
 import { ACCESS_TOKEN_KEY } from "@/lib/axiosClient";
+import { isSuperAdminRole, openDjangoAdminSession } from "@/lib/superAdminSession";
 import { LandingBrand } from "@/components/landing/landing-brand";
 
 // Component to handle login link with auto-redirect if already logged in
@@ -41,7 +42,7 @@ function LoginLink({
 }: Omit<ComponentProps<typeof Link>, "href">) {
   const router = useRouter();
 
-  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const handleClick = async (e: React.MouseEvent<HTMLAnchorElement>) => {
     // Run Slot/Button-asChild or other merged handlers first
     onClick?.(e);
     if (typeof window === "undefined") return;
@@ -50,6 +51,11 @@ function LoginLink({
     if (accessToken && isTokenValid(accessToken)) {
       e.preventDefault();
       const storedRole = localStorage.getItem("role");
+      if (isSuperAdminRole(storedRole)) {
+        const adminUrl = await openDjangoAdminSession(accessToken);
+        window.location.href = adminUrl;
+        return;
+      }
       const redirectPath = getRoleRedirectPath(storedRole);
       void router.push(redirectPath);
     }

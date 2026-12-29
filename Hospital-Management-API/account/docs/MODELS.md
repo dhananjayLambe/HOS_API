@@ -20,3 +20,17 @@ See [shared_docs](../../shared_docs/) for cross-app registries.
 - **Fields:** `entity_type`, `counter`, `updated_at`
 
 <!-- auto-generated:end -->
+
+## Super Admin flags on `User`
+
+The product Super Admin is the same `account.User` row used by staff OTP:
+
+- `username` = mobile
+- `is_active=True`
+- `is_staff=True`
+- `is_superuser=False`
+- groups `superadmin` and `admin`
+- all current model permissions
+
+Doctor, labadmin, and helpdesk accounts keep `is_staff=False`.
+

@@ -1,44 +1,52 @@
 ---
 owner: account-team
 module: account
-version: 1.0
-last_updated: 2026-06-27
+version: 1.1
+last_updated: 2026-12-30
 reviewed_by: —
 status: draft
 ---
 
 # AI_CONTEXT — account
 
-
-
 ## Module Purpose
 
-<!-- One paragraph: what this app owns -->
+`account` owns the shared staff `User` model and OTP login for doctor, helpdesk, labadmin, and Super Admin.
 
 ## Read First
 
 - `docs/README.md`
 - `docs/BUSINESS_FLOW.md`
+- `docs/WORKFLOWS.md`
 - [shared_docs/glossary/healthcare_terms.md](../shared_docs/glossary/healthcare_terms.md)
 - [shared_docs/INVARIANTS.md](../shared_docs/INVARIANTS.md)
 
 ## Main Services
 
-<!-- List key service modules -->
+- `account/services/business_id_service.py`
+- `account/services/super_admin_service.py`
 
 ## Important Models
 
-<!-- List primary models -->
+- `account.User` (`username` is the staff mobile number)
 
 ## Business Rules AI Must Never Violate
 
-<!-- List hard constraints -->
+- One phone stays one staff role
+- Doctor, helpdesk, and labadmin OTP views and redirects stay unchanged unless a later plan says otherwise
+- Product Super Admin is `is_staff=True` and `is_superuser=False`
+- Public Super Admin self-registration stays closed
+- Django Admin session cookies are issued by Django, not by the Next.js `/api` rewrite
 
 ## Common Extension Points
 
-<!-- Where to add features safely -->
+- Staff OTP remains in `account/api/views.py`
+- Super Admin account creation stays in `ensure_super_admin`
+- Later Super Admin screens belong in Django Admin, not a separate React admin app
 
 ## Do Not
 
 - Duplicate status definitions — use [shared_docs/status_registry.md](../shared_docs/status_registry.md)
 - Modify entities owned by other apps — see [shared_docs/ownership.md](../shared_docs/ownership.md)
+- Set `is_staff` on doctor, labadmin, or helpdesk users as part of Super Admin work
+- Loosen production session cookie settings for the Super Admin handoff

@@ -18,6 +18,7 @@ import { isTokenValid } from "@/lib/jwtUtils";
 import { ACCESS_TOKEN_KEY } from "@/lib/axiosClient";
 import { useAuth } from "@/lib/authContext";
 import { extractAuthTokens } from "@/lib/auth-token-utils";
+import { openDjangoAdminSession } from "@/lib/superAdminSession";
 const RESEND_COOLDOWN = 30; // 30 seconds cooldown
 
 const Button = ({
@@ -167,8 +168,9 @@ export default function OTPLoginPage() {
               break;
             case "superuser":
             case "superadmin":
-              redirectPath = "/admin-dashboard";
-              break;
+              redirectPath = await openDjangoAdminSession(accessToken);
+              window.location.href = redirectPath;
+              return;
           }
           
           router.replace(redirectPath);
@@ -222,9 +224,15 @@ export default function OTPLoginPage() {
                 redirectPath = "/lab-dashboard";
                 break;
               case "superuser":
-              case "superadmin":
-                redirectPath = "/admin-dashboard";
-                break;
+              case "superadmin": {
+                const refreshedAccess = refreshedTokens.access || localStorage.getItem(ACCESS_TOKEN_KEY);
+                if (!refreshedAccess) {
+                  throw new Error("Super Admin session could not be started.");
+                }
+                redirectPath = await openDjangoAdminSession(refreshedAccess);
+                window.location.href = redirectPath;
+                return;
+              }
             }
             
             router.replace(redirectPath);
@@ -413,7 +421,10 @@ export default function OTPLoginPage() {
             break;
           case "superuser":
           case "superadmin":
-            redirectPath = "/admin-dashboard";
+            if (!loginTokens.access) {
+              throw new Error("Super Admin session could not be started.");
+            }
+            redirectPath = await openDjangoAdminSession(loginTokens.access);
             break;
         }
 

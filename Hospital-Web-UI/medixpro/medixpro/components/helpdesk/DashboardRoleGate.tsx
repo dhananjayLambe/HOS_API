@@ -50,7 +50,12 @@ export function DashboardRoleGate({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!sessionChecked || !isAuthenticated || !role) return;
     if (onLabPath && !isLabAdminRole(role)) {
-      router.replace(getRoleRedirectPath(role));
+      const redirectPath = getRoleRedirectPath(role);
+      if (redirectPath.startsWith("http://") || redirectPath.startsWith("https://")) {
+        window.location.href = redirectPath;
+        return;
+      }
+      router.replace(redirectPath);
     }
   }, [role, sessionChecked, isAuthenticated, router, onLabPath]);
 
