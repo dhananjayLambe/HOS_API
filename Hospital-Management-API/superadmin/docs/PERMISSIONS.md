@@ -28,6 +28,7 @@ Portal keys use `resource.action`.
 | Lab suspend | `lab.suspend` |
 | Lab update | `lab.update` |
 | Patient view | `patient.view` |
+| Diagnostic order view | `diagnostic_order.view` |
 
 View, create, and update map to Django `view_*`, `add_*`, and `change_*` permissions. Custom actions are reserved until the owning module adds them.
 

@@ -11,6 +11,8 @@ status: draft
 
 ## 2026-12-31
 
+- Super Admin Orders is a read-only diagnostic control room with mobile lookup, tracking, lab monitoring, and pending-action queues
+- Connected overview `diagnostic_orders` and `orders_awaiting_lab`
 - Super Admin Patient tab now shows unique account growth, original acquisition, geography, doctor-wise, and clinic-wise counts
 - Patient self-register writes `created_by` and `onboarding_source=self`. Helpdesk create writes `clinic`. Later profile adds keep original attribution.
 - Connected overview `total_patients` to unique `PatientAccount` rows

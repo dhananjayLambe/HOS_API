@@ -1,7 +1,7 @@
 "use client";
 
-import { SuperAdminPlaceholderPage } from "@/components/superadmin/SuperAdminPlaceholderPage";
+import { SuperAdminOrdersPage } from "@/components/superadmin/orders/SuperAdminOrdersPage";
 
-export default function SuperAdminOrdersPage() {
-  return <SuperAdminPlaceholderPage module="orders" title="Orders" />;
+export default function SuperAdminOrdersRoute() {
+  return <SuperAdminOrdersPage />;
 }

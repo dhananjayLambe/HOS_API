@@ -34,6 +34,15 @@ from superadmin.api.views.clinics import (
     SuperAdminClinicListView,
     SuperAdminClinicRejectView,
 )
+from superadmin.api.views.orders import (
+    SuperAdminOrderDetailView,
+    SuperAdminOrderLabDetailView,
+    SuperAdminOrderLabListView,
+    SuperAdminOrderListView,
+    SuperAdminOrderLookupView,
+    SuperAdminOrderOverviewView,
+    SuperAdminOrderPendingActionsView,
+)
 from superadmin.api.views.patients import (
     SuperAdminPatientClinicListView,
     SuperAdminPatientDetailView,
@@ -136,6 +145,13 @@ urlpatterns = [
         SuperAdminClinicDeactivateView.as_view(),
         name="superadmin-clinic-deactivate",
     ),
+    path("orders/overview/", SuperAdminOrderOverviewView.as_view(), name="superadmin-orders-overview"),
+    path("orders/lookup/", SuperAdminOrderLookupView.as_view(), name="superadmin-orders-lookup"),
+    path("orders/pending-actions/", SuperAdminOrderPendingActionsView.as_view(), name="superadmin-orders-pending"),
+    path("orders/labs/", SuperAdminOrderLabListView.as_view(), name="superadmin-orders-labs"),
+    path("orders/labs/<uuid:lab_id>/", SuperAdminOrderLabDetailView.as_view(), name="superadmin-orders-lab-detail"),
+    path("orders/", SuperAdminOrderListView.as_view(), name="superadmin-orders"),
+    path("orders/<uuid:order_id>/", SuperAdminOrderDetailView.as_view(), name="superadmin-order-detail"),
     path("patients/overview/", SuperAdminPatientOverviewView.as_view(), name="superadmin-patients-overview"),
     path("patients/geography/", SuperAdminPatientGeographyView.as_view(), name="superadmin-patients-geography"),
     path("patients/doctors/", SuperAdminPatientDoctorListView.as_view(), name="superadmin-patients-doctors"),

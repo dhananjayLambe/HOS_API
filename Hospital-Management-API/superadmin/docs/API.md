@@ -17,8 +17,15 @@ All routes require a staff Super Admin JWT.
 |---|---|
 | `GET me/` | Identity, role, portal permissions, `landing_path` |
 | `GET navigation/` | Sidebar groups filtered by permission |
-| `GET overview/` | Overview contract. Doctor totals and queues use locked onboarding statuses. `total_patients` is the unique `PatientAccount` count. |
-| `GET modules/<module>/` | Module access check; `403` without permission. Doctors, clinics, labs, and patients return `implemented`. |
+| `GET overview/` | Overview contract. Doctor totals and queues use locked onboarding statuses. `total_patients` is the unique `PatientAccount` count. `diagnostic_orders` is the `DiagnosticOrder` count. `orders_awaiting_lab` is assignments still `PENDING`. |
+| `GET modules/<module>/` | Module access check; `403` without permission. Doctors, clinics, labs, patients, and orders return `implemented`. |
+| `GET orders/overview/` | Overlapping diagnostic order counts, collection and report states, and lab summary |
+| `GET orders/` | Order directory with search and operational filters. Identity and status dimensions only. |
+| `GET orders/lookup/` | Patient mobile lookup. Multiple accounts require `account_id`. Family profile orders stay labelled. |
+| `GET orders/pending-actions/` | Pending operational queues such as awaiting lab acceptance, overdue reports, and partial orders |
+| `GET orders/labs/` | Lab-wise order monitoring with branch counts and average turnaround hours |
+| `GET orders/labs/<id>/` | One laboratory's order monitoring and filtered order list |
+| `GET orders/<id>/` | Support tracking: sentence, timeline, tests, collection, lab contact, and delivery events. No clinical report contents. |
 | `GET patients/overview/` | Unique patient accounts, family profiles, mutually exclusive acquisition buckets, active/inactive, and top cities |
 | `GET patients/` | Patient directory with search and source, city, pincode, and active filters. Identity and acquisition fields only. |
 | `GET patients/<id>/` | Patient identity, original creator, and family profiles. No clinical records. |
@@ -67,4 +74,4 @@ All routes require a staff Super Admin JWT.
 | `POST doctors/<id>/approve/` | Canonical approval and account activation. Requires PAN, Aadhaar, and registration certificate. Education, photo, and signature are not required. Creates `KYCStatus` if needed and marks PAN, Aadhaar, and registration as approved. |
 | `POST doctors/<id>/reject/` | Reject and keep login blocked |
 
-Unconnected overview metrics still return `value: null` and `status: "not_connected"`. Doctor metrics use `status: "connected"` and locked application/KYC statuses, not `kyc_completed`. Clinic approval queue uses `Clinic.status=pending`. Lab totals and queues use `LabOrganization.registration_status` and unverified `LabDocument` rows. Patient overview `total_patients` uses unique `PatientAccount` rows.
+Unconnected overview metrics still return `value: null` and `status: "not_connected"`. Doctor metrics use `status: "connected"` and locked application/KYC statuses, not `kyc_completed`. Clinic approval queue uses `Clinic.status=pending`. Lab totals and queues use `LabOrganization.registration_status` and unverified `LabDocument` rows. Patient overview `total_patients` uses unique `PatientAccount` rows. Diagnostic order overview `diagnostic_orders` uses `DiagnosticOrder` rows. Queue `orders_awaiting_lab` uses `LabOrderAssignment` rows still `PENDING`.

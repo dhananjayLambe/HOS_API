@@ -104,3 +104,15 @@ status: draft
 | Alternatives | Re-attribute from later consultations; count family profiles as patients; reuse doctor or helpdesk clinical patient APIs. |
 | Consequences | Super Admin can see platform growth without clinical payloads. Old helpdesk-created rows tagged `doctor` still count as clinic staff. Historical rows are not rewritten. |
 | References | [SUPER_ADMIN_PATIENT_GROWTH_PLAN.md](../../../docs/backend/Hospital-Management-API/SUPER_ADMIN_PATIENT_GROWTH_PLAN.md) |
+
+## ADR-009: Super Admin Orders is a read-only diagnostic control room
+
+| Field | Value |
+|---|---|
+| Status | Accepted |
+| Date | 2026-12-31 |
+| Context | Orders was a placeholder. Support needed to answer where a test order is without editing lab workflow or exposing clinical results. |
+| Decision | Super Admin monitors existing `DiagnosticOrder` and lab workflow records. Mobile lookup sits at the top of Orders. Multiple matching accounts require selection. Family profiles stay labelled. Lifecycle, routing, acceptance, execution, and report delivery stay separate. Timeline uses recorded timestamps. Overdue uses branch or catalog TAT. APIs use `diagnostic_order.view`. |
+| Alternatives | Reuse lab or doctor order APIs; add a Super Admin status field; give helpdesk the same lookup. |
+| Consequences | Support can track an order without clinical payloads. Status edits, reassignment, report download, and payment settlement stay out of this module. |
+| References | [SUPER_ADMIN_ORDERS_CONTROL_ROOM_PLAN.md](../../../docs/backend/Hospital-Management-API/SUPER_ADMIN_ORDERS_CONTROL_ROOM_PLAN.md) |
