@@ -1,7 +1,7 @@
 "use client";
 
-import { SuperAdminPlaceholderPage } from "@/components/superadmin/SuperAdminPlaceholderPage";
+import { SuperAdminAssignmentsPage } from "@/components/superadmin/assignments/SuperAdminAssignmentsPage";
 
-export default function SuperAdminAssignmentsPage() {
-  return <SuperAdminPlaceholderPage module="assignments" title="Lab Assignments and Routing" />;
+export default function SuperAdminAssignmentsRoute() {
+  return <SuperAdminAssignmentsPage />;
 }

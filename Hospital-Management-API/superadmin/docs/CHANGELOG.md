@@ -9,6 +9,11 @@ status: draft
 
 # Changelog — superadmin
 
+## 2027-01-01
+
+- Super Admin Lab Assignments and Routing is a read-only control room with overview, history, run detail, pincode coverage, lab stats, and exception queues
+- Routing counts use `RoutingRun`. Lab acceptance uses `LabOrderAssignment`. No-match reasons come from stored snapshots and `no_match_summary`
+
 ## 2026-12-31
 
 - Super Admin Orders is a read-only diagnostic control room with mobile lookup, tracking, lab monitoring, and pending-action queues

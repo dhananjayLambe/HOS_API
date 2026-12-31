@@ -32,6 +32,7 @@ status: draft
 | `services/lab_admin.py` | Lab organisation, branch, pricing, import, and readiness |
 | `services/patient_admin.py` | Patient growth, directory, geography, and acquisition |
 | `services/order_admin.py` | Diagnostic order overview, lookup, tracking, lab monitoring, and pending queues |
+| `services/routing_admin.py` | Routing overview, history, run detail, pincode coverage, lab stats, and exception queues |
 
 ## Important Models
 
@@ -55,6 +56,7 @@ This app has no models. It reads `account.User` permissions and domain model per
 - Patient Super Admin APIs count unique `PatientAccount` rows, infer original source from `created_by`, and never return clinical records
 - Doctor-wise acquisition and clinic-staff acquisition stay mutually exclusive. Clinic `doctor_mapped` is not added into doctor-wise totals.
 - Super Admin order APIs stay read-only, use `diagnostic_order.view`, keep status dimensions separate, and never return clinical report contents.
+- Super Admin routing APIs stay read-only, use `routing.view`, count `RoutingRun` rows, take lab acceptance from `LabOrderAssignment`, and explain no-match from stored snapshots. Do not re-run eligibility or change the routing engine.
 
 ## Do Not
 

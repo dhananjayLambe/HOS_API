@@ -34,6 +34,16 @@ from superadmin.api.views.clinics import (
     SuperAdminClinicListView,
     SuperAdminClinicRejectView,
 )
+from superadmin.api.views.assignments import (
+    SuperAdminAssignmentExceptionsView,
+    SuperAdminAssignmentLabDetailView,
+    SuperAdminAssignmentLabListView,
+    SuperAdminAssignmentOverviewView,
+    SuperAdminAssignmentPincodeDetailView,
+    SuperAdminAssignmentPincodeListView,
+    SuperAdminAssignmentRunDetailView,
+    SuperAdminAssignmentRunListView,
+)
 from superadmin.api.views.orders import (
     SuperAdminOrderDetailView,
     SuperAdminOrderLabDetailView,
@@ -152,6 +162,14 @@ urlpatterns = [
     path("orders/labs/<uuid:lab_id>/", SuperAdminOrderLabDetailView.as_view(), name="superadmin-orders-lab-detail"),
     path("orders/", SuperAdminOrderListView.as_view(), name="superadmin-orders"),
     path("orders/<uuid:order_id>/", SuperAdminOrderDetailView.as_view(), name="superadmin-order-detail"),
+    path("assignments/overview/", SuperAdminAssignmentOverviewView.as_view(), name="superadmin-assignments-overview"),
+    path("assignments/runs/", SuperAdminAssignmentRunListView.as_view(), name="superadmin-assignments-runs"),
+    path("assignments/runs/<uuid:run_id>/", SuperAdminAssignmentRunDetailView.as_view(), name="superadmin-assignments-run-detail"),
+    path("assignments/pincodes/", SuperAdminAssignmentPincodeListView.as_view(), name="superadmin-assignments-pincodes"),
+    path("assignments/pincodes/<str:code>/", SuperAdminAssignmentPincodeDetailView.as_view(), name="superadmin-assignments-pincode-detail"),
+    path("assignments/labs/", SuperAdminAssignmentLabListView.as_view(), name="superadmin-assignments-labs"),
+    path("assignments/labs/<uuid:lab_id>/", SuperAdminAssignmentLabDetailView.as_view(), name="superadmin-assignments-lab-detail"),
+    path("assignments/exceptions/", SuperAdminAssignmentExceptionsView.as_view(), name="superadmin-assignments-exceptions"),
     path("patients/overview/", SuperAdminPatientOverviewView.as_view(), name="superadmin-patients-overview"),
     path("patients/geography/", SuperAdminPatientGeographyView.as_view(), name="superadmin-patients-geography"),
     path("patients/doctors/", SuperAdminPatientDoctorListView.as_view(), name="superadmin-patients-doctors"),

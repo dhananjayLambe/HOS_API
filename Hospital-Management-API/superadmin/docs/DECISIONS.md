@@ -116,3 +116,15 @@ status: draft
 | Alternatives | Reuse lab or doctor order APIs; add a Super Admin status field; give helpdesk the same lookup. |
 | Consequences | Support can track an order without clinical payloads. Status edits, reassignment, report download, and payment settlement stay out of this module. |
 | References | [SUPER_ADMIN_ORDERS_CONTROL_ROOM_PLAN.md](../../../docs/backend/Hospital-Management-API/SUPER_ADMIN_ORDERS_CONTROL_ROOM_PLAN.md) |
+
+## ADR-010: Super Admin routing is a read-only control room over existing routing records
+
+| Field | Value |
+|---|---|
+| Status | Accepted |
+| Date | 2027-01-01 |
+| Context | Lab Assignments and Routing was a placeholder. Support needed to see why a lab was selected or why routing found no lab, without changing the routing engine. |
+| Decision | Count routing activity from `RoutingRun`. Treat `RoutingLabOrderAssignment` as the winner. Take lab acceptance from `LabOrderAssignment`. Keep historical pincode and location source on the run. Explain no-match from stored `no_match_summary` and reject snapshots. Keep explicit `BranchServiceArea` coverage separate from default-allow. APIs use `routing.view`. Phone is masked. |
+| Alternatives | Count diagnostic orders; treat routing assignment status as lab acceptance; re-run eligibility; add reroute actions. |
+| Consequences | Super Admin can inspect routing outcomes and stored failure reasons. Automatic reroute, reassignment, and eligibility edits stay out of this module. |
+| References | [SUPER_ADMIN_ROUTING_CONTROL_ROOM_PLAN.md](../../../docs/backend/Hospital-Management-API/SUPER_ADMIN_ROUTING_CONTROL_ROOM_PLAN.md) |

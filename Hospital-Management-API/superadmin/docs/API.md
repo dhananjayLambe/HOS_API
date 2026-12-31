@@ -18,7 +18,15 @@ All routes require a staff Super Admin JWT.
 | `GET me/` | Identity, role, portal permissions, `landing_path` |
 | `GET navigation/` | Sidebar groups filtered by permission |
 | `GET overview/` | Overview contract. Doctor totals and queues use locked onboarding statuses. `total_patients` is the unique `PatientAccount` count. `diagnostic_orders` is the `DiagnosticOrder` count. `orders_awaiting_lab` is assignments still `PENDING`. |
-| `GET modules/<module>/` | Module access check; `403` without permission. Doctors, clinics, labs, patients, and orders return `implemented`. |
+| `GET modules/<module>/` | Module access check; `403` without permission. Doctors, clinics, labs, patients, orders, and assignments return `implemented`. |
+| `GET assignments/overview/` | Routing request, assigned, no-match, failed, lab acceptance, and stored no-match reason counts from routing records |
+| `GET assignments/runs/` | Routing history. Each row is one `RoutingRun`. Phone is masked. |
+| `GET assignments/runs/<id>/` | Ranking, decision scores, stored reject reasons, events, routing winner, and separate lab acceptance |
+| `GET assignments/pincodes/` | Historical pincode counts from `RoutingRun.resolved_pincode` |
+| `GET assignments/pincodes/<code>/` | Explicit coverage, default-allow branches, historical snapshots, and no-match reasons |
+| `GET assignments/labs/` | Lab and branch routing stats. Accepted and rejected use `LabOrderAssignment`. |
+| `GET assignments/labs/<id>/` | One laboratory's routing stats and selected runs |
+| `GET assignments/exceptions/` | No-match with reasons, failed runs, lab rejection without reroute, missing pincode, and routing not started |
 | `GET orders/overview/` | Overlapping diagnostic order counts, collection and report states, and lab summary |
 | `GET orders/` | Order directory with search and operational filters. Identity and status dimensions only. |
 | `GET orders/lookup/` | Patient mobile lookup. Multiple accounts require `account_id`. Family profile orders stay labelled. |

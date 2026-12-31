@@ -22,7 +22,7 @@ class SuperAdminModuleView(APIView):
                 {"error": "You do not have permission to access this Super Admin resource."},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        module_status = "implemented" if module in {"doctors", "clinics", "labs", "patients", "orders"} else "not_implemented"
+        module_status = "implemented" if module in {"doctors", "clinics", "labs", "patients", "orders", "assignments"} else "not_implemented"
         return Response(
             {
                 "module": module,
