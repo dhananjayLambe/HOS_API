@@ -123,6 +123,14 @@ class SuperAdminDashboardApiTests(TestCase):
         self.assertEqual(reports.status_code, status.HTTP_200_OK)
         self.assertEqual(reports.data["status"], "implemented")
 
+        doctor_performance = self.client.get("/api/superadmin/modules/doctor-performance/")
+        self.assertEqual(doctor_performance.status_code, status.HTTP_200_OK)
+        self.assertEqual(doctor_performance.data["status"], "implemented")
+
+        lab_performance = self.client.get("/api/superadmin/modules/lab-performance/")
+        self.assertEqual(lab_performance.status_code, status.HTTP_200_OK)
+        self.assertEqual(lab_performance.data["status"], "implemented")
+
     def test_overview_returns_null_placeholders_without_fake_zeroes(self):
         self._auth(self.super_admin)
         response = self.client.get("/api/superadmin/overview/")

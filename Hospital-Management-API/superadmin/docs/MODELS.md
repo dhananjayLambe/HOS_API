@@ -14,3 +14,7 @@ This app has no models. Super Admin identity stays on `account.User`. Domain rec
 Collection monitoring reads `LabCollectionRequest`, `LabVisitAppointment`, `LabSampleTracking`, `LabOrderAssignment`, and `LabOrderTestExecution`.
 
 Report monitoring reads `LabOrderTestExecution`, active `DiagnosticTestReport` heads, `DiagnosticReportArtifact` presence, and `LabReportDeliveryLog`.
+
+Doctor performance reads `ClinicalEncounter`, `Appointment`, `InvestigationItem`, `DiagnosticOrder`, `DiagnosticOrderItem`, `DiagnosticOrderTestLine`, `Prescription`, and `PrescriptionLine`.
+
+Lab performance reads `DiagnosticOrder`, `LabOrderAssignment`, `DiagnosticOrderItem` snapshots, active `DiagnosticTestReport` heads, `LabCollectionRequest`, `LabVisitAppointment`, `LabOrderTestExecution`, `DiagnosticOrderTestLine`, and `LabReportDeliveryLog`. Commercial totals reuse `lab_owner_metrics.evaluate()`.

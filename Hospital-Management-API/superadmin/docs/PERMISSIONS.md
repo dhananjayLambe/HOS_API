@@ -32,6 +32,8 @@ Portal keys use `resource.action`.
 | Routing view | `routing.view` |
 | Collection view | `collection.view` |
 | Report view | `report.view` |
+| Doctor performance view | `doctor_performance.view` |
+| Lab performance view | `lab_performance.view` |
 
 View, create, and update map to Django `view_*`, `add_*`, and `change_*` permissions. Custom actions are reserved until the owning module adds them.
 

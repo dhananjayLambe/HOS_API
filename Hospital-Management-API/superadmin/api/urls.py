@@ -34,6 +34,25 @@ from superadmin.api.views.clinics import (
     SuperAdminClinicListView,
     SuperAdminClinicRejectView,
 )
+from superadmin.api.views.doctor_performance import (
+    SuperAdminDoctorPerformanceDoctorDetailView,
+    SuperAdminDoctorPerformanceDoctorListView,
+    SuperAdminDoctorPerformanceFiltersView,
+    SuperAdminDoctorPerformanceOverviewView,
+    SuperAdminDoctorPerformanceTrendsView,
+)
+from superadmin.api.views.lab_performance import (
+    SuperAdminLabPerformanceBranchDetailView,
+    SuperAdminLabPerformanceBranchListView,
+    SuperAdminLabPerformanceExceptionsView,
+    SuperAdminLabPerformanceFiltersView,
+    SuperAdminLabPerformanceFinancialsView,
+    SuperAdminLabPerformanceLabDetailView,
+    SuperAdminLabPerformanceLabListView,
+    SuperAdminLabPerformanceOrderListView,
+    SuperAdminLabPerformanceOverviewView,
+    SuperAdminLabPerformanceTrendsView,
+)
 from superadmin.api.views.reports import (
     SuperAdminExecutionDetailView,
     SuperAdminExecutionListView,
@@ -206,6 +225,57 @@ urlpatterns = [
     path("reports/exceptions/", SuperAdminReportExceptionsView.as_view(), name="superadmin-reports-exceptions"),
     path("reports/", SuperAdminReportListView.as_view(), name="superadmin-reports"),
     path("reports/<uuid:report_id>/", SuperAdminReportDetailView.as_view(), name="superadmin-reports-detail"),
+    path(
+        "doctor-performance/overview/",
+        SuperAdminDoctorPerformanceOverviewView.as_view(),
+        name="superadmin-doctor-performance-overview",
+    ),
+    path(
+        "doctor-performance/trends/",
+        SuperAdminDoctorPerformanceTrendsView.as_view(),
+        name="superadmin-doctor-performance-trends",
+    ),
+    path(
+        "doctor-performance/doctors/",
+        SuperAdminDoctorPerformanceDoctorListView.as_view(),
+        name="superadmin-doctor-performance-doctors",
+    ),
+    path(
+        "doctor-performance/doctors/<uuid:doctor_id>/",
+        SuperAdminDoctorPerformanceDoctorDetailView.as_view(),
+        name="superadmin-doctor-performance-doctor-detail",
+    ),
+    path(
+        "doctor-performance/filters/",
+        SuperAdminDoctorPerformanceFiltersView.as_view(),
+        name="superadmin-doctor-performance-filters",
+    ),
+    path("lab-performance/overview/", SuperAdminLabPerformanceOverviewView.as_view(), name="superadmin-lab-performance-overview"),
+    path("lab-performance/trends/", SuperAdminLabPerformanceTrendsView.as_view(), name="superadmin-lab-performance-trends"),
+    path("lab-performance/labs/", SuperAdminLabPerformanceLabListView.as_view(), name="superadmin-lab-performance-labs"),
+    path(
+        "lab-performance/labs/<uuid:lab_id>/",
+        SuperAdminLabPerformanceLabDetailView.as_view(),
+        name="superadmin-lab-performance-lab-detail",
+    ),
+    path("lab-performance/branches/", SuperAdminLabPerformanceBranchListView.as_view(), name="superadmin-lab-performance-branches"),
+    path(
+        "lab-performance/branches/<uuid:branch_id>/",
+        SuperAdminLabPerformanceBranchDetailView.as_view(),
+        name="superadmin-lab-performance-branch-detail",
+    ),
+    path("lab-performance/orders/", SuperAdminLabPerformanceOrderListView.as_view(), name="superadmin-lab-performance-orders"),
+    path(
+        "lab-performance/financials/",
+        SuperAdminLabPerformanceFinancialsView.as_view(),
+        name="superadmin-lab-performance-financials",
+    ),
+    path(
+        "lab-performance/exceptions/",
+        SuperAdminLabPerformanceExceptionsView.as_view(),
+        name="superadmin-lab-performance-exceptions",
+    ),
+    path("lab-performance/filters/", SuperAdminLabPerformanceFiltersView.as_view(), name="superadmin-lab-performance-filters"),
     path("patients/overview/", SuperAdminPatientOverviewView.as_view(), name="superadmin-patients-overview"),
     path("patients/geography/", SuperAdminPatientGeographyView.as_view(), name="superadmin-patients-geography"),
     path("patients/doctors/", SuperAdminPatientDoctorListView.as_view(), name="superadmin-patients-doctors"),

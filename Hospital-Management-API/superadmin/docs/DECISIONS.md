@@ -152,3 +152,27 @@ status: draft
 | Alternatives | Count test lines as executions; reuse lab report presenters; infer execution progress from report status; add Super Admin upload, delivery, or download actions. |
 | Consequences | Super Admin can monitor report operations across labs. Upload, correction, delivery, retry, and download stay with Lab Admin. |
 | References | [SUPER_ADMIN_TEST_EXECUTION_REPORTS_PLAN.md](../../../docs/backend/Hospital-Management-API/SUPER_ADMIN_TEST_EXECUTION_REPORTS_PLAN.md) |
+
+## ADR-013: Super Admin Doctor Performance is read-only analytics of existing EMR and diagnostic records
+
+| Field | Value |
+|---|---|
+| Status | Accepted |
+| Date | 2027-01-01 |
+| Context | Doctor Performance was a placeholder. Super Admin needed to observe consultation activity, diagnostic conversion, medicine prescribing, and adoption without changing doctor workflows. Appointment-first reporting would miss almost all current OPD work. |
+| Decision | Count completed consultations from terminal `ClinicalEncounter` rows, including standalone walk-ins. Keep prescribed investigations, EMR orders, expanded test lines, and lab-completed test lines as separate counts. Convert catalog and package items only when `diagnostic_order_item` points at a non-deleted item on a non-cancelled order. Count lab completion from `DiagnosticOrderTestLine.status=completed`. Sum selling value and earnings from non-deleted order-item snapshots on non-cancelled EMR orders. Count medicines from finalized prescriptions and non-deleted lines. Active days and last activity use Django `TIME_ZONE`. APIs use `doctor_performance.view`. Login frequency stays `Not recorded`. |
+| Alternatives | Count appointments as completed visits; treat `in_consultation` as completed; use `InvestigationStatus.ordered`; convert custom investigations; count expanded package test lines as conversion grain; use order `completed` or `LabOrderTestExecution` for lab completion; use `DiagnosticOrder.final_amount` for selling value; add Super Admin clinical drill-down. |
+| Consequences | Super Admin can compare doctor EMR activity, lab completion, diagnostic conversion, and recorded rupee snapshots from existing records. Consultation, prescription, investigation, and order writers stay unchanged. |
+| References | [SUPER_ADMIN_DOCTOR_PERFORMANCE_PLAN.md](../../../docs/backend/Hospital-Management-API/SUPER_ADMIN_DOCTOR_PERFORMANCE_PLAN.md) |
+
+## ADR-014: Super Admin Lab Performance reuses Monthly Revenue and keeps stage counts separate
+
+| Field | Value |
+|---|---|
+| Status | Accepted |
+| Date | 2027-01-01 |
+| Context | Lab Performance was a placeholder. Super Admin needed stage-wise operational counts and commercial totals without inventing a second billable-revenue formula or changing lab workflows. |
+| Decision | Reuse `lab_owner_metrics.evaluate()` for business value, lab payable, and platform earnings on a Super Admin assignment queryset. Keep stage counts separate: platform receipt uses `DiagnosticOrder.created_at`, assignments use `assigned_at`, and collection, report, and WhatsApp counts use their own timestamps. Doctor commission sums `doctor_earning_snapshot` on the same billable items. Collected amount and settlement paid stay `Not recorded`. APIs use `lab_performance.view`. Overview `lab_orders` and `lab_turnaround` stay `not_connected`. |
+| Alternatives | Call Lab Admin Monthly Revenue HTTP APIs; reuse Doctor Performance rupee rules; use `DiagnosticOrder.final_amount` or live branch prices; treat report-ready unassigned orders as Monthly Revenue; collapse later stages into earlier ones. |
+| Consequences | Super Admin can compare lab operations and billable commercial exposure from existing records. Booking, routing, report, settlement, and Lab Admin Monthly Revenue stay unchanged. |
+| References | [SUPER_ADMIN_LAB_PERFORMANCE_PLAN.md](../../../docs/backend/Hospital-Management-API/SUPER_ADMIN_LAB_PERFORMANCE_PLAN.md) |

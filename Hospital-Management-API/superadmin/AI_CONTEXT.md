@@ -35,6 +35,8 @@ status: draft
 | `services/routing_admin.py` | Routing overview, history, run detail, pincode coverage, lab stats, and exception queues |
 | `services/collection_admin.py` | Home collection, lab visit, sample tracking, lab performance, and exception monitoring |
 | `services/report_admin.py` | Test execution, active report, artifact presence, delivery log, and exception monitoring |
+| `services/doctor_performance_admin.py` | Read-only doctor consultation, conversion, medicine, and adoption aggregation |
+| `services/lab_performance_admin.py` | Read-only lab stage counts and Monthly Revenue commercial totals |
 
 ## Important Models
 
@@ -61,6 +63,8 @@ This app has no models. It reads `account.User` permissions and domain model per
 - Super Admin routing APIs stay read-only, use `routing.view`, count `RoutingRun` rows, take lab acceptance from `LabOrderAssignment`, and explain no-match from stored snapshots. Do not re-run eligibility or change the routing engine.
 - Super Admin collection APIs stay read-only, use `collection.view`, count `LabCollectionRequest` and `LabVisitAppointment` rows, and show `Not recorded` when sample tracking, phlebotomist, confirmed slot, or failure reason is absent. Do not infer barcode or lab receipt from collection or visit status.
 - Super Admin report APIs stay read-only, use `report.view`, count `LabOrderTestExecution` rows and active `DiagnosticTestReport` heads, keep lifecycle, report `delivery_status`, and delivery-log status separate, and never return `structured_result`, file URLs, or delivery-log `metadata`.
+- Super Admin doctor performance APIs stay read-only, use `doctor_performance.view`, count terminal `ClinicalEncounter` completions, keep prescribed investigations separate from EMR orders and test lines, count lab completion from `DiagnosticOrderTestLine.status=completed`, sum rupees from order-item snapshots, convert catalog and package items only, and never return clinical notes, diagnosis, or medicine instructions.
+- Super Admin lab performance APIs stay read-only, use `lab_performance.view`, reuse `lab_owner_metrics.evaluate()` for business value, lab payable, and platform earnings, keep stage counts separate from financial totals, keep collected amount and settlement paid as `Not recorded`, and never return report contents or unmasked patient identifiers.
 
 ## Do Not
 

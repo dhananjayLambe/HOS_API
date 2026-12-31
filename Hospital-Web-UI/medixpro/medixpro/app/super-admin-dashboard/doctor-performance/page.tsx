@@ -1,7 +1,7 @@
 "use client";
 
-import { SuperAdminPlaceholderPage } from "@/components/superadmin/SuperAdminPlaceholderPage";
+import { SuperAdminDoctorPerformancePage } from "@/components/superadmin/doctor-performance/SuperAdminDoctorPerformancePage";
 
-export default function SuperAdminDoctorPerformancePage() {
-  return <SuperAdminPlaceholderPage module="doctor-performance" title="Doctor Performance" />;
+export default function SuperAdminDoctorPerformanceRoute() {
+  return <SuperAdminDoctorPerformancePage />;
 }

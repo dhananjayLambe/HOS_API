@@ -11,6 +11,11 @@ status: draft
 
 ## 2027-01-01
 
+- Super Admin Lab Performance is a read-only dashboard for stage-wise operational counts and Monthly Revenue commercial totals
+- Lab Performance reuses `lab_owner_metrics.evaluate()`. Stage counts stay separate from billable business value. Collected amount and settlement paid stay `Not recorded`
+- Super Admin Doctor Performance is a read-only analytics module for completed consultations, diagnostic conversion, medicines, and adoption
+- Completed consultations use terminal `ClinicalEncounter` rows. Conversion uses catalog and package `InvestigationItem` rows. Orders and test lines stay separate counts
+- Doctor Performance now counts lab-completed EMR test lines and sums selling value, doctor earning, lab payout, and platform earning from stored order-item snapshots
 - Super Admin Test Execution and Reports is a read-only monitoring module for executions, active reports, delivery logs, and exceptions
 - Execution counts use `LabOrderTestExecution`. Report counts use active `DiagnosticTestReport` heads. Lifecycle, report `delivery_status`, and delivery-log status stay separate
 - Connected overview `reports` to active reports that are not lifecycle-delivered, plus failed deliveries

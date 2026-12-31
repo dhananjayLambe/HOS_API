@@ -18,7 +18,22 @@ All routes require a staff Super Admin JWT.
 | `GET me/` | Identity, role, portal permissions, `landing_path` |
 | `GET navigation/` | Sidebar groups filtered by permission |
 | `GET overview/` | Overview contract. Doctor totals and queues use locked onboarding statuses. `total_patients` is the unique `PatientAccount` count. `diagnostic_orders` is the `DiagnosticOrder` count. `orders_awaiting_lab` is assignments still `PENDING`. `collections` is open home collections plus unfinished visits. `reports` is active reports that are not lifecycle-delivered, plus failed deliveries. |
-| `GET modules/<module>/` | Module access check; `403` without permission. Doctors, clinics, labs, patients, orders, assignments, collections, and reports return `implemented`. |
+| `GET modules/<module>/` | Module access check; `403` without permission. Doctors, clinics, labs, patients, orders, assignments, collections, reports, doctor-performance, and lab-performance return `implemented`. |
+| `GET lab-performance/overview/` | Stage-wise operational counts from platform receipt through WhatsApp send, plus Monthly Revenue business value, lab payable, and platform earnings. Collected amount and settlement paid stay `Not recorded`. |
+| `GET lab-performance/trends/` | Daily platform orders, assignments, reports ready, WhatsApp logs, business value, lab payable, and platform earnings. Date bases are stated. |
+| `GET lab-performance/labs/` | Lab comparison from assigned work. Unassigned platform orders stay on the overview funnel. |
+| `GET lab-performance/labs/<id>/` | One lab's stage counts, financials, branches, and trends. |
+| `GET lab-performance/branches/` | Branch comparison attributed by `lab_branch`. |
+| `GET lab-performance/branches/<id>/` | One branch's stage counts, financials, and trends. |
+| `GET lab-performance/orders/` | Assigned order rows without patient identifiers. Amounts are billable commercial exposure. |
+| `GET lab-performance/financials/` | Monthly Revenue totals, doctor commission, test and package billable rows, and lab or branch breakdown. |
+| `GET lab-performance/exceptions/` | Unassigned platform orders, missing snapshots, split mismatches, incomplete packages, and failed delivery. |
+| `GET lab-performance/filters/` | Lab, branch, status, source, collection mode, and period options. |
+| `GET doctor-performance/overview/` | Completed consultations, prescribed tests, EMR orders, lab-completed test lines, rupee snapshots, medicines, conversion, and adoption from existing records. Selected period and metric definitions are stated. |
+| `GET doctor-performance/trends/` | Daily completed consultations, prescribed tests, generated orders, lab-completed test lines, ordered selling value, and medicines for the selected period. |
+| `GET doctor-performance/doctors/` | Doctor-wise consultations, tests advised, tests completed, orders generated, medicines, conversion, rupee snapshots, active days, and last activity. |
+| `GET doctor-performance/doctors/<id>/` | One doctor's activity breakdown, including lab completion and rupee snapshots. No clinical notes, diagnosis, or medicine instructions. |
+| `GET doctor-performance/filters/` | Doctor, clinic, specialty, and period options. |
 | `GET reports/overview/` | Execution, active report, report delivery_status, and delivery-log counts from existing records. Date fields are stated. |
 | `GET reports/executions/` | Test execution list from `LabOrderTestExecution`. Phone is masked. Missing timestamps stay `Not recorded`. |
 | `GET reports/executions/<id>/` | One execution with stored timestamps and separate report lifecycle and delivery status |
