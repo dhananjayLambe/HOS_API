@@ -9,12 +9,12 @@ describe("staff login redirects", () => {
     expect(getRoleRedirectPath("labadmin")).toBe("/lab-dashboard");
   });
 
-  it("sends only SuperUser and SuperAdmin to Django Admin", () => {
+  it("sends SuperUser and SuperAdmin to the Next.js Super Admin dashboard", () => {
     expect(isSuperAdminRole("superuser")).toBe(true);
     expect(isSuperAdminRole("superadmin")).toBe(true);
     expect(isSuperAdminRole("doctor")).toBe(false);
-    expect(getRoleRedirectPath("superuser")).toBe(getDjangoAdminUrl());
-    expect(getRoleRedirectPath("superadmin")).toBe(getDjangoAdminUrl());
+    expect(getRoleRedirectPath("superuser")).toBe("/super-admin-dashboard/");
+    expect(getRoleRedirectPath("superadmin")).toBe("/super-admin-dashboard/");
     expect(getDjangoAdminUrl()).toMatch(/\/admin\/$/);
   });
 });

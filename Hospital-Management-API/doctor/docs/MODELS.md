@@ -2,7 +2,7 @@
 owner: doctor-team
 module: doctor
 version: 1.0
-last_updated: 2026-12-26
+last_updated: 2026-12-30
 reviewed_by: —
 status: approved
 ---
@@ -26,6 +26,10 @@ Versioned consent audit records created during phase 1 registration for accepted
 - `digital_signature` maps from `digital_signature_consent`
 
 Each record stores policy version `2026-12-26`, accepted status, server timestamp, doctor/user reference, source `doctor_onboarding_phase1`, and a SHA-256 hash of the accepted policy text.
+
+## Onboarding review
+
+`doctor` stores `application_status`, `kyc_overall_status`, and `account_access_status`. Document versions, review notes, review events, document access logs, and duplicate alerts support Super Admin KYC review.
 
 ## KYC / credentials
 
@@ -115,7 +119,7 @@ DoctorFeeStructure, FollowUpPolicy, CancellationPolicy.
 ### `KYCStatus`
 
 - **Source:** `doctor/models.py`
-- **Fields:** `id`, `doctor`, `registration_status`, `registration_reason`, `education_status`, `education_reason`, `photo_status`, `photo_reason`, `aadhar_status`, `aadhar_reason`, `pan_status`, `pan_reason`, `digital_signature`, `kya_verified`, `reviewed_by`, `verified_at`, `updated_at`
+- **Fields:** `id`, `doctor`, `registration_status`, `registration_reason`, `education_status`, `education_reason`, `photo_status`, `photo_reason`, `aadhar_status`, `aadhar_reason`, `pan_status`, `pan_reason`, `digital_signature` (`FileField`, `max_length=255`, `doctor_signatures/{doctor_uuid}/{uuid}.png`), `kya_verified`, `reviewed_by`, `verified_at`, `updated_at`
 
 ### `DoctorFeeStructure`
 

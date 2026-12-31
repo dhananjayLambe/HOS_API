@@ -39,12 +39,12 @@ def aadhar_card_upload_path(instance, filename):
 def digital_signature_upload_path(instance, filename):
     """
     Generate upload path for digital signature file.
-    Pattern: doctor_signatures/{doctor_uuid}/{doctor_uuid}_{uuid}.png
+    Pattern: doctor_signatures/{doctor_uuid}/{uuid}.png
     """
     try:
         ext = filename.split('.')[-1].lower() if '.' in filename else 'png'
         doctor_uuid = str(instance.doctor.id).replace("-", "")
-        unique_filename = f"{doctor_uuid}_{uuid.uuid4().hex}.{ext}"
+        unique_filename = f"{uuid.uuid4().hex}.{ext}"
         upload_path = os.path.join('doctor_signatures', doctor_uuid, unique_filename)
 
         logger.info(

@@ -8,7 +8,7 @@ import type { PracticeSummary } from "@/components/doctor/doctor-practice-summar
 import type { RecentTrendRow } from "@/components/doctor/doctor-recent-trends";
 import { fetchDoctorPracticeOverviewDashboard } from "@/lib/api/doctor-practice-overview-dashboard";
 import { mapDoctorPracticeOverviewDashboard } from "@/lib/doctor/mapDoctorPracticeOverviewDashboard";
-import { resolveDoctorContext } from "@/lib/doctor/resolveDoctorContext";
+import { doctorContextFailureMessage, resolveDoctorContext } from "@/lib/doctor/resolveDoctorContext";
 import { useAuth } from "@/lib/authContext";
 
 const POLL_INTERVAL_MS = 30_000;
@@ -74,7 +74,7 @@ export function useDoctorPracticeOverviewTab(
     if (!clinicId) {
       const ctx = await resolveDoctorContext();
       if (!ctx.isReady) {
-        setError("Unable to resolve doctor or clinic context.");
+        setError(doctorContextFailureMessage(ctx));
         setLoading(false);
         return;
       }

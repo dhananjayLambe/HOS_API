@@ -2,12 +2,16 @@
 owner: consultations_core-team
 module: consultations_core
 version: 1.0
-last_updated: 2026-06-27
+last_updated: 2026-12-31
 reviewed_by: —
 status: approved
 ---
 
 # FAQ — consultations_core
+
+## Why did Record Vitals hang on Loading template?
+
+The template API used to 404 when the doctor profile specialty was `General`, because the catalog key is `physician`. The API now maps that default specialty, and the form shows an error with Retry if the template still fails to load.
 
 ## Can I edit pre-consultation after consultation started?
 

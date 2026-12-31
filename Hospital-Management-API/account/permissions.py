@@ -5,7 +5,11 @@ from shared.logging import LogModule, logger
 class IsDoctor(BasePermission):
     """Custom permission for Doctors."""
     def has_permission(self, request, view):
-        return bool(request.user and request.user.groups.filter(name='doctor').exists())
+        if not request.user or not request.user.groups.filter(name="doctor").exists():
+            return False
+        from doctor.onboarding_access import doctor_has_clinical_access
+
+        return doctor_has_clinical_access(request.user)
 
 class IsHelpdesk(BasePermission):
     """Custom permission for Helpdesk users."""

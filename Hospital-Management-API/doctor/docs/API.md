@@ -2,7 +2,7 @@
 owner: doctor-team
 module: doctor
 version: 1.0
-last_updated: 2026-12-26
+last_updated: 2026-12-30
 reviewed_by: —
 status: approved
 ---
@@ -21,7 +21,7 @@ status: approved
 | Group | Examples |
 |---|---|
 | Auth | Login, logout, token refresh |
-| Onboarding | Phase 1 registration, KYC upload, verify |
+| Onboarding | Phase 1 registration, OTP draft/resume/submit, KYC upload, verify |
 | Profile | CRUD profile, photo, signature, bank |
 | Credentials | Education, specialization, licenses |
 | Scheduling | Working hours, leaves, availability preview, OPD check-in/out |
@@ -36,6 +36,10 @@ See `doctor/api/urls.py` and `doctor/api/dashboard_urls.py`.
 - OPD check-in → queue_management sync
 - Working hours → appointments slot generation input
 - Phase 1 onboarding (`POST /api/doctor/onboarding/phase1/`) keeps the existing request and response keys, including `terms_conditions_accepted`, `data_storage_consent`, and `digital_signature_consent`. When those flags are true, the same atomic transaction also writes `DoctorPolicyConsent` records. Consent-record failure rolls back registration. The serializer still accepts false or omitted flags.
+- Public phase-1 registration accepts `multipart/form-data` and requires `pan_card_file`, `aadhar_card_file`, and `registration_certificate`. PAN and Aadhaar files must be PDF, JPG, JPEG, or PNG under 2MB. The registration certificate uses the same types under 5MB. Files are stored on the existing `GovernmentID` and `Registration` rows created in the same transaction. Nested `user`, `government_ids`, and `registration` objects may be sent as JSON strings in the multipart body. Optional `clinic_id` is stored on `doctor.clinics` when provided.
+- `GET /api/doctor/kyc/status/` returns per-document `detailed_status` and `digital_signature`. After Super Admin approval, PAN, Aadhaar, and medical registration are `approved` even if the `KYCStatus` row was missing before approval. Education and photo stay pending until those post-login uploads are reviewed. `digital_signature` is an absolute file URL when a PNG is stored, and `null` when it is not.
+- `PATCH /api/doctor/kyc/upload/digital-signature/` creates `KYCStatus` when the doctor has none, accepts a PNG up to 2 MB, and stores it as `doctor_signatures/{doctor_uuid}/{uuid}.png`. The success payload includes `digital_signature` and `digital_signature_path`.
+- `PATCH /api/doctor/profile/` accepts `clinics` as a list of clinic IDs so an approved doctor can attach a clinic after login.
 
 <!-- auto-generated:api:start -->
 ## Endpoint index (auto-generated from urls.py)

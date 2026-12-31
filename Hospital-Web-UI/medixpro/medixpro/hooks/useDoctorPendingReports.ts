@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { fetchDoctorPendingReportsCount } from "@/lib/api/doctor-reports";
-import { resolveDoctorContext } from "@/lib/doctor/resolveDoctorContext";
+import { doctorContextFailureMessage, resolveDoctorContext } from "@/lib/doctor/resolveDoctorContext";
 import { useAuth } from "@/lib/authContext";
 
 const POLL_INTERVAL_MS = 30_000;
@@ -32,7 +32,7 @@ export function useDoctorPendingReports(): UseDoctorPendingReportsResult {
     if (!doctorId || !clinicId) {
       const ctx = await resolveDoctorContext();
       if (!ctx.isReady) {
-        setError("Unable to resolve doctor or clinic context.");
+        setError(doctorContextFailureMessage(ctx));
         setLoading(false);
         return;
       }

@@ -6,6 +6,20 @@ const nextConfig = {
   // Align with Django URL patterns (trailing /). Without this, Next 308-strips `/api/.../path/?q` before rewrites;
   // Django then 301-adds the slash → redirect loop → axios "Network" with no response.
   trailingSlash: true,
+  async redirects() {
+    return [
+      {
+        source: "/admin-dashboard",
+        destination: "/super-admin-dashboard/",
+        permanent: false,
+      },
+      {
+        source: "/admin-dashboard/:path*",
+        destination: "/super-admin-dashboard/",
+        permanent: false,
+      },
+    ];
+  },
   eslint: {
     ignoreDuringBuilds: true,
   },
@@ -48,8 +62,16 @@ const nextConfig = {
           source: "/ws/:path*",
           destination: `${backendProxyTarget}/ws/:path*/`,
         },
+        {
+          source: "/media/:path*",
+          destination: `${backendProxyTarget}/media/:path*`,
+        },
         // Doctor resources that exist 1:1 on Django. Do not catch-all `/api/doctor/:path*` —
         // that would skip Next BFFs that remap `/profile/education` → `/education/`.
+        {
+          source: "/api/doctor/onboarding/:path*",
+          destination: `${backendProxyTarget}/api/doctor/onboarding/:path*/`,
+        },
         {
           source: "/api/doctor/profile",
           destination: `${backendProxyTarget}/api/doctor/profile/`,
@@ -185,6 +207,10 @@ const nextConfig = {
         {
           source: "/api/labs/:path*",
           destination: `${backendProxyTarget}/api/labs/:path*/`,
+        },
+        {
+          source: "/api/superadmin/:path*",
+          destination: `${backendProxyTarget}/api/superadmin/:path*/`,
         },
         {
           source: "/api/patients/:path*",

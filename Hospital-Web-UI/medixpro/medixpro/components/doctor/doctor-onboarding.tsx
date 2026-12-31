@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { medicalCouncils } from "@/data/medicalCouncils"
 import { DOBInput } from "@/components/date-input"
+import { FileUpload } from "@/components/doctor/profile/shared/file-upload"
 import { useToast } from "@/hooks/use-toast"
 import Link from "next/link"
 
@@ -241,6 +242,16 @@ export function DoctorOnboarding() {
 
   const { toast } = useToast()
 
+  const [kycFiles, setKycFiles] = useState<{
+    aadhaar: File | null
+    pan: File | null
+    registration: File | null
+  }>({
+    aadhaar: null,
+    pan: null,
+    registration: null,
+  })
+
   const [formData, setFormData] = useState<FormData>({
     user: {
       username: "",
@@ -364,6 +375,13 @@ export function DoctorOnboarding() {
       } else if (!validatePAN(formData.government_ids.pan_card_number)) {
         newErrors.pan = "Please enter a valid PAN number (e.g., ABCDE1234F)"
       }
+
+      if (!kycFiles.aadhaar) {
+        newErrors.aadhar_file = "Aadhaar card file is required"
+      }
+      if (!kycFiles.pan) {
+        newErrors.pan_file = "PAN card file is required"
+      }
     }
 
     if (step === 3) {
@@ -373,6 +391,10 @@ export function DoctorOnboarding() {
 
       if (!formData.registration.medical_council) {
         newErrors.medical_council = "Medical council is required"
+      }
+
+      if (!kycFiles.registration) {
+        newErrors.registration_file = "Registration certificate is required"
       }
     }
 
@@ -466,35 +488,46 @@ export function DoctorOnboarding() {
     return flatErrors
   }
   const handleSubmit = async () => {
+    if (!validateStep(2)) {
+      setCurrentStep(2)
+      return
+    }
+    if (!validateStep(3)) {
+      setCurrentStep(3)
+      return
+    }
+
     setErrors({})
     setIsSubmitting(true)
 
     try {
-      const payload = {
-        user: formData.user,
-        dob: formData.dob,
-        gender: formData.gender,
-        secondary_mobile_number: formData.secondary_mobile_number,
-        digital_signature_consent: formData.digital_signature_consent,
-        government_ids: formData.government_ids,
-        registration: formData.registration,
-        clinic_id: formData.clinic_id, // clinic_id at root level
-        terms_conditions_accepted: formData.terms_conditions_accepted,
-        data_storage_consent: formData.data_storage_consent,
-      }
+      const payload = new FormData()
+      payload.append("user", JSON.stringify(formData.user))
+      payload.append("dob", formData.dob)
+      payload.append("gender", formData.gender)
+      payload.append("secondary_mobile_number", formData.secondary_mobile_number)
+      payload.append("digital_signature_consent", String(formData.digital_signature_consent))
+      payload.append("government_ids", JSON.stringify(formData.government_ids))
+      payload.append("registration", JSON.stringify(formData.registration))
+      payload.append("clinic_id", formData.clinic_id)
+      payload.append("terms_conditions_accepted", String(formData.terms_conditions_accepted))
+      payload.append("data_storage_consent", String(formData.data_storage_consent))
+      if (kycFiles.pan) payload.append("pan_card_file", kycFiles.pan)
+      if (kycFiles.aadhaar) payload.append("aadhar_card_file", kycFiles.aadhaar)
+      if (kycFiles.registration) payload.append("registration_certificate", kycFiles.registration)
 
       const response = await fetch("/api/doctor/onboarding/phase1", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: payload,
       })
 
       const result = await response.json()
+      const created = result.status === "success" ? result.data : result
 
-      if (response.ok && result.status === "success") {
-        setRegistrationData(result.data)
+      if (response.ok && created?.id && created?.user) {
+        setRegistrationData(created)
         setIsSuccess(true)
-        const dataParam = encodeURIComponent(JSON.stringify(registrationData))
+        const dataParam = encodeURIComponent(JSON.stringify(created))
         router.push(`/auth/register/doctor-registration/success?data=${dataParam}`)
       } else {
 
@@ -580,6 +613,7 @@ export function DoctorOnboarding() {
     setRegistrationData(null)
     setCurrentStep(1)
     setErrors({})
+    setKycFiles({ aadhaar: null, pan: null, registration: null })
     setFormData({
       user: {
         username: "",
@@ -1245,6 +1279,24 @@ export function DoctorOnboarding() {
                         </p>
                       )}
                     </div>
+                    <FileUpload
+                      label="Aadhaar card file *"
+                      accept=".pdf,.jpg,.jpeg,.png"
+                      maxSize={2 * 1024 * 1024}
+                      currentFile={kycFiles.aadhaar?.name}
+                      onFileSelect={(file) => {
+                        setKycFiles((prev) => ({ ...prev, aadhaar: file }))
+                        if (errors.aadhar_file) {
+                          setErrors((prev) => {
+                            const next = { ...prev }
+                            delete next.aadhar_file
+                            return next
+                          })
+                        }
+                      }}
+                    />
+                    {errors.aadhar_file ? <p className="text-sm text-destructive text-red-500">{errors.aadhar_file}</p> : null}
+                    <p className="text-xs text-muted-foreground">Upload PDF, JPG, JPEG, or PNG up to 2MB.</p>
                   </div>
                 </div>
 
@@ -1285,6 +1337,24 @@ export function DoctorOnboarding() {
                         </p>
                       )}
                     </div>
+                    <FileUpload
+                      label="PAN card file *"
+                      accept=".pdf,.jpg,.jpeg,.png"
+                      maxSize={2 * 1024 * 1024}
+                      currentFile={kycFiles.pan?.name}
+                      onFileSelect={(file) => {
+                        setKycFiles((prev) => ({ ...prev, pan: file }))
+                        if (errors.pan_file) {
+                          setErrors((prev) => {
+                            const next = { ...prev }
+                            delete next.pan_file
+                            return next
+                          })
+                        }
+                      }}
+                    />
+                    {errors.pan_file ? <p className="text-sm text-destructive text-red-500">{errors.pan_file}</p> : null}
+                    <p className="text-xs text-muted-foreground">Upload PDF, JPG, JPEG, or PNG up to 2MB.</p>
                   </div>
                 </div>
 
@@ -1419,6 +1489,29 @@ export function DoctorOnboarding() {
                       Type to search from State Medical Councils or National Medical Commission
                     </p>
                   )}
+                </div>
+
+                <div className="space-y-2">
+                  <FileUpload
+                    label="Registration certificate *"
+                    accept=".pdf,.jpg,.jpeg,.png"
+                    maxSize={5 * 1024 * 1024}
+                    currentFile={kycFiles.registration?.name}
+                    onFileSelect={(file) => {
+                      setKycFiles((prev) => ({ ...prev, registration: file }))
+                      if (errors.registration_file) {
+                        setErrors((prev) => {
+                          const next = { ...prev }
+                          delete next.registration_file
+                          return next
+                        })
+                      }
+                    }}
+                  />
+                  {errors.registration_file ? (
+                    <p className="text-sm text-destructive text-red-500">{errors.registration_file}</p>
+                  ) : null}
+                  <p className="text-xs text-muted-foreground">Upload PDF, JPG, JPEG, or PNG up to 5MB.</p>
                 </div>
 
                 <div className="space-y-2">
@@ -1791,8 +1884,16 @@ export function DoctorOnboarding() {
                       <p className="font-medium font-mono">{formData.government_ids.aadhar_card_number || "-"}</p>
                     </div>
                     <div className="space-y-1">
+                      <p className="text-muted-foreground text-xs">Aadhaar Card File</p>
+                      <p className="font-medium">{kycFiles.aadhaar?.name || "-"}</p>
+                    </div>
+                    <div className="space-y-1">
                       <p className="text-muted-foreground text-xs">PAN Card Number</p>
                       <p className="font-medium font-mono">{formData.government_ids.pan_card_number || "-"}</p>
+                    </div>
+                    <div className="space-y-1">
+                      <p className="text-muted-foreground text-xs">PAN Card File</p>
+                      <p className="font-medium">{kycFiles.pan?.name || "-"}</p>
                     </div>
                   </div>
                 </div>
@@ -1828,6 +1929,10 @@ export function DoctorOnboarding() {
                       <p className="font-medium">
                         {getMedicalCouncilName(formData.registration.medical_council) || "-"}
                       </p>
+                    </div>
+                    <div className="space-y-1">
+                      <p className="text-muted-foreground text-xs">Registration Certificate</p>
+                      <p className="font-medium">{kycFiles.registration?.name || "-"}</p>
                     </div>
                     <div className="space-y-1">
                       <p className="text-muted-foreground text-xs">Clinic</p>

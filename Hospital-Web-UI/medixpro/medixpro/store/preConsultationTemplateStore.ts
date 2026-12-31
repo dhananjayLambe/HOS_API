@@ -163,6 +163,7 @@ export const usePreConsultationTemplateStore = create<TemplateStore>()(
         } catch (error: any) {
           const errorMessage =
             error?.response?.data?.error ||
+            error?.response?.data?.detail ||
             error?.message ||
             "Failed to fetch template";
 

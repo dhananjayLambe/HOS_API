@@ -2,7 +2,7 @@
 owner: consultations_core-team
 module: consultations_core
 version: 1.0
-last_updated: 2026-12-27
+last_updated: 2026-12-31
 reviewed_by: —
 status: approved
 ---
@@ -100,4 +100,13 @@ status: approved
 | Status | Accepted |
 | Decision | Reject a new or updated clinical template when the same doctor already has an active template with the same consultation type and normalized clinical content, even if the name differs. Keep unique names per doctor. Do not compare templates across doctors. |
 | Consequences | Save Template shows the existing side-toaster validation message. Soft-deleted templates do not block recreating the same content. Existing duplicate rows are left in place. |
-| References | `HOS_API/docs/backend/Hospital-Management-API/PRESCRIPTION_TEMPLATE_DUPLICATE_PREVENTION_PLAN.md` | |
+| References | `HOS_API/docs/backend/Hospital-Management-API/PRESCRIPTION_TEMPLATE_DUPLICATE_PREVENTION_PLAN.md` |
+
+## ADR-C012: Pre-consultation specialty aliases and physician fallback
+
+| Field | Value |
+|---|---|
+| Status | Accepted |
+| Decision | Resolve doctor `primary_specialization` to pre-consultation template keys through aliases. Map `General`, `General Practitioner`, `GEN`, and `GP` to `physician`. If the specialty is still not in the catalog, fall back to `physician` when that template exists. |
+| Consequences | Default General doctors can load Record Vitals and other pre-consult forms. Configured specialties such as gynecology keep their own templates. |
+| References | `HOS_API/.cursor/plans/vitals_template_hang_666b7e05.plan.md` |

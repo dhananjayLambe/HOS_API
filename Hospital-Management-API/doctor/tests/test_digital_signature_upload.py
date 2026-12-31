@@ -52,8 +52,26 @@ class DigitalSignatureUploadTests(APITestCase):
         doctor_uuid = str(self.doctor.id).replace("-", "")
         self.assertTrue(kyc_status.digital_signature.name.startswith(f"doctor_signatures/{doctor_uuid}/"))
         self.assertTrue(kyc_status.digital_signature.name.endswith(".png"))
+        max_length = KYCStatus._meta.get_field("digital_signature").max_length
+        self.assertLessEqual(len(kyc_status.digital_signature.name), max_length)
         with kyc_status.digital_signature.open("rb") as stored:
             self.assertTrue(stored.read().startswith(b"\x89PNG"))
+
+        status_response = self.client.get(reverse("doctor:doctor-kyc-status"))
+        self.assertEqual(status_response.status_code, status.HTTP_200_OK)
+        signature_url = status_response.data["data"]["digital_signature"]
+        self.assertTrue(signature_url)
+        self.assertIn("doctor_signatures/", signature_url)
+
+    def test_upload_creates_kyc_status_when_missing(self):
+        self.assertFalse(KYCStatus.objects.filter(doctor=self.doctor).exists())
+        uploaded = SimpleUploadedFile("signature.png", _png_bytes(), content_type="image/png")
+        response = self._upload(uploaded)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        kyc_status = KYCStatus.objects.get(doctor=self.doctor)
+        self.assertTrue(kyc_status.digital_signature)
+        self.assertTrue(response.data["data"]["digital_signature"])
 
     def test_jpeg_svg_and_pdf_uploads_are_rejected(self):
         cases = [

@@ -33,7 +33,8 @@ status: draft
 ## Business Rules AI Must Never Violate
 
 - One phone stays one staff role
-- Doctor, helpdesk, and labadmin OTP views and redirects stay unchanged unless a later plan says otherwise
+- Helpdesk and labadmin OTP views and redirects stay unchanged unless a later plan says otherwise
+- Doctor OTP send, OTP verify, and JWT refresh require approved account access before issuing tokens
 - Product Super Admin is `is_staff=True` and `is_superuser=False`
 - Public Super Admin self-registration stays closed
 - Django Admin session cookies are issued by Django, not by the Next.js `/api` rewrite
@@ -42,7 +43,7 @@ status: draft
 
 - Staff OTP remains in `account/api/views.py`
 - Super Admin account creation stays in `ensure_super_admin`
-- Later Super Admin screens belong in Django Admin, not a separate React admin app
+- Super Admin dashboard APIs belong in `superadmin`. Django Admin stays available for maintenance
 
 ## Do Not
 

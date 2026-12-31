@@ -34,6 +34,11 @@ from consultations_core.services.preconsultation_service import (
     PreConsultationAlreadyExistsError,
 )
 from consultations_core.services.preconsultation_section_service import PreConsultationSectionService
+from consultations_core.services.preconsultation_specialty import (
+    configured_specialty_keys,
+    resolve_preconsultation_specialty,
+    specialty_is_configured,
+)
 from consultations_core.services.consultation_start_service import start_consultation_for_encounter
 from consultations_core.services.encounter_service import EncounterService
 from consultations_core.services.encounter_state_machine import EncounterStateMachine
@@ -227,15 +232,6 @@ class PreConsultationTemplateAPIView(APIView):
 
         # Map doctor specialization to metadata key
         raw_specialty = (doctor_profile.primary_specialization or "").strip()
-        specialty_key = raw_specialty.lower().strip()
-        
-        # Log for debugging
-        logger.info(
-            f"Doctor specialty resolved: raw='{raw_specialty}', normalized='{specialty_key}'",
-            module=LogModule.CONSULTATION,
-            action="preconsultation.template.specialty_resolve",
-            metadata={"raw_specialty": raw_specialty, "specialty_key": specialty_key},
-        )
 
         try:
             specialty_cfg = MetadataLoader.get("pre_consultation/specialty_config.json")
@@ -250,16 +246,43 @@ class PreConsultationTemplateAPIView(APIView):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
+        specialty_key, used_fallback = resolve_preconsultation_specialty(
+            raw_specialty, specialty_cfg
+        )
+
+        logger.info(
+            f"Doctor specialty resolved: raw='{raw_specialty}', template_key='{specialty_key}'",
+            module=LogModule.CONSULTATION,
+            action="preconsultation.template.specialty_resolve",
+            metadata={
+                "raw_specialty": raw_specialty,
+                "specialty_key": specialty_key,
+                "used_fallback": used_fallback,
+            },
+        )
+
         # Log available specialties for debugging
-        available_specialties = list(specialty_cfg.keys())
+        available_specialties = configured_specialty_keys(specialty_cfg)
         logger.info(
             f"Available specialties in config: {available_specialties}",
             module=LogModule.CONSULTATION,
             action="preconsultation.template.specialties_list",
             metadata={"specialty_count": len(available_specialties)},
         )
-        
-        if specialty_key not in specialty_cfg:
+
+        if used_fallback:
+            logger.warning(
+                f"Specialty '{raw_specialty}' mapped to fallback template '{specialty_key}'",
+                module=LogModule.CONSULTATION,
+                action="preconsultation.template.specialty_fallback",
+                metadata={
+                    "raw_specialty": raw_specialty,
+                    "specialty_key": specialty_key,
+                    "available_specialty_count": len(available_specialties),
+                },
+            )
+
+        if not specialty_is_configured(specialty_key, available_specialties):
             logger.warning(
                 f"Specialty '{specialty_key}' not found in pre-consultation config",
                 module=LogModule.CONSULTATION,

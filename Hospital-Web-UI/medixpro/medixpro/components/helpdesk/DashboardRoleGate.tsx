@@ -2,6 +2,7 @@
 
 import { useAuth } from "@/lib/authContext";
 import { getRoleRedirectPath, isLabAdminRole } from "@/lib/jwtUtils";
+import { isSuperAdminRole } from "@/lib/superAdminSession";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo } from "react";
 
@@ -9,9 +10,14 @@ export function isLabDashboardPath(pathname: string) {
   return pathname === "/lab-dashboard" || pathname.startsWith("/lab-dashboard/");
 }
 
+export function isSuperAdminDashboardPath(pathname: string) {
+  return pathname === "/super-admin-dashboard" || pathname.startsWith("/super-admin-dashboard/");
+}
+
 /**
- * Blocks unauthenticated users from every `(dashboard)` / lab shell route.
- * Also keeps helpdesk users on the helpdesk queue and labadmin on `/lab-dashboard/*`.
+ * Blocks unauthenticated users from every `(dashboard)` / lab / Super Admin shell route.
+ * Also keeps helpdesk users on the helpdesk queue, labadmin on `/lab-dashboard/*`,
+ * and Super Admin on `/super-admin-dashboard/*`.
  */
 export function DashboardRoleGate({ children }: { children: React.ReactNode }) {
   const { role, sessionChecked, isAuthenticated } = useAuth();
@@ -23,8 +29,10 @@ export function DashboardRoleGate({ children }: { children: React.ReactNode }) {
   }, [pathname]);
 
   const allowLabadminOnDashboard = useMemo(() => isLabDashboardPath(pathname), [pathname]);
+  const allowSuperAdminOnDashboard = useMemo(() => isSuperAdminDashboardPath(pathname), [pathname]);
 
   const onLabPath = useMemo(() => isLabDashboardPath(pathname), [pathname]);
+  const onSuperAdminPath = useMemo(() => isSuperAdminDashboardPath(pathname), [pathname]);
 
   useEffect(() => {
     if (!sessionChecked) return;
@@ -48,6 +56,13 @@ export function DashboardRoleGate({ children }: { children: React.ReactNode }) {
   }, [role, sessionChecked, isAuthenticated, router, allowLabadminOnDashboard]);
 
   useEffect(() => {
+    if (!sessionChecked || !isAuthenticated) return;
+    if (isSuperAdminRole(role) && !allowSuperAdminOnDashboard) {
+      router.replace("/super-admin-dashboard/");
+    }
+  }, [role, sessionChecked, isAuthenticated, router, allowSuperAdminOnDashboard]);
+
+  useEffect(() => {
     if (!sessionChecked || !isAuthenticated || !role) return;
     if (onLabPath && !isLabAdminRole(role)) {
       const redirectPath = getRoleRedirectPath(role);
@@ -58,6 +73,14 @@ export function DashboardRoleGate({ children }: { children: React.ReactNode }) {
       router.replace(redirectPath);
     }
   }, [role, sessionChecked, isAuthenticated, router, onLabPath]);
+
+  useEffect(() => {
+    if (!sessionChecked || !isAuthenticated || !role) return;
+    if (onSuperAdminPath && !isSuperAdminRole(role)) {
+      const redirectPath = getRoleRedirectPath(role);
+      router.replace(redirectPath);
+    }
+  }, [role, sessionChecked, isAuthenticated, router, onSuperAdminPath]);
 
   if (!sessionChecked) {
     return (
@@ -77,7 +100,15 @@ export function DashboardRoleGate({ children }: { children: React.ReactNode }) {
     return null;
   }
 
+  if (isSuperAdminRole(role) && !allowSuperAdminOnDashboard) {
+    return null;
+  }
+
   if (onLabPath && role && !isLabAdminRole(role)) {
+    return null;
+  }
+
+  if (onSuperAdminPath && role && !isSuperAdminRole(role)) {
     return null;
   }
 

@@ -11,7 +11,7 @@ import {
   type DoctorPatientsPageSize,
 } from "@/lib/api/doctor-patients-dashboard";
 import { mapDoctorPatientsDashboard } from "@/lib/doctor/mapDoctorPatientsDashboard";
-import { resolveDoctorContext } from "@/lib/doctor/resolveDoctorContext";
+import { doctorContextFailureMessage, resolveDoctorContext } from "@/lib/doctor/resolveDoctorContext";
 import { useAuth } from "@/lib/authContext";
 
 const POLL_INTERVAL_MS = 30_000;
@@ -67,7 +67,7 @@ export function useDoctorPatientsTab(
     if (!clinicId) {
       const ctx = await resolveDoctorContext();
       if (!ctx.isReady) {
-        setError("Unable to resolve doctor or clinic context.");
+        setError(doctorContextFailureMessage(ctx));
         setLoading(false);
         return;
       }

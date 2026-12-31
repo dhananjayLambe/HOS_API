@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { MISSING_CLINIC_CONTEXT_MESSAGE } from "@/lib/doctor/resolveDoctorContext";
 import { DoctorScheduleAppointmentsList, type ScheduleAppointmentRow } from "@/components/doctor/doctor-schedule-appointments-list";
 import { DoctorScheduleMetricsStrip, type ScheduleMetrics } from "@/components/doctor/doctor-schedule-metrics-strip";
 import {
@@ -47,8 +49,12 @@ export function DoctorScheduleTab({
   if (error && !loading) {
     return (
       <div className="flex flex-col items-center justify-center gap-4 rounded-xl border border-dashed px-6 py-16 text-center">
-        <p className="text-sm text-muted-foreground">Unable to load schedule data.</p>
-        {onRetry ? (
+        <p className="text-sm text-muted-foreground">{error || "Unable to load schedule data."}</p>
+        {error === MISSING_CLINIC_CONTEXT_MESSAGE ? (
+          <Button type="button" variant="outline" size="sm" asChild>
+            <Link href="/profile/?tab=clinic">Open Profile → Clinic</Link>
+          </Button>
+        ) : onRetry ? (
           <Button type="button" variant="outline" size="sm" onClick={() => void onRetry()}>
             Retry
           </Button>

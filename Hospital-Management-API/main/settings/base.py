@@ -255,6 +255,7 @@ INSTALLED_APPS = [
     "notifications.apps.NotificationsConfig",
     "clinical_audit.apps.ClinicalAuditConfig",
     "business_audit.apps.BusinessAuditConfig",
+    "superadmin.apps.SuperadminConfig",
     "support_trace.apps.SupportTraceConfig",
     "clinical_documentation.apps.ClinicalDocumentationConfig",
     # rest_framework

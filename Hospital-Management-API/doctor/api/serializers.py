@@ -315,6 +315,8 @@ class DoctorProfileUpdateSerializer(serializers.ModelSerializer):
             'awards', 'social_links', 'specializations','government_ids',
             'registration'
         ]
+        has_clinics = "clinics" in validated_data
+        clinics = validated_data.pop("clinics", None)
         if 'registration' in validated_data:
             registration_data = validated_data.pop('registration')
             try:
@@ -349,6 +351,8 @@ class DoctorProfileUpdateSerializer(serializers.ModelSerializer):
             setattr(instance, attr, value)
         
         instance.save()
+        if has_clinics:
+            instance.clinics.set(clinics or [])
         return instance
 
 class DoctorDetailsSerializer(serializers.ModelSerializer):
@@ -973,39 +977,61 @@ class KYCStatusSerializer(serializers.ModelSerializer):
             )
         return None
 
+    def _registration_docs_approved(self, obj):
+        return bool(getattr(obj, "kyc_verified", False) or getattr(obj, "application_status", "") == "approved")
+
+    def _document_status_payload(self, status_value, reason, approved_fallback=False):
+        if approved_fallback and status_value in (None, "", "pending"):
+            return {"status": "approved", "reason": None}
+        return {"status": status_value or "pending", "reason": reason}
+
     def get_detailed_status(self, obj):
         """Get detailed KYC status for each document type with approval status and rejection reasons"""
         try:
-            kyc_status = obj.kyc_status
-            if not kyc_status:
+            try:
+                kyc_status = obj.kyc_status
+            except ObjectDoesNotExist:
+                kyc_status = None
+
+            approved_fallback = self._registration_docs_approved(obj)
+            if not kyc_status and not approved_fallback:
                 return None
-            
+
+            registration_status = getattr(kyc_status, "registration_status", None)
+            pan_status = getattr(kyc_status, "pan_status", None)
+            aadhar_status = getattr(kyc_status, "aadhar_status", None)
+            verified_at = getattr(kyc_status, "verified_at", None)
+            updated_at = getattr(kyc_status, "updated_at", None)
+
             return {
-                "registration": {
-                    "status": kyc_status.registration_status,
-                    "reason": kyc_status.registration_reason,
-                },
-                "pan": {
-                    "status": kyc_status.pan_status,
-                    "reason": kyc_status.pan_reason,
-                },
-                "aadhar": {
-                    "status": kyc_status.aadhar_status,
-                    "reason": kyc_status.aadhar_reason,
-                },
+                "registration": self._document_status_payload(
+                    registration_status,
+                    getattr(kyc_status, "registration_reason", None),
+                    approved_fallback,
+                ),
+                "pan": self._document_status_payload(
+                    pan_status,
+                    getattr(kyc_status, "pan_reason", None),
+                    approved_fallback,
+                ),
+                "aadhar": self._document_status_payload(
+                    aadhar_status,
+                    getattr(kyc_status, "aadhar_reason", None),
+                    approved_fallback,
+                ),
                 "photo": {
-                    "status": kyc_status.photo_status,
-                    "reason": kyc_status.photo_reason,
+                    "status": getattr(kyc_status, "photo_status", None) or "pending",
+                    "reason": getattr(kyc_status, "photo_reason", None),
                 },
                 "education": {
-                    "status": kyc_status.education_status,
-                    "reason": kyc_status.education_reason,
+                    "status": getattr(kyc_status, "education_status", None) or "pending",
+                    "reason": getattr(kyc_status, "education_reason", None),
                 },
-                "kya_verified": kyc_status.kya_verified,
-                "verified_at": kyc_status.verified_at.isoformat() if kyc_status.verified_at else None,
-                "updated_at": kyc_status.updated_at.isoformat() if kyc_status.updated_at else None,
+                "kya_verified": bool(getattr(kyc_status, "kya_verified", False) or approved_fallback),
+                "verified_at": verified_at.isoformat() if verified_at else None,
+                "updated_at": updated_at.isoformat() if updated_at else None,
             }
-        except Exception as e:
+        except Exception:
             return None
 
 class KYCVerifySerializer(serializers.ModelSerializer):
@@ -1616,6 +1642,21 @@ class OnboardUserSerializer(serializers.ModelSerializer):
         return user
 
 
+def _validate_kyc_upload(value, *, max_bytes, field_label):
+    if value is None:
+        raise serializers.ValidationError(f"{field_label} is required.")
+    if not hasattr(value, "size"):
+        raise serializers.ValidationError("Invalid file or corrupt upload.")
+    if value.size > max_bytes:
+        limit_mb = max_bytes // (1024 * 1024)
+        raise serializers.ValidationError(f"File size must be under {limit_mb}MB.")
+    valid_extensions = ["pdf", "jpg", "jpeg", "png"]
+    ext = value.name.split(".")[-1].lower()
+    if ext not in valid_extensions:
+        raise serializers.ValidationError("Only PDF, JPG, JPEG, PNG files are allowed.")
+    return value
+
+
 class GovernmentIDPhase1Serializer(serializers.ModelSerializer):
     class Meta:
         model = GovernmentID
@@ -1623,6 +1664,8 @@ class GovernmentIDPhase1Serializer(serializers.ModelSerializer):
         extra_kwargs = {
             "pan_card_number": {"required": False, "allow_blank": True},
             "aadhar_card_number": {"required": False, "allow_blank": True},
+            "pan_card_file": {"required": True, "allow_null": False},
+            "aadhar_card_file": {"required": True, "allow_null": False},
         }
 
     # Backlog: enforce production PAN/Aadhaar format + require at least one ID at phase-1.
@@ -1635,24 +1678,35 @@ class GovernmentIDPhase1Serializer(serializers.ModelSerializer):
         # Development passthrough; see backlog note above for production hardening.
         return value
 
+    def validate_pan_card_file(self, value):
+        return _validate_kyc_upload(value, max_bytes=2 * 1024 * 1024, field_label="PAN card file")
+
+    def validate_aadhar_card_file(self, value):
+        return _validate_kyc_upload(value, max_bytes=2 * 1024 * 1024, field_label="Aadhaar card file")
+
 
 class RegistrationPhase1Serializer(serializers.ModelSerializer):
     class Meta:
         model = Registration
-        fields = ("medical_registration_number", "medical_council")
+        fields = ("medical_registration_number", "medical_council", "registration_certificate")
         extra_kwargs = {
             "medical_registration_number": {"required": False, "allow_blank": True},
             "medical_council": {"required": False, "allow_blank": True},
+            "registration_certificate": {"required": True, "allow_null": False},
         }
 
     def validate_medical_registration_number(self, value):
         # Development passthrough; backlog with production ID validation hardening.
         return value
 
+    def validate_registration_certificate(self, value):
+        return _validate_kyc_upload(value, max_bytes=5 * 1024 * 1024, field_label="Registration certificate")
+
 class DoctorPhase1Serializer(serializers.ModelSerializer):
     user = OnboardUserSerializer()
-    government_ids = GovernmentIDPhase1Serializer(required=False)
-    registration = RegistrationPhase1Serializer(required=False)
+    government_ids = GovernmentIDPhase1Serializer(required=True)
+    registration = RegistrationPhase1Serializer(required=True)
+    clinic_id = serializers.UUIDField(required=False, allow_null=True)
 
     # Map frontend JSON keys to model field names
     terms_conditions_accepted = serializers.BooleanField(
@@ -1682,6 +1736,7 @@ class DoctorPhase1Serializer(serializers.ModelSerializer):
             "data_storage_consent",        # ✅ aliased
             "government_ids",
             "registration",
+            "clinic_id",
         )
         extra_kwargs = {
             "dob": {"required": False, "allow_null": True, "allow_blank": True},
@@ -1733,7 +1788,7 @@ class DoctorPhase1Serializer(serializers.ModelSerializer):
             last_name=last_name,
             email=email,
             status=False,
-            is_active=True,
+            is_active=False,
         )
         # Add user to 'doctor' group
         doctor_group, _ = Group.objects.get_or_create(name="doctor")
@@ -1755,7 +1810,13 @@ class DoctorPhase1Serializer(serializers.ModelSerializer):
             ),
             "secondary_mobile_number": validated_data.get("secondary_mobile_number", ""),
         }
-        doctor_obj = doctor.objects.create(user=user, **doctor_data)
+        doctor_obj = doctor.objects.create(
+            user=user,
+            application_status="submitted",
+            kyc_overall_status="incomplete",
+            account_access_status="blocked",
+            **doctor_data,
+        )
         # 4️⃣ Attach clinic if provided
         if clinic_id:
             try:
@@ -1773,6 +1834,8 @@ class DoctorPhase1Serializer(serializers.ModelSerializer):
         gov_defaults = {
             "pan_card_number": gov_data.get("pan_card_number", ""),
             "aadhar_card_number": gov_data.get("aadhar_card_number", ""),
+            "pan_card_file": gov_data.get("pan_card_file"),
+            "aadhar_card_file": gov_data.get("aadhar_card_file"),
         }
         GovernmentID.objects.create(doctor=doctor_obj, **gov_defaults)
 
@@ -1780,6 +1843,7 @@ class DoctorPhase1Serializer(serializers.ModelSerializer):
         reg_defaults = {
             "medical_registration_number": reg_data.get("medical_registration_number", ""),
             "medical_council": reg_data.get("medical_council", ""),
+            "registration_certificate": reg_data.get("registration_certificate"),
         }
         Registration.objects.create(doctor=doctor_obj, **reg_defaults)
 

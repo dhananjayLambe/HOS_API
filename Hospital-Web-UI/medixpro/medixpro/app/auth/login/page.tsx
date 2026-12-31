@@ -14,11 +14,10 @@ import {
 import { BrandLockup } from "@/components/brand/brand-lockup";
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { isTokenValid } from "@/lib/jwtUtils";
+import { getRoleRedirectPath, isTokenValid } from "@/lib/jwtUtils";
 import { ACCESS_TOKEN_KEY } from "@/lib/axiosClient";
 import { useAuth } from "@/lib/authContext";
 import { extractAuthTokens } from "@/lib/auth-token-utils";
-import { openDjangoAdminSession } from "@/lib/superAdminSession";
 const RESEND_COOLDOWN = 30; // 30 seconds cooldown
 
 const Button = ({
@@ -168,9 +167,8 @@ export default function OTPLoginPage() {
               break;
             case "superuser":
             case "superadmin":
-              redirectPath = await openDjangoAdminSession(accessToken);
-              window.location.href = redirectPath;
-              return;
+              redirectPath = getRoleRedirectPath(storedRole);
+              break;
           }
           
           router.replace(redirectPath);
@@ -224,15 +222,9 @@ export default function OTPLoginPage() {
                 redirectPath = "/lab-dashboard";
                 break;
               case "superuser":
-              case "superadmin": {
-                const refreshedAccess = refreshedTokens.access || localStorage.getItem(ACCESS_TOKEN_KEY);
-                if (!refreshedAccess) {
-                  throw new Error("Super Admin session could not be started.");
-                }
-                redirectPath = await openDjangoAdminSession(refreshedAccess);
-                window.location.href = redirectPath;
-                return;
-              }
+              case "superadmin":
+                redirectPath = getRoleRedirectPath(refreshedRole);
+                break;
             }
             
             router.replace(redirectPath);
@@ -421,10 +413,7 @@ export default function OTPLoginPage() {
             break;
           case "superuser":
           case "superadmin":
-            if (!loginTokens.access) {
-              throw new Error("Super Admin session could not be started.");
-            }
-            redirectPath = await openDjangoAdminSession(loginTokens.access);
+            redirectPath = getRoleRedirectPath(data.role);
             break;
         }
 

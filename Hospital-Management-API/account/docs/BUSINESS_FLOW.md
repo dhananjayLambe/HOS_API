@@ -30,7 +30,7 @@ Django app `account` owns the shared staff `User` model and OTP login used by do
 | doctor | Phase-1 registration, group `doctor` | Shared OTP | `/doctor-dashboard` |
 | helpdesk | `create_helpdesk_user`, group `helpdesk` | Shared OTP | `/helpdesk/queue` |
 | labadmin | Lab registration, group `labadmin` | Shared OTP after `LabUser` exists | `/lab-dashboard` |
-| Super Admin | `ensure_super_admin` command | Shared OTP with role `superadmin` | Django Admin `/admin/` via `admin-session/` |
+| Super Admin | `ensure_super_admin` command | Shared OTP with role `superadmin` | `/super-admin-dashboard/` |
 
 Public Super Admin self-registration stays closed.
 

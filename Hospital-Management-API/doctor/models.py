@@ -1,3 +1,4 @@
+import os
 import uuid
 from django.db import models
 from account.models import User
@@ -123,6 +124,53 @@ class doctor(models.Model):
     is_approved = models.BooleanField(default=False)
     kyc_completed = models.BooleanField(default=False)
     kyc_verified = models.BooleanField(default=False)
+    application_status = models.CharField(
+        max_length=32,
+        choices=[
+            ("draft", "Draft"),
+            ("submitted", "Submitted"),
+            ("correction_requested", "Correction requested"),
+            ("resubmitted", "Resubmitted"),
+            ("approved", "Approved"),
+            ("rejected", "Rejected"),
+        ],
+        default="approved",
+        db_index=True,
+    )
+    kyc_overall_status = models.CharField(
+        max_length=32,
+        choices=[
+            ("incomplete", "Incomplete"),
+            ("pending_review", "Pending review"),
+            ("verified", "Verified"),
+            ("failed", "Failed"),
+        ],
+        default="verified",
+        db_index=True,
+    )
+    account_access_status = models.CharField(
+        max_length=32,
+        choices=[
+            ("blocked", "Blocked"),
+            ("active", "Active"),
+            ("suspended", "Suspended"),
+            ("deactivated", "Deactivated"),
+        ],
+        default="active",
+        db_index=True,
+    )
+    assigned_reviewer = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="assigned_doctor_applications",
+    )
+    submitted_at = models.DateTimeField(null=True, blank=True)
+    correction_note = models.TextField(blank=True, null=True)
+    duplicate_warning = models.BooleanField(default=False)
+    duplicate_details = models.JSONField(default=list, blank=True)
+    sla_due_at = models.DateTimeField(null=True, blank=True)
     profile_completion = models.PositiveIntegerField(default=0)
     profile_verification_Badges = models.JSONField(default=list,null=True,blank=True, help_text="List of badges earned by the doctor")
 
@@ -338,7 +386,12 @@ class KYCStatus(models.Model):
 
     pan_status = models.CharField(max_length=10, choices=[("pending", "Pending"), ("approved", "Approved"), ("rejected", "Rejected")], default="pending")
     pan_reason = models.TextField(null=True, blank=True)
-    digital_signature = models.FileField(upload_to=digital_signature_upload_path, null=True, blank=True) 
+    digital_signature = models.FileField(
+        upload_to=digital_signature_upload_path,
+        max_length=255,
+        null=True,
+        blank=True,
+    ) 
 
     kya_verified = models.BooleanField(default=False)
     reviewed_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
@@ -791,3 +844,111 @@ class DoctorPolicyConsent(models.Model):
 
     def __str__(self):
         return f"{self.doctor_id} {self.consent_type} {self.policy_version}"
+
+
+def doctor_document_version_upload_path(instance, filename):
+    ext = filename.split(".")[-1].lower() if "." in filename else "bin"
+    doctor_uuid = str(instance.doctor_id).replace("-", "")
+    unique_filename = f"{instance.kind}_v{instance.version}_{uuid.uuid4().hex}.{ext}"
+    return os.path.join("doctor_kyc_docs", doctor_uuid, "versions", unique_filename)
+
+
+class DoctorDocumentVersion(models.Model):
+    KIND_CHOICES = [
+        ("pan", "PAN card"),
+        ("aadhaar", "Aadhaar card"),
+        ("registration", "Medical registration certificate"),
+        ("education", "Education certificate"),
+    ]
+    STATUS_CHOICES = [
+        ("missing", "Missing"),
+        ("uploaded", "Uploaded"),
+        ("under_review", "Under review"),
+        ("verified", "Verified"),
+        ("rejected", "Rejected"),
+        ("reupload_required", "Re-upload required"),
+    ]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    doctor = models.ForeignKey(doctor, on_delete=models.CASCADE, related_name="document_versions")
+    education = models.ForeignKey(
+        "Education",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="document_versions",
+    )
+    kind = models.CharField(max_length=32, choices=KIND_CHOICES)
+    version = models.PositiveIntegerField(default=1)
+    file = models.FileField(upload_to=doctor_document_version_upload_path)
+    original_name = models.CharField(max_length=255, blank=True, default="")
+    content_type = models.CharField(max_length=128, blank=True, default="")
+    size_bytes = models.PositiveIntegerField(default=0)
+    sha256 = models.CharField(max_length=64, blank=True, default="")
+    verification_status = models.CharField(max_length=32, choices=STATUS_CHOICES, default="uploaded")
+    rejection_reason = models.TextField(blank=True, null=True)
+    is_current = models.BooleanField(default=True)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["kind", "-version"]
+        indexes = [
+            models.Index(fields=["doctor", "kind", "is_current"]),
+        ]
+
+
+class DoctorReviewNote(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    doctor = models.ForeignKey(doctor, on_delete=models.CASCADE, related_name="review_notes")
+    author = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name="doctor_review_notes")
+    note = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
+class DoctorReviewEvent(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    doctor = models.ForeignKey(doctor, on_delete=models.CASCADE, related_name="review_events")
+    actor = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    action = models.CharField(max_length=64)
+    details = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
+class DoctorDocumentAccessLog(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    doctor = models.ForeignKey(doctor, on_delete=models.CASCADE, related_name="document_access_logs")
+    document = models.ForeignKey(
+        DoctorDocumentVersion,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="access_logs",
+    )
+    actor = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
+    action = models.CharField(max_length=32)
+    kind = models.CharField(max_length=32, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
+class DoctorDuplicateAlert(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    existing_doctor = models.ForeignKey(
+        doctor,
+        on_delete=models.CASCADE,
+        related_name="duplicate_alerts",
+        null=True,
+        blank=True,
+    )
+    attempted_mobile = models.CharField(max_length=15)
+    match_fields = models.JSONField(default=list)
+    details = models.JSONField(default=dict)
+    created_at = models.DateTimeField(auto_now_add=True)

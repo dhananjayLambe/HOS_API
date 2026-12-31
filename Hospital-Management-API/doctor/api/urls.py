@@ -1,6 +1,14 @@
 from django.urls import path, include
 from rest_framework_simplejwt.views import TokenVerifyView
 from rest_framework.routers import DefaultRouter
+from doctor.api.onboarding_views import (
+    DoctorOnboardingDraftView,
+    DoctorOnboardingResumeView,
+    DoctorOnboardingSendOTPView,
+    DoctorOnboardingSpecialtyView,
+    DoctorOnboardingSubmitView,
+    DoctorOnboardingVerifyOTPView,
+)
 from doctor.api.views import (
     DoctorOnboardingPhase1View,
     DoctorDetailsAPIView,DoctorAddressViewSet,
@@ -73,6 +81,12 @@ urlpatterns = [
     # Doctor Authentication Endpoints
     path('check-doctor-user/', CheckUserStatusView.as_view(), name='check-doctor-user'),
     path("onboarding/phase1/", DoctorOnboardingPhase1View.as_view(), name="doctor-onboarding-phase1"),
+    path("onboarding/specialties/", DoctorOnboardingSpecialtyView.as_view(), name="doctor-onboarding-specialties"),
+    path("onboarding/otp/send/", DoctorOnboardingSendOTPView.as_view(), name="doctor-onboarding-otp-send"),
+    path("onboarding/otp/verify/", DoctorOnboardingVerifyOTPView.as_view(), name="doctor-onboarding-otp-verify"),
+    path("onboarding/draft/", DoctorOnboardingDraftView.as_view(), name="doctor-onboarding-draft"),
+    path("onboarding/resume/", DoctorOnboardingResumeView.as_view(), name="doctor-onboarding-resume"),
+    path("onboarding/submit/", DoctorOnboardingSubmitView.as_view(), name="doctor-onboarding-submit"),
     # UI calls /api/doctor/profile/<resource>/; DRF registers the same viewsets at /api/doctor/<resource>/.
     path(
         "profile/education/",

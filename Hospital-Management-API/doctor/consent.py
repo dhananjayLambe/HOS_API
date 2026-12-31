@@ -21,16 +21,17 @@ def record_phase1_consents(doctor_obj: doctor) -> list[DoctorPolicyConsent]:
     records: list[DoctorPolicyConsent] = []
     accepted_at = timezone.now()
     for consent_type in accepted_types:
-        records.append(
-            DoctorPolicyConsent.objects.create(
-                doctor=doctor_obj,
-                user=doctor_obj.user,
-                consent_type=consent_type,
-                policy_version=POLICY_VERSION,
-                accepted=True,
-                accepted_at=accepted_at,
-                source=CONSENT_SOURCE,
-                policy_text_hash=policy_text_hash(consent_type),
-            )
+        record, _created = DoctorPolicyConsent.objects.get_or_create(
+            doctor=doctor_obj,
+            consent_type=consent_type,
+            policy_version=POLICY_VERSION,
+            source=CONSENT_SOURCE,
+            defaults={
+                "user": doctor_obj.user,
+                "accepted": True,
+                "accepted_at": accepted_at,
+                "policy_text_hash": policy_text_hash(consent_type),
+            },
         )
+        records.append(record)
     return records

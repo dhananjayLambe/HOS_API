@@ -2,7 +2,7 @@
 owner: doctor-team
 module: doctor
 version: 1.0
-last_updated: 2026-06-27
+last_updated: 2026-12-30
 reviewed_by: —
 status: approved
 ---
@@ -33,6 +33,10 @@ Scheduling, OPD check-in/out, profile updates — see `services/` and `api/views
 
 - Doctor profile linked to `account.User`
 - KYC verification gates certain dashboard features
+- New doctor applications stay blocked until Super Admin approval
+- Mandatory approval files are PAN, Aadhaar, and the registration certificate. Education, photo, and signature can be uploaded after login.
+- Digital signature is a PNG on `KYCStatus.digital_signature`, stored as `doctor_signatures/{doctor_uuid}/{uuid}.png`.
+- Phase-1 `clinic_id` is optional and, when present, is stored on `doctor.clinics`.
 - Working hours drive appointment slot generation (with clinic/appointments)
 
 ## Do Not

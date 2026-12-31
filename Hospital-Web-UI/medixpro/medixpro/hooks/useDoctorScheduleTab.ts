@@ -14,7 +14,7 @@ import {
   fetchDoctorScheduleMetricsToday,
 } from "@/lib/api/doctor-appointments";
 import { mapDoctorAppointmentsResponse } from "@/lib/doctor/mapDoctorScheduleData";
-import { resolveDoctorContext } from "@/lib/doctor/resolveDoctorContext";
+import { doctorContextFailureMessage, resolveDoctorContext } from "@/lib/doctor/resolveDoctorContext";
 import { useAuth } from "@/lib/authContext";
 
 const POLL_INTERVAL_MS = 30_000;
@@ -72,7 +72,7 @@ export function useDoctorScheduleTab(): UseDoctorScheduleTabResult {
     if (!doctorId || !clinicId) {
       const ctx = await resolveDoctorContext();
       if (!ctx.isReady) {
-        setError("Unable to resolve doctor or clinic context.");
+        setError(doctorContextFailureMessage(ctx));
         setLoading(false);
         return;
       }

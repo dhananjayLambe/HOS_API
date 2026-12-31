@@ -3,7 +3,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import axiosClient from "@/lib/axiosClient";
 import { loadStaffClinicSelection } from "@/lib/doctorClinicsClient";
 import {
+  MISSING_CLINIC_CONTEXT_MESSAGE,
   clearDoctorContextCache,
+  doctorContextFailureMessage,
   resolveDoctorContext,
 } from "./resolveDoctorContext";
 
@@ -59,5 +61,14 @@ describe("resolveDoctorContext", () => {
 
     expect(axiosClient.get).toHaveBeenCalledTimes(1);
     expect(loadStaffClinicSelection).toHaveBeenCalledTimes(1);
+  });
+
+  it("explains a missing clinic separately from a missing doctor", () => {
+    expect(
+      doctorContextFailureMessage({ doctorId: "doc-3", clinicId: "", isReady: false })
+    ).toBe(MISSING_CLINIC_CONTEXT_MESSAGE);
+    expect(
+      doctorContextFailureMessage({ doctorId: "", clinicId: "", isReady: false })
+    ).toBe("Unable to resolve doctor or clinic context.");
   });
 });

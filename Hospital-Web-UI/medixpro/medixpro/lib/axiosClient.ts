@@ -236,6 +236,8 @@ backendAxiosClient.interceptors.response.use(
       const isSuppressedSuggestionsNetwork =
         isInvestigationSuggestionsEndpoint && !error.response;
       const isExpectedPreview400 = isPreviewEndpoint && error.response?.status === 400;
+      const isSuperAdminDoctorAction400 =
+        error.response?.status === 400 && fullUrl.includes("/superadmin/doctors/");
       const responseMessage = String((error.response?.data as any)?.message ?? "").toLowerCase();
       const isAlreadyCompleted400 =
         isConsultationCompleteEndpoint &&
@@ -254,6 +256,7 @@ backendAxiosClient.interceptors.response.use(
             !isEntryResolve404 &&
             !isStartNewVisitPatient404)) &&
         !isExpectedPreview400 &&
+        !isSuperAdminDoctorAction400 &&
         !isAlreadyCompleted400 &&
         !isSuppressedSuggestionsNetwork &&
         !isLabsMeExpected &&

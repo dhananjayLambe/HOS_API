@@ -29,6 +29,8 @@ export function DynamicSectionForm({
   const toast = useToastNotification();
   const {
     template,
+    isLoading: isLoadingTemplate,
+    error: templateError,
     fetchTemplate,
     clearTemplate,
     getSectionConfig,
@@ -47,7 +49,9 @@ export function DynamicSectionForm({
   // Fetch template if not loaded; if loaded but this section missing, clear cache and refetch once
   useEffect(() => {
     if (!template) {
-      fetchTemplate();
+      if (!templateError && !isLoadingTemplate) {
+        fetchTemplate();
+      }
       return;
     }
 
@@ -56,7 +60,15 @@ export function DynamicSectionForm({
       clearTemplate();
       fetchTemplate();
     }
-  }, [template, section, fetchTemplate, clearTemplate, hasRetriedTemplateFetch]);
+  }, [
+    template,
+    section,
+    templateError,
+    isLoadingTemplate,
+    fetchTemplate,
+    clearTemplate,
+    hasRetriedTemplateFetch,
+  ]);
 
   const sectionConfig = getSectionConfig(sectionCode);
   const defaultRequired = getDefaultRequiredFields(sectionCode);
@@ -788,10 +800,25 @@ export function DynamicSectionForm({
   };
 
   if (!template) {
+    const showTemplateError = Boolean(templateError) && !isLoadingTemplate;
     return (
       <div className="space-y-4">
-        <p className="text-sm text-muted-foreground">Loading template...</p>
+        {showTemplateError ? (
+          <p className="text-sm text-destructive">{templateError}</p>
+        ) : (
+          <p className="text-sm text-muted-foreground">Loading template...</p>
+        )}
         <div className="flex justify-end gap-2 pt-3 border-t">
+          {showTemplateError && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => fetchTemplate(true)}
+              className="h-9 text-sm"
+            >
+              Retry
+            </Button>
+          )}
           <Button type="button" variant="outline" onClick={onCancel} className="h-9 text-sm">
             Cancel
           </Button>

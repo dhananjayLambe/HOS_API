@@ -2,12 +2,16 @@
 owner: consultations_core-team
 module: consultations_core
 version: 1.0
-last_updated: 2026-12-27
+last_updated: 2026-12-31
 reviewed_by: —
 status: approved
 ---
 
 # Changelog — consultations_core
+
+## 2026-12-31
+
+- `GET /api/consultations/pre-consult/template/` maps default doctor specialty `General` (and `General Practitioner` / `GEN`) to the `physician` template. Unknown specialties fall back to `physician` so Record Vitals can load.
 
 ## 2026-12-27
 

@@ -53,6 +53,7 @@ interface DetailedKYCStatus {
 export function KYCVerificationSection() {
   const [isEditing, setIsEditing] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [isUploadingSignature, setIsUploadingSignature] = useState(false)
   const toast = useToastNotification()
   
   // Use ref to store files to avoid closure issues
@@ -67,6 +68,21 @@ export function KYCVerificationSection() {
 
   const [originalDocuments, setOriginalDocuments] = useState<KYCDocument[]>([...documents])
   const [detailedKYCStatus, setDetailedKYCStatus] = useState<DetailedKYCStatus | null>(null)
+
+  const unwrapKYCStatus = (response: any) => {
+    if (!response || typeof response !== "object") return response
+    if (
+      response.digital_signature !== undefined ||
+      response.detailed_status !== undefined ||
+      response.kyc_status !== undefined
+    ) {
+      return response
+    }
+    if (response.data && typeof response.data === "object") {
+      return response.data
+    }
+    return response
+  }
 
   // Helper function to extract filename from URL or path
   const extractFileName = (fileUrl: string | null | undefined): string | undefined => {
@@ -83,6 +99,28 @@ export function KYCVerificationSection() {
       // If it's not a valid URL, treat it as a path
       const fileName = fileUrl.split('/').pop() || fileUrl.split('\\').pop()
       return fileName || undefined
+    }
+  }
+
+  const getFileUrl = (filePath: string | null | undefined): string | undefined => {
+    if (!filePath) return undefined
+    if (typeof filePath !== 'string') return undefined
+
+    try {
+      const url = new URL(filePath, window.location.origin)
+      // Keep KYC files on the profile origin so Next can proxy /media/ to Django.
+      if (url.pathname.startsWith('/media/')) {
+        return `${window.location.origin}${url.pathname}${url.search}`
+      }
+      if (filePath.startsWith('http://') || filePath.startsWith('https://')) {
+        return filePath
+      }
+      return url.href
+    } catch {
+      if (filePath.startsWith('/')) {
+        return `${window.location.origin}${filePath}`
+      }
+      return filePath
     }
   }
 
@@ -136,7 +174,7 @@ export function KYCVerificationSection() {
       let detailedStatus: DetailedKYCStatus | null = null
       try {
         const kycResponse = await apiClient.getKYCStatus()
-        kycStatusData = kycResponse?.data || kycResponse
+        kycStatusData = unwrapKYCStatus(kycResponse)
         
         // Get detailed status directly from response
         detailedStatus = kycStatusData?.detailed_status || null
@@ -158,31 +196,6 @@ export function KYCVerificationSection() {
           return status
         }
         return "pending"
-      }
-
-      // Helper function to get file URL - handles both local and S3 URLs
-      const getFileUrl = (filePath: string | null | undefined): string | undefined => {
-        if (!filePath) return undefined
-        if (typeof filePath !== 'string') return undefined
-        
-        // If it's already a full URL (http/https), return as is (works for S3)
-        if (filePath.startsWith('http://') || filePath.startsWith('https://')) {
-          return filePath
-        }
-        
-        // If it's a relative path starting with /, construct full URL
-        if (filePath.startsWith('/')) {
-          return `${window.location.origin}${filePath}`
-        }
-        
-        // Try to construct URL from relative path
-        try {
-          const url = new URL(filePath, window.location.origin)
-          return url.href
-        } catch {
-          // If all else fails, return the path as is (might be handled by backend)
-          return filePath
-        }
       }
 
       // Update documents with loaded data and KYC status
@@ -463,65 +476,12 @@ export function KYCVerificationSection() {
         }
       }
 
-      // Handle Digital Signature (no KYC status, just file upload)
       const digitalSigIndex = documents.findIndex((d) => d.type === "Digital Signature")
       const digitalSigFileFromRef = digitalSigIndex >= 0 ? filesRef.current.get(digitalSigIndex) : null
-      
-      // Use file from ref if state doesn't have it, or use state file
       const digitalSigFile = digitalSigDoc?.file || digitalSigFileFromRef
-      
+
       if (digitalSigFile) {
-        
-        const formData = new FormData()
-        formData.append("digital_signature", digitalSigFile)
-        
-        try {
-          const uploadResponse = await apiClient.uploadDigitalSignature(formData)
-          const uploadData = uploadResponse?.data || uploadResponse
-          
-          if (uploadData && uploadData.digital_signature) {
-            setDocuments((prevDocs) =>
-              prevDocs.map((doc) => {
-                if (doc.type === "Digital Signature") {
-                  return {
-                    ...doc,
-                    uploadedFileName: extractFileName(uploadData.digital_signature) || digitalSigFile?.name || doc.uploadedFileName,
-                    file: null, // Clear the file after upload
-                  }
-                }
-                return doc
-              })
-            )
-          } else if (digitalSigFile) {
-            // If response doesn't have file path, use the uploaded file name
-            setDocuments((prevDocs) =>
-              prevDocs.map((doc) => {
-                if (doc.type === "Digital Signature") {
-                  return {
-                    ...doc,
-                    uploadedFileName: digitalSigFile?.name || doc.uploadedFileName,
-                    file: null,
-                  }
-                }
-                return doc
-              })
-            )
-          }
-          
-          // Clear file from ref after successful upload
-          if (digitalSigIndex >= 0) {
-            filesRef.current.delete(digitalSigIndex)
-          }
-        } catch (error: any) {
-          console.error("Could not upload digital signature:", error)
-          const message =
-            error?.message ||
-            error?.errors ||
-            error?.response?.data?.detail ||
-            error?.response?.data?.message ||
-            "Failed to upload digital signature"
-          toast.error(message)
-        }
+        await uploadDigitalSignatureFile(digitalSigFile)
       }
 
       toast.success("Doctor profile updated successfully", { duration: 2500 })
@@ -605,7 +565,56 @@ export function KYCVerificationSection() {
     setDocuments(updated)
   }
 
-  const handleFileChange = (index: number, file: File | null) => {
+  const signatureErrorMessage = (error: any): string => {
+    const fieldError = error?.errors?.digital_signature
+    if (Array.isArray(fieldError) && fieldError[0]) return String(fieldError[0])
+    if (typeof fieldError === "string") return fieldError
+    return (
+      error?.message ||
+      error?.response?.data?.detail ||
+      error?.response?.data?.message ||
+      "Failed to upload digital signature"
+    )
+  }
+
+  const uploadDigitalSignatureFile = async (file: File) => {
+    const formData = new FormData()
+    formData.append("digital_signature", file)
+    setIsUploadingSignature(true)
+    try {
+      const uploadResponse = await apiClient.uploadDigitalSignature(formData)
+      const uploadData = unwrapKYCStatus(uploadResponse)
+      const signatureUrl = uploadData?.digital_signature
+      const digitalSigIndex = documents.findIndex((d) => d.type === "Digital Signature")
+
+      setDocuments((prevDocs) =>
+        prevDocs.map((doc) => {
+          if (doc.type !== "Digital Signature") return doc
+          return {
+            ...doc,
+            uploadedFileName: signatureUrl ? extractFileName(signatureUrl) || file.name : file.name,
+            uploadedFileUrl: signatureUrl ? getFileUrl(signatureUrl) : doc.uploadedFileUrl,
+            file: null,
+          }
+        })
+      )
+
+      if (digitalSigIndex >= 0) {
+        filesRef.current.delete(digitalSigIndex)
+      }
+
+      toast.success("Digital signature uploaded successfully", { duration: 2500 })
+      await loadKYCData()
+    } catch (error: any) {
+      console.error("Could not upload digital signature:", error)
+      toast.error(signatureErrorMessage(error))
+      throw error
+    } finally {
+      setIsUploadingSignature(false)
+    }
+  }
+
+  const handleFileChange = async (index: number, file: File | null) => {
     if (file) {
       const docType = documents[index]?.type
       if (docType === "Digital Signature") {
@@ -618,6 +627,12 @@ export function KYCVerificationSection() {
           toast.error("Maximum file size: 2 MB.")
           return
         }
+        try {
+          await uploadDigitalSignatureFile(file)
+        } catch {
+          // Error toast is already shown by uploadDigitalSignatureFile.
+        }
+        return
       }
       
       // Store file in ref for reliable access
@@ -665,8 +680,8 @@ export function KYCVerificationSection() {
 
   // Check if upload should be enabled
   const isUploadEnabled = (doc: KYCDocument): boolean => {
-    // Digital Signature doesn't have approval status, always allow upload
-    if (doc.type === "Digital Signature") return isEditing
+    // Digital Signature is a post-login upload and stays available without KYC edit mode
+    if (doc.type === "Digital Signature") return !isUploadingSignature
     
     // Approved documents cannot be re-uploaded
     if (doc.status === "approved") return false
@@ -867,7 +882,9 @@ export function KYCVerificationSection() {
                               className="w-full"
                             >
                               <Upload className="h-4 w-4 mr-2" />
-                              {doc.uploadedFileName ? (
+                              {doc.type === "Digital Signature" && isUploadingSignature ? (
+                                "Uploading..."
+                              ) : doc.uploadedFileName ? (
                                 <span className="flex items-center gap-2">
                                   <FileText className="h-4 w-4" />
                                   <span className="truncate max-w-[200px]" title={doc.uploadedFileName}>
@@ -919,8 +936,18 @@ export function KYCVerificationSection() {
                     </p>
                   )}
                   
+                  {doc.type === "Digital Signature" && doc.uploadedFileUrl && (
+                    <div className="rounded-md border bg-white p-3">
+                      <img
+                        src={doc.uploadedFileUrl}
+                        alt="Uploaded digital signature"
+                        className="max-h-24 w-auto object-contain"
+                      />
+                    </div>
+                  )}
+
                   {/* Upload Status */}
-                  {doc.uploadedFileName && !isEditing && (
+                  {doc.uploadedFileName && (!isEditing || doc.type === "Digital Signature") && (
                     <p className="text-xs text-muted-foreground flex items-center gap-1.5">
                       <CheckCircle2 className="h-3 w-3 text-green-600" />
                       File uploaded: {doc.uploadedFileName}

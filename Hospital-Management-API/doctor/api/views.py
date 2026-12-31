@@ -1,4 +1,5 @@
 # Standard library imports
+import json
 from datetime import date, datetime, timedelta
 from django.utils import timezone
 # Django imports
@@ -21,7 +22,7 @@ from rest_framework.generics import GenericAPIView
 from rest_framework import generics, status, viewsets, permissions
 from rest_framework.exceptions import NotFound
 from rest_framework import serializers
-from rest_framework.parsers import MultiPartParser, FormParser
+from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -69,6 +70,51 @@ from shared.logging import LogModule, logger
 CACHE_TIMEOUT = 300  # 5 minutes
 
 
+def _phase1_request_data(request):
+    """Normalize JSON or multipart phase-1 payloads, including nested JSON strings and KYC files."""
+    source = request.data
+    payload = {}
+    if hasattr(source, "keys"):
+        for key in source.keys():
+            payload[key] = source.get(key)
+    elif isinstance(source, dict):
+        payload = dict(source)
+    else:
+        payload = source
+
+    if not isinstance(payload, dict):
+        return payload
+
+    for nested_key in ("user", "government_ids", "registration"):
+        value = payload.get(nested_key)
+        if isinstance(value, str):
+            try:
+                payload[nested_key] = json.loads(value)
+            except (TypeError, ValueError, json.JSONDecodeError):
+                pass
+
+    government_ids = payload.get("government_ids")
+    if not isinstance(government_ids, dict):
+        government_ids = {}
+    registration = payload.get("registration")
+    if not isinstance(registration, dict):
+        registration = {}
+
+    files = getattr(request, "FILES", {})
+    if files.get("pan_card_file"):
+        government_ids["pan_card_file"] = files.get("pan_card_file")
+    if files.get("aadhar_card_file"):
+        government_ids["aadhar_card_file"] = files.get("aadhar_card_file")
+    if files.get("registration_certificate"):
+        registration["registration_certificate"] = files.get("registration_certificate")
+
+    payload["government_ids"] = government_ids
+    payload["registration"] = registration
+    if payload.get("clinic_id") in ("", None):
+        payload["clinic_id"] = None
+    return payload
+
+
 class DoctorOnboardingPhase1View(GenericAPIView):
     """
     POST: Phase 1 onboarding. Creates User (OTP-based), doctor profile, GovernmentID and Registration.
@@ -76,6 +122,7 @@ class DoctorOnboardingPhase1View(GenericAPIView):
     """
     serializer_class = DoctorPhase1Serializer
     permission_classes = [permissions.AllowAny]  # OTP auth should be enforced at the router or middleware
+    parser_classes = [JSONParser, MultiPartParser, FormParser]
 
     def post(self, request, *args, **kwargs):
         try:
@@ -84,7 +131,7 @@ class DoctorOnboardingPhase1View(GenericAPIView):
                 module=LogModule.API,
                 action="doctor.onboarding.phase1",
             )
-            serializer = self.get_serializer(data=request.data, context={"request": request})
+            serializer = self.get_serializer(data=_phase1_request_data(request), context={"request": request})
             if not serializer.is_valid():
                 logger.warning(
                     "Doctor phase 1 onboarding validation failed",
@@ -476,7 +523,22 @@ class DoctorProfileUpdateAPIView(APIView):
       
 class DoctorTokenRefreshView(TokenRefreshView):
     """Refresh JWT access token"""
-    pass
+
+    def post(self, request, *args, **kwargs):
+        refresh_token_str = request.data.get("refresh") or request.data.get("refresh_token")
+        if refresh_token_str:
+            try:
+                token = RefreshToken(refresh_token_str)
+                user = User.objects.filter(id=token.get("user_id")).first()
+                if user and user.groups.filter(name="doctor").exists():
+                    from doctor.onboarding_access import doctor_account_is_login_eligible
+
+                    eligible, message = doctor_account_is_login_eligible(user)
+                    if not eligible:
+                        return Response({"error": message}, status=status.HTTP_403_FORBIDDEN)
+            except Exception:
+                pass
+        return super().post(request, *args, **kwargs)
 
 class DoctorLogoutView(APIView):
     """Logout doctor by blacklisting the refresh token"""
@@ -1721,7 +1783,7 @@ class DoctorKYCStatusView(APIView):
                 "message": "Doctor profile not found."
             }, status=status.HTTP_404_NOT_FOUND)
 
-        serializer = KYCStatusSerializer(doc)
+        serializer = KYCStatusSerializer(doc, context={"request": request})
         return Response({
             "status": "success",
             "message": "KYC status fetched successfully.",
@@ -1822,11 +1884,15 @@ class UploadDigitalSignatureView(APIView):
             # Refresh from DB to ensure we have the latest data
             instance.refresh_from_db()
             
+            signature_url = None
+            if instance.digital_signature:
+                signature_url = request.build_absolute_uri(instance.digital_signature.url)
+
             return Response({
                 "status": "success",
                 "message": "Digital signature uploaded successfully.",
                 "data": {
-                    "digital_signature": instance.digital_signature.url if instance.digital_signature else None,
+                    "digital_signature": signature_url,
                     "digital_signature_path": instance.digital_signature.name if instance.digital_signature else None
                 }
             }, status=status.HTTP_200_OK)

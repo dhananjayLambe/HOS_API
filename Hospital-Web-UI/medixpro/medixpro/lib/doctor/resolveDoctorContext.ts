@@ -9,6 +9,16 @@ export type DoctorContext = {
 
 const CONTEXT_CACHE_TTL_MS = 30_000;
 
+export const MISSING_CLINIC_CONTEXT_MESSAGE =
+  "No clinic is associated with your profile. The clinic is chosen during registration.";
+
+export function doctorContextFailureMessage(ctx: DoctorContext): string {
+  if (ctx.doctorId && !ctx.clinicId) {
+    return MISSING_CLINIC_CONTEXT_MESSAGE;
+  }
+  return "Unable to resolve doctor or clinic context.";
+}
+
 let inFlight: Promise<DoctorContext> | null = null;
 let cached: { value: DoctorContext; at: number } | null = null;
 

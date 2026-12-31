@@ -2,7 +2,7 @@
 owner: consultations_core-team
 module: consultations_core
 version: 1.0
-last_updated: 2026-12-27
+last_updated: 2026-12-31
 reviewed_by: —
 status: approved
 ---
@@ -35,6 +35,8 @@ status: approved
 ## Investigation / template services
 
 Pre-consultation templates, dynamic validation — see `services/` and parent docs in `HOS_API/docs/backend/`.
+
+`services/preconsultation_specialty.py` maps doctor profile specialty labels to template catalog keys before `ConsultationEngine.get_pre_consultation_template()` runs.
 
 ## Domain
 

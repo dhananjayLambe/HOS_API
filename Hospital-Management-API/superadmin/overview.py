@@ -1,0 +1,75 @@
+"""Overview contract. Doctor metrics use locked onboarding statuses."""
+
+from __future__ import annotations
+
+NOT_CONNECTED = "not_connected"
+CONNECTED = "connected"
+
+
+def _metric(key: str, label: str) -> dict:
+    return {
+        "key": key,
+        "label": label,
+        "value": None,
+        "status": NOT_CONNECTED,
+    }
+
+
+def _connected(key: str, label: str, value: int) -> dict:
+    return {
+        "key": key,
+        "label": label,
+        "value": value,
+        "status": CONNECTED,
+    }
+
+
+def overview_payload() -> dict:
+    from doctor.models import doctor
+
+    total_doctors = doctor.objects.count()
+    pending_approvals = doctor.objects.filter(
+        application_status__in=["submitted", "resubmitted", "correction_requested"]
+    ).count()
+    pending_kyc = doctor.objects.filter(kyc_overall_status__in=["pending_review", "incomplete", "failed"]).count()
+    return {
+        "metrics": [
+            _connected("total_doctors", "Total Doctors", total_doctors),
+            _metric("total_labs", "Total Labs"),
+            _metric("total_patients", "Total Patients"),
+            _metric("diagnostic_orders", "Diagnostic Orders"),
+        ],
+        "queues": [
+            {**_connected("doctor_approvals", "Doctor approvals", pending_approvals), "href": "/super-admin-dashboard/doctors/"},
+            {**_connected("doctor_kyc", "Doctor KYC", pending_kyc), "href": "/super-admin-dashboard/doctors/"},
+            {**_metric("clinic_approvals", "Clinic approvals"), "href": "/super-admin-dashboard/clinics/"},
+            {**_metric("lab_approvals", "Lab approvals"), "href": "/super-admin-dashboard/labs/"},
+            {**_metric("lab_documents", "Lab documents"), "href": "/super-admin-dashboard/labs/"},
+            {**_metric("orders_awaiting_lab", "Orders awaiting lab acceptance"), "href": "/super-admin-dashboard/orders/"},
+            {**_metric("collections", "Collections"), "href": "/super-admin-dashboard/collections/"},
+            {**_metric("reports", "Reports"), "href": "/super-admin-dashboard/reports/"},
+            {**_metric("support", "Support"), "href": "/super-admin-dashboard/support/"},
+        ],
+        "lifecycle": [
+            {"step": 1, "key": "order_created", "label": "Doctor creates diagnostic order"},
+            {"step": 2, "key": "routed", "label": "System routes tests to eligible labs"},
+            {"step": 3, "key": "lab_accepted", "label": "Lab accepts assignment"},
+            {"step": 4, "key": "collection_arranged", "label": "Patient collection or lab visit is arranged"},
+            {"step": 5, "key": "samples_collected", "label": "Samples are collected"},
+            {"step": 6, "key": "tests_processed", "label": "Tests are processed"},
+            {"step": 7, "key": "reports_uploaded", "label": "Lab uploads test reports"},
+            {"step": 8, "key": "reports_delivered", "label": "Reports are delivered to the patient and doctor"},
+        ],
+        "performance": [
+            {**_metric("doctor_orders", "Doctor-wise diagnostic orders"), "href": "/super-admin-dashboard/doctor-performance/"},
+            {**_metric("doctor_delivered_reports", "Doctor-wise delivered reports"), "href": "/super-admin-dashboard/doctor-performance/"},
+            {**_metric("lab_orders", "Lab-wise orders and completion"), "href": "/super-admin-dashboard/lab-performance/"},
+            {**_metric("lab_turnaround", "Lab-wise turnaround time"), "href": "/super-admin-dashboard/lab-performance/"},
+        ],
+        "revenue": [
+            _metric("monthly_selling_value", "Monthly selling value"),
+            _metric("lab_payout", "Lab payout"),
+            _metric("platform_fee", "Platform fee"),
+            _metric("doctor_earning", "Doctor earning"),
+        ],
+    }

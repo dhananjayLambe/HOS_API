@@ -604,6 +604,18 @@ class StaffSendOTPView(APIView):
                     "role": role,
                     "username": phone
                 }, status=status.HTTP_403_FORBIDDEN)
+            if role == "doctor":
+                from doctor.onboarding_access import doctor_account_is_login_eligible
+
+                eligible, message = doctor_account_is_login_eligible(user)
+                if not eligible:
+                    return Response({
+                        "exists": True,
+                        "status": "not_approved",
+                        "message": message,
+                        "role": role,
+                        "username": phone
+                    }, status=status.HTTP_403_FORBIDDEN)
 
             # Labadmin must have a linked LabUser profile before OTP login.
             if role == "labadmin":
@@ -729,6 +741,13 @@ class VerifyOTPStaffView(APIView):
         if not user.is_active:
             return Response({"status": "not_approved", "message": "User not approved by admin."},
                             status=status.HTTP_403_FORBIDDEN)
+        if role == "doctor":
+            from doctor.onboarding_access import doctor_account_is_login_eligible
+
+            eligible, message = doctor_account_is_login_eligible(user)
+            if not eligible:
+                return Response({"status": "not_approved", "message": message},
+                                status=status.HTTP_403_FORBIDDEN)
 
         # Generate tokens before consuming OTP so a logging failure cannot
         # leave the client with a 500 after the OTP was already deleted.
@@ -887,6 +906,12 @@ class RefreshTokenStaffView(APIView):
             
             if not user.is_active:
                 return Response({"error": "User not active"}, status=status.HTTP_403_FORBIDDEN)
+            if user.groups.filter(name="doctor").exists():
+                from doctor.onboarding_access import doctor_account_is_login_eligible
+
+                eligible, message = doctor_account_is_login_eligible(user)
+                if not eligible:
+                    return Response({"error": message}, status=status.HTTP_403_FORBIDDEN)
 
             # Get role from token (added in _generate_jwt_tokens)
             role = _normalize_staff_role(refresh_token.get("role") or "")

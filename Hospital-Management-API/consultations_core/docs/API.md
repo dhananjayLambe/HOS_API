@@ -2,7 +2,7 @@
 owner: consultations_core-team
 module: consultations_core
 version: 1.0
-last_updated: 2026-06-27
+last_updated: 2026-12-31
 reviewed_by: —
 status: approved
 ---
@@ -28,6 +28,8 @@ status: approved
 | GET/PATCH | Encounter/consultation | Clinical data | State via state machine only |
 | POST | Investigations | Order tests | May trigger diagnostic order |
 | GET | Pre-consultation templates | Dynamic forms | Cache if enabled |
+
+`GET /api/consultations/pre-consult/template/` resolves the authenticated doctor's `primary_specialization` to a catalog key in `pre_consultation/specialty_config.json`. Display names and default profile values such as `General`, `General Practitioner`, and `GEN` map to `physician`. Unknown specialties also fall back to `physician` when that catalog entry exists, so the vitals form can still load.
 
 See `consultations_core/api/urls.py` and related url modules.
 

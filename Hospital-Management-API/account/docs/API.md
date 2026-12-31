@@ -11,7 +11,7 @@ status: draft
 
 See [shared_docs](../../shared_docs/) for cross-app registries.
 
-Staff OTP routes stay unchanged. Super Admin Django Admin handoff uses `admin-session/` after JWT login.
+Staff OTP routes stay unchanged. Super Admin dashboard login uses JWT. `admin-session/` remains the Django Admin entry.
 
 ## Endpoint index
 

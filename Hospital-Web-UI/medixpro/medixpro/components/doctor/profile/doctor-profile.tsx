@@ -22,6 +22,7 @@ import { ProfessionalDetailsSection } from "@/components/doctor/profile/professi
 import { KYCVerificationSection } from "@/components/doctor/profile/kyc-verification"
 import { FeeStructureSection } from "@/components/doctor/profile/fee-structure"
 import { ServicesOfferedSection } from "@/components/doctor/profile/services-offered"
+import { ClinicAssociationSection } from "@/components/doctor/profile/clinic-association"
 import { MembershipsSection } from "@/components/doctor/profile/memberships"
 import { BankDetailsSection } from "@/components/doctor/profile/bank-details"
 import { ProfileSummarySection } from "@/components/doctor/profile/profile-summary"
@@ -45,6 +46,13 @@ interface DoctorProfileData {
 
 export function DoctorProfile() {
   const [activeTab, setActiveTab] = useState("personal")
+
+  useEffect(() => {
+    const tab = new URLSearchParams(window.location.search).get("tab")
+    if (tab && ["personal", "professional", "kyc", "clinic", "financial"].includes(tab)) {
+      setActiveTab(tab)
+    }
+  }, [])
   const photoInputRef = useRef<HTMLInputElement>(null)
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -442,6 +450,7 @@ export function DoctorProfile() {
               </TabsContent>
 
               <TabsContent value="clinic" className="mt-0 space-y-4 sm:space-y-6">
+                <ClinicAssociationSection />
                 <ServicesOfferedSection />
               </TabsContent>
 
