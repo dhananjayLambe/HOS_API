@@ -2,7 +2,7 @@
 owner: superadmin-team
 module: superadmin
 version: 1.0
-last_updated: 2026-12-31
+last_updated: 2027-01-01
 reviewed_by: —
 status: draft
 ---
@@ -32,9 +32,11 @@ Provide the Super Admin portal APIs used by `/super-admin-dashboard/`.
 8. Patient growth is reviewed under `/super-admin-dashboard/patients/`. Super Admin counts unique `PatientAccount` rows, keeps family `PatientProfile` counts separate, and infers original acquisition from `created_by`. Unknown attribution stays unknown. Geography uses verified state, city, and pincode. Directory and detail show identity and acquisition fields only. Doctor-wise totals count doctor-created accounts. Clinic rows keep clinic-staff registrations separate from doctor-created patients mapped to a single clinic.
 9. Diagnostic orders are monitored under `/super-admin-dashboard/orders/`. Mobile lookup sits at the top of the page. Super Admin identifies the patient, lists every order, and opens tracking. Order, routing, lab acceptance, collection, execution, and report delivery stay separate. The tracking page shows a factual support sentence, timeline from recorded timestamps, test-wise status, collection or visit, lab contact, and delivery events. Super Admin cannot edit status, reassign a lab, upload a report, or download clinical results.
 10. Lab assignments and routing are monitored under `/super-admin-dashboard/assignments/`. Counts come from `RoutingRun`, not diagnostic orders. Assigned means a `RoutingLabOrderAssignment` winner exists. Lab accepted and rejected come from `LabOrderAssignment`. Historical pincode and location source come from the run. No-match reasons come from stored `no_match_summary` and reject snapshots. Super Admin cannot reroute, reassign, or edit eligibility.
-11. Approve, reject, delete, and remove-from-platform actions show the API result. Approved doctors are deactivated rather than deleted, so clinical history stays. Versioned and legacy KYC files stream through authenticated APIs.
-12. The KYC tab lists uploaded document names. Doctor detail shows every expected KYC item as Uploaded or Not uploaded, with View and Download for stored files.
-13. Approval completeness means PAN, Aadhaar, and the medical registration certificate are present, either as current document versions or as the registration file fields. Education certificate, profile photo, and digital signature can be uploaded after the doctor logs in and do not block approval.
-14. Approval creates `KYCStatus` when missing and marks PAN, Aadhaar, and registration as approved. The doctor profile KYC tab then shows those documents as Verified.
+11. Sample collection is monitored under `/super-admin-dashboard/collections/`. Home collections count `LabCollectionRequest` rows. Lab visits count `LabVisitAppointment` rows. Sample barcode, receipt, and rejection come from `LabSampleTracking`. Missing values stay `Not recorded`. Super Admin cannot assign a phlebotomist, collect, fail, confirm, check in, complete, or mark no-show.
+12. Test execution and reports are monitored under `/super-admin-dashboard/reports/`. Executions count `LabOrderTestExecution` rows. Reports use the active `DiagnosticTestReport` head. Lifecycle, report `delivery_status`, and `LabReportDeliveryLog` status stay separate. Missing timestamps and failure reasons stay `Not recorded`. Super Admin cannot upload, correct, deliver, retry, or download reports.
+13. Approve, reject, delete, and remove-from-platform actions show the API result. Approved doctors are deactivated rather than deleted, so clinical history stays. Versioned and legacy KYC files stream through authenticated APIs.
+14. The KYC tab lists uploaded document names. Doctor detail shows every expected KYC item as Uploaded or Not uploaded, with View and Download for stored files.
+15. Approval completeness means PAN, Aadhaar, and the medical registration certificate are present, either as current document versions or as the registration file fields. Education certificate, profile photo, and digital signature can be uploaded after the doctor logs in and do not block approval.
+16. Approval creates `KYCStatus` when missing and marks PAN, Aadhaar, and registration as approved. The doctor profile KYC tab then shows those documents as Verified.
 
 Django Admin remains available through `POST /api/auth/admin-session/`.

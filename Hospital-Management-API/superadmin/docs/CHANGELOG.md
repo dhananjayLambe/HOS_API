@@ -2,7 +2,7 @@
 owner: superadmin-team
 module: superadmin
 version: 1.0
-last_updated: 2026-12-31
+last_updated: 2027-01-01
 reviewed_by: —
 status: draft
 ---
@@ -11,6 +11,12 @@ status: draft
 
 ## 2027-01-01
 
+- Super Admin Test Execution and Reports is a read-only monitoring module for executions, active reports, delivery logs, and exceptions
+- Execution counts use `LabOrderTestExecution`. Report counts use active `DiagnosticTestReport` heads. Lifecycle, report `delivery_status`, and delivery-log status stay separate
+- Connected overview `reports` to active reports that are not lifecycle-delivered, plus failed deliveries
+- Super Admin Sample Collection is a read-only monitoring module for home collections, lab visits, sample tracking, lab performance, and exceptions
+- Collection counts use `LabCollectionRequest` and `LabVisitAppointment`. Missing barcode, receipt, phlebotomist, and confirmed slot stay `Not recorded`
+- Connected overview `collections` to open home collections plus unfinished visits
 - Super Admin Lab Assignments and Routing is a read-only control room with overview, history, run detail, pincode coverage, lab stats, and exception queues
 - Routing counts use `RoutingRun`. Lab acceptance uses `LabOrderAssignment`. No-match reasons come from stored snapshots and `no_match_summary`
 

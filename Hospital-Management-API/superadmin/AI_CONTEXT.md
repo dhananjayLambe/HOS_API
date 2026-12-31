@@ -2,7 +2,7 @@
 owner: superadmin-team
 module: superadmin
 version: 1.0
-last_updated: 2026-12-31
+last_updated: 2027-01-01
 reviewed_by: —
 status: draft
 ---
@@ -33,6 +33,8 @@ status: draft
 | `services/patient_admin.py` | Patient growth, directory, geography, and acquisition |
 | `services/order_admin.py` | Diagnostic order overview, lookup, tracking, lab monitoring, and pending queues |
 | `services/routing_admin.py` | Routing overview, history, run detail, pincode coverage, lab stats, and exception queues |
+| `services/collection_admin.py` | Home collection, lab visit, sample tracking, lab performance, and exception monitoring |
+| `services/report_admin.py` | Test execution, active report, artifact presence, delivery log, and exception monitoring |
 
 ## Important Models
 
@@ -57,6 +59,8 @@ This app has no models. It reads `account.User` permissions and domain model per
 - Doctor-wise acquisition and clinic-staff acquisition stay mutually exclusive. Clinic `doctor_mapped` is not added into doctor-wise totals.
 - Super Admin order APIs stay read-only, use `diagnostic_order.view`, keep status dimensions separate, and never return clinical report contents.
 - Super Admin routing APIs stay read-only, use `routing.view`, count `RoutingRun` rows, take lab acceptance from `LabOrderAssignment`, and explain no-match from stored snapshots. Do not re-run eligibility or change the routing engine.
+- Super Admin collection APIs stay read-only, use `collection.view`, count `LabCollectionRequest` and `LabVisitAppointment` rows, and show `Not recorded` when sample tracking, phlebotomist, confirmed slot, or failure reason is absent. Do not infer barcode or lab receipt from collection or visit status.
+- Super Admin report APIs stay read-only, use `report.view`, count `LabOrderTestExecution` rows and active `DiagnosticTestReport` heads, keep lifecycle, report `delivery_status`, and delivery-log status separate, and never return `structured_result`, file URLs, or delivery-log `metadata`.
 
 ## Do Not
 

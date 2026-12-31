@@ -2,7 +2,7 @@
 owner: superadmin-team
 module: superadmin
 version: 1.0
-last_updated: 2026-12-31
+last_updated: 2027-01-01
 reviewed_by: —
 status: draft
 ---
@@ -30,6 +30,8 @@ Portal keys use `resource.action`.
 | Patient view | `patient.view` |
 | Diagnostic order view | `diagnostic_order.view` |
 | Routing view | `routing.view` |
+| Collection view | `collection.view` |
+| Report view | `report.view` |
 
 View, create, and update map to Django `view_*`, `add_*`, and `change_*` permissions. Custom actions are reserved until the owning module adds them.
 

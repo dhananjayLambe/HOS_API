@@ -33,6 +33,8 @@ def overview_payload() -> dict:
     from labs.choices.workflow import LabAssignmentStatus
     from labs.models.lab_workflow import LabOrderAssignment
     from patient_account.models import PatientAccount
+    from superadmin.services.collection_admin import open_collections_queue_count
+    from superadmin.services.report_admin import open_reports_queue_count
 
     total_doctors = doctor.objects.count()
     pending_approvals = doctor.objects.filter(
@@ -49,6 +51,8 @@ def overview_payload() -> dict:
     total_patients = PatientAccount.objects.count()
     diagnostic_orders = DiagnosticOrder.objects.count()
     orders_awaiting_lab = LabOrderAssignment.objects.filter(status=LabAssignmentStatus.PENDING).count()
+    collections = open_collections_queue_count()
+    reports = open_reports_queue_count()
     return {
         "metrics": [
             _connected("total_doctors", "Total Doctors", total_doctors),
@@ -63,8 +67,8 @@ def overview_payload() -> dict:
             {**_connected("lab_approvals", "Lab approvals", pending_labs), "href": "/super-admin-dashboard/labs/"},
             {**_connected("lab_documents", "Lab documents", pending_lab_documents), "href": "/super-admin-dashboard/labs/"},
             {**_connected("orders_awaiting_lab", "Orders awaiting lab acceptance", orders_awaiting_lab), "href": "/super-admin-dashboard/orders/"},
-            {**_metric("collections", "Collections"), "href": "/super-admin-dashboard/collections/"},
-            {**_metric("reports", "Reports"), "href": "/super-admin-dashboard/reports/"},
+            {**_connected("collections", "Collections", collections), "href": "/super-admin-dashboard/collections/"},
+            {**_connected("reports", "Reports", reports), "href": "/super-admin-dashboard/reports/"},
             {**_metric("support", "Support"), "href": "/super-admin-dashboard/support/"},
         ],
         "lifecycle": [

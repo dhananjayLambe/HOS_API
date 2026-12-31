@@ -2,7 +2,7 @@
 owner: superadmin-team
 module: superadmin
 version: 1.0
-last_updated: 2026-12-31
+last_updated: 2027-01-01
 reviewed_by: —
 status: draft
 ---
@@ -17,8 +17,24 @@ All routes require a staff Super Admin JWT.
 |---|---|
 | `GET me/` | Identity, role, portal permissions, `landing_path` |
 | `GET navigation/` | Sidebar groups filtered by permission |
-| `GET overview/` | Overview contract. Doctor totals and queues use locked onboarding statuses. `total_patients` is the unique `PatientAccount` count. `diagnostic_orders` is the `DiagnosticOrder` count. `orders_awaiting_lab` is assignments still `PENDING`. |
-| `GET modules/<module>/` | Module access check; `403` without permission. Doctors, clinics, labs, patients, orders, and assignments return `implemented`. |
+| `GET overview/` | Overview contract. Doctor totals and queues use locked onboarding statuses. `total_patients` is the unique `PatientAccount` count. `diagnostic_orders` is the `DiagnosticOrder` count. `orders_awaiting_lab` is assignments still `PENDING`. `collections` is open home collections plus unfinished visits. `reports` is active reports that are not lifecycle-delivered, plus failed deliveries. |
+| `GET modules/<module>/` | Module access check; `403` without permission. Doctors, clinics, labs, patients, orders, assignments, collections, and reports return `implemented`. |
+| `GET reports/overview/` | Execution, active report, report delivery_status, and delivery-log counts from existing records. Date fields are stated. |
+| `GET reports/executions/` | Test execution list from `LabOrderTestExecution`. Phone is masked. Missing timestamps stay `Not recorded`. |
+| `GET reports/executions/<id>/` | One execution with stored timestamps and separate report lifecycle and delivery status |
+| `GET reports/` | Active report heads. Lifecycle and `delivery_status` stay separate. No clinical contents or file URLs. |
+| `GET reports/<id>/` | One report with revision lineage, primary artifact presence, and masked delivery logs |
+| `GET reports/deliveries/` | Delivery history from `LabReportDeliveryLog`. Recipient is masked. `metadata` is omitted. |
+| `GET reports/exceptions/` | Execution without report, pending upload, ready without primary artifact, failed delivery, and missing timestamps |
+| `GET collections/overview/` | Home collection, lab visit, and sample tracking counts from existing records. Date fields are stated. |
+| `GET collections/home/` | Home collection list from `LabCollectionRequest`. Phone is masked. |
+| `GET collections/home/<id>/` | One home collection with stored timestamps, missing values as `Not recorded`, and sample rows |
+| `GET collections/visits/` | Lab visit list from `LabVisitAppointment`. Phone is masked. |
+| `GET collections/visits/<id>/` | One lab visit with stored timestamps and sample rows |
+| `GET collections/samples/` | Per-test sample tracking. Missing barcode, receipt, or rejection stay `Not recorded`. |
+| `GET collections/labs/` | Lab and branch collection and visit stats |
+| `GET collections/labs/<id>/` | One laboratory's collection and visit stats |
+| `GET collections/exceptions/` | Pending, failed, delayed, no-show, missing updates, and sample not recorded |
 | `GET assignments/overview/` | Routing request, assigned, no-match, failed, lab acceptance, and stored no-match reason counts from routing records |
 | `GET assignments/runs/` | Routing history. Each row is one `RoutingRun`. Phone is masked. |
 | `GET assignments/runs/<id>/` | Ranking, decision scores, stored reject reasons, events, routing winner, and separate lab acceptance |
@@ -82,4 +98,4 @@ All routes require a staff Super Admin JWT.
 | `POST doctors/<id>/approve/` | Canonical approval and account activation. Requires PAN, Aadhaar, and registration certificate. Education, photo, and signature are not required. Creates `KYCStatus` if needed and marks PAN, Aadhaar, and registration as approved. |
 | `POST doctors/<id>/reject/` | Reject and keep login blocked |
 
-Unconnected overview metrics still return `value: null` and `status: "not_connected"`. Doctor metrics use `status: "connected"` and locked application/KYC statuses, not `kyc_completed`. Clinic approval queue uses `Clinic.status=pending`. Lab totals and queues use `LabOrganization.registration_status` and unverified `LabDocument` rows. Patient overview `total_patients` uses unique `PatientAccount` rows. Diagnostic order overview `diagnostic_orders` uses `DiagnosticOrder` rows. Queue `orders_awaiting_lab` uses `LabOrderAssignment` rows still `PENDING`.
+Unconnected overview metrics still return `value: null` and `status: "not_connected"`. Doctor metrics use `status: "connected"` and locked application/KYC statuses, not `kyc_completed`. Clinic approval queue uses `Clinic.status=pending`. Lab totals and queues use `LabOrganization.registration_status` and unverified `LabDocument` rows. Patient overview `total_patients` uses unique `PatientAccount` rows. Diagnostic order overview `diagnostic_orders` uses `DiagnosticOrder` rows. Queue `orders_awaiting_lab` uses `LabOrderAssignment` rows still `PENDING`. Queue `reports` uses active `DiagnosticTestReport` heads that are not lifecycle-delivered, plus failed deliveries.

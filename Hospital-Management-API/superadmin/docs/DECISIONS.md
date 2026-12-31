@@ -2,7 +2,7 @@
 owner: superadmin-team
 module: superadmin
 version: 1.0
-last_updated: 2026-12-31
+last_updated: 2027-01-01
 reviewed_by: —
 status: draft
 ---
@@ -128,3 +128,27 @@ status: draft
 | Alternatives | Count diagnostic orders; treat routing assignment status as lab acceptance; re-run eligibility; add reroute actions. |
 | Consequences | Super Admin can inspect routing outcomes and stored failure reasons. Automatic reroute, reassignment, and eligibility edits stay out of this module. |
 | References | [SUPER_ADMIN_ROUTING_CONTROL_ROOM_PLAN.md](../../../docs/backend/Hospital-Management-API/SUPER_ADMIN_ROUTING_CONTROL_ROOM_PLAN.md) |
+
+## ADR-011: Super Admin Sample Collection is read-only monitoring of existing records
+
+| Field | Value |
+|---|---|
+| Status | Accepted |
+| Date | 2027-01-01 |
+| Context | Sample Collection was a placeholder. Super Admin needed to observe home collections, lab visits, and sample tracking without operating lab workflow. |
+| Decision | Count home collections from `LabCollectionRequest` and lab visits from `LabVisitAppointment`. Show sample barcode, receipt, and rejection only from `LabSampleTracking`. Missing values stay `Not recorded`. APIs use `collection.view`. Phone is masked. |
+| Alternatives | Count home-mode orders; infer lab receipt from `COLLECTED` or `CHECKED_IN`; add Super Admin collection actions. |
+| Consequences | Super Admin can monitor collection progress across labs. Phlebotomist assignment, collect, fail, check-in, and sample receipt stay with Lab Admin. |
+| References | [SUPER_ADMIN_COLLECTION_MONITORING_PLAN.md](../../../docs/backend/Hospital-Management-API/SUPER_ADMIN_COLLECTION_MONITORING_PLAN.md) |
+
+## ADR-012: Super Admin Test Execution and Reports is read-only monitoring of existing records
+
+| Field | Value |
+|---|---|
+| Status | Accepted |
+| Date | 2027-01-01 |
+| Context | Test Execution and Reports was a placeholder. Super Admin needed to observe executions, active reports, artifacts, and delivery logs without operating lab report workflow. |
+| Decision | Count executions from `LabOrderTestExecution`. Count reports from the domain active-head rule. Keep report lifecycle, report `delivery_status`, and `LabReportDeliveryLog` status separate. Show missing timestamps and failure reasons as `Not recorded`. APIs use `report.view`. Phone and recipient are masked. Clinical contents, file URLs, and delivery-log `metadata` stay out of the payload. |
+| Alternatives | Count test lines as executions; reuse lab report presenters; infer execution progress from report status; add Super Admin upload, delivery, or download actions. |
+| Consequences | Super Admin can monitor report operations across labs. Upload, correction, delivery, retry, and download stay with Lab Admin. |
+| References | [SUPER_ADMIN_TEST_EXECUTION_REPORTS_PLAN.md](../../../docs/backend/Hospital-Management-API/SUPER_ADMIN_TEST_EXECUTION_REPORTS_PLAN.md) |

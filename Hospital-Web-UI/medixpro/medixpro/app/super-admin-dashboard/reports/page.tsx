@@ -1,7 +1,7 @@
 "use client";
 
-import { SuperAdminPlaceholderPage } from "@/components/superadmin/SuperAdminPlaceholderPage";
+import { SuperAdminReportsPage } from "@/components/superadmin/reports/SuperAdminReportsPage";
 
-export default function SuperAdminReportsPage() {
-  return <SuperAdminPlaceholderPage module="reports" title="Test Execution and Reports" />;
+export default function SuperAdminReportsRoute() {
+  return <SuperAdminReportsPage />;
 }
