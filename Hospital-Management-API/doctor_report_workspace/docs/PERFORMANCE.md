@@ -55,3 +55,5 @@ Migrations: `0019_workspace_m11_performance_indexes`, `0020_workspace_m11_report
 python manage.py profile_workspace_performance --seed 150 --awaiting 30
 python manage.py test doctor_report_workspace.tests.test_workspace_performance --keepdb
 ```
+
+The profiler seed reuses an existing active master catalogue service such as `LAB-CBC`. It does not create `Await` or `Perf Panel` catalogue rows.

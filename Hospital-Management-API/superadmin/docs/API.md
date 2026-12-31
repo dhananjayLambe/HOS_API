@@ -18,7 +18,27 @@ All routes require a staff Super Admin JWT.
 | `GET me/` | Identity, role, portal permissions, `landing_path` |
 | `GET navigation/` | Sidebar groups filtered by permission |
 | `GET overview/` | Overview contract. Doctor totals and queues use locked onboarding statuses. |
-| `GET modules/<module>/` | Module access check; `403` without permission. Doctors and clinics return `implemented`. |
+| `GET modules/<module>/` | Module access check; `403` without permission. Doctors, clinics, and labs return `implemented`. |
+| `GET labs/` | Lab organisation list, live counts, search, city/pincode filters, approval and order-receiving filters |
+| `GET labs/<id>/` | Organisation detail, documents, branches, admin, and operational pricing counts. Each document includes `storage_path` and `file_url` from the stored media key. |
+| `POST labs/<id>/approve/` | Approve a pending lab. Sets `APPROVED`, `is_verified`, `onboarding_completed`, reviewer fields, and lab-admin login. Does not enable order receiving. |
+| `POST labs/<id>/reject/` | Reject a pending lab. Requires `reason`. |
+| `POST labs/<id>/activate/` | Enable organisation order receiving after approval |
+| `POST labs/<id>/deactivate/` | Disable organisation order receiving. Requires `reason`. Existing orders stay unchanged. |
+| `GET labs/<id>/documents/<document_id>/` | Authenticated preview or download of a lab document from the stored media key. Missing files return `404`. |
+| `POST labs/<id>/documents/<document_id>/review/` | Verify or reject a lab document |
+| `GET labs/branches/` | Branch list with organisation, city, and pincode |
+| `GET labs/branches/<id>/` | Branch detail, address, hours, collection settings, operational status, and pricing counts |
+| `PATCH labs/branches/<id>/` | Update branch address and operational fields. Does not change order-receiving flags. |
+| `POST labs/branches/<id>/activate/` | Enable branch order receiving after organisation approval |
+| `POST labs/branches/<id>/deactivate/` | Disable branch order receiving. Requires `reason`. |
+| `GET labs/branches/<id>/pricing/` | Full catalogue with priced, missing, unavailable, and expired tests. Each row includes category, department, and sample type. `search` matches test name, code, category, department, or sample type. |
+| `POST labs/branches/<id>/pricing/` | Add or edit a branch test price. Selling or cost changes create a new active version. Invalid selling or cost prices are rejected. |
+| `GET labs/branches/<id>/pricing/<service_id>/history/` | Historical pricing versions with actor, time, and field-level changes, plus the pricing change log |
+| `GET labs/branches/<id>/pricing/template/` | Download the branch XLSX pricing template |
+| `POST labs/branches/<id>/pricing/preview/` | Dry-run a branch XLSX workbook or CSV pricing file |
+| `POST labs/branches/<id>/pricing/import/` | Confirm a previewed workbook or CSV import |
+| `POST labs/branches/<id>/readiness/` | Run `LabOnboardingValidator` for a pincode, tests, and collection mode |
 | `GET clinics/` | Clinic list, live counts, search, city/pincode filters, approval and access filters |
 | `GET clinics/<id>/` | Clinic detail, address, profile, administrator, KYA, approval, and access |
 | `POST clinics/<id>/approve/` | Approve a pending clinic. Sets `is_approved`, `kyc_completed`, and `kyc_verified`. Does not verify clinic-admin KYA or feature the clinic. |
@@ -40,4 +60,4 @@ All routes require a staff Super Admin JWT.
 | `POST doctors/<id>/approve/` | Canonical approval and account activation. Requires PAN, Aadhaar, and registration certificate. Education, photo, and signature are not required. Creates `KYCStatus` if needed and marks PAN, Aadhaar, and registration as approved. |
 | `POST doctors/<id>/reject/` | Reject and keep login blocked |
 
-Unconnected overview metrics still return `value: null` and `status: "not_connected"`. Doctor metrics use `status: "connected"` and locked application/KYC statuses, not `kyc_completed`. Clinic approval queue uses `Clinic.status=pending`.
+Unconnected overview metrics still return `value: null` and `status: "not_connected"`. Doctor metrics use `status: "connected"` and locked application/KYC statuses, not `kyc_completed`. Clinic approval queue uses `Clinic.status=pending`. Lab totals and queues use `LabOrganization.registration_status` and unverified `LabDocument` rows.

@@ -105,7 +105,7 @@ class SuperAdminDashboardApiTests(TestCase):
 
         labs = self.client.get("/api/superadmin/modules/labs/")
         self.assertEqual(labs.status_code, status.HTTP_200_OK)
-        self.assertEqual(labs.data["status"], "not_implemented")
+        self.assertEqual(labs.data["status"], "implemented")
 
     def test_overview_returns_null_placeholders_without_fake_zeroes(self):
         self._auth(self.super_admin)
@@ -116,7 +116,15 @@ class SuperAdminDashboardApiTests(TestCase):
         self.assertIsInstance(metrics["total_doctors"]["value"], int)
         self.assertEqual(len(response.data["queues"]), 9)
         self.assertEqual(len(response.data["lifecycle"]), 8)
-        connected_keys = {"total_doctors", "doctor_approvals", "doctor_kyc", "clinic_approvals"}
+        connected_keys = {
+            "total_doctors",
+            "doctor_approvals",
+            "doctor_kyc",
+            "clinic_approvals",
+            "total_labs",
+            "lab_approvals",
+            "lab_documents",
+        }
         for section in ("metrics", "queues", "performance", "revenue"):
             for item in response.data[section]:
                 if item["key"] in connected_keys:

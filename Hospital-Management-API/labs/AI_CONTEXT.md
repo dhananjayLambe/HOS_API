@@ -2,7 +2,7 @@
 owner: labs-team
 module: labs
 version: 1.0
-last_updated: 2026-06-27
+last_updated: 2026-12-31
 reviewed_by: —
 status: approved
 ---
@@ -33,6 +33,7 @@ Lab network, branch pricing, order assignment, home collection, branch visits, t
 | `api/services/lab_order_booking_slot.py` | Pending/accepted preferred date and slot writes |
 | `api/services/lab_order_booking.py` | Payment display and patient confirmation of the collected amount |
 | `api/services/lab_owner_metrics.py` | Monthly Revenue business value, lab payout, and platform fee |
+| `services/branch_service_pricing.py` | Versioned branch test price writes used by import and Super Admin |
 
 ## Important Models
 

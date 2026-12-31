@@ -73,6 +73,10 @@ unless you pass explicit files.
 
 Natural key: service "code" (globally unique).
 
+After a successful sync, active services whose codes are missing from
+<data-dir>/services/*.csv are soft-deactivated (`is_active=False`, `deleted_at` set).
+Dry-run reports those extras and does not write.
+
 Common usage:
 
   python manage.py sync_diagnostic_services --verbose
@@ -99,6 +103,9 @@ Loads all CSV files in:
 
 Natural key: lineage_code + version (together). Maintains at most one row with
 is_latest=true per lineage_code within a single CSV file.
+
+After a successful sync, active packages whose lineage_code + version are missing
+from <data-dir>/packages/*.csv are soft-deactivated.
 
 Common usage:
 

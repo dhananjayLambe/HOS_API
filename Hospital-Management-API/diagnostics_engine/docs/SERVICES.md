@@ -2,7 +2,7 @@
 owner: diagnostics_engine-team
 module: diagnostics_engine
 version: 1.0
-last_updated: 2026-06-27
+last_updated: 2026-12-31
 reviewed_by: —
 status: approved
 ---
@@ -42,5 +42,13 @@ Cancels package lines with cascade to test lines. See [WORKFLOWS.md](WORKFLOWS.m
 ## Management commands
 
 Catalog sync, routing debug, lab onboarding validation — see `management/commands/`.
+
+`sync_diagnostic_services` and `sync_diagnostic_packages` upsert CSV master rows, then soft-deactivate active catalogue rows whose codes are missing from those master files. Dry-run reports extras without writing. Historical order rows are kept.
+
+`cleanup_await_test_services` soft-deactivates leftover `Await <number>` catalogue rows created by workspace seed/test helpers. It does not delete order history.
+
+`cleanup_booking_test_services` soft-deactivates leftover `Booking Test` catalogue rows created by booking test helpers. It does not delete order history or historical prices.
+
+`cleanup_perf_panel_test_services` soft-deactivates leftover `Perf Panel <number>` catalogue rows created by workspace performance seed helpers. It does not delete order history.
 
 `backfill_mixed_collection_mode` recomputes pending assignment collection mode after the ALL-items rule. Accepted mixed HOME orders are listed for manual review.

@@ -234,4 +234,12 @@ def sync_services(
             break
         # Refresh map if we created categories elsewhere (not here); services don't create categories.
 
+    if out.stats.failed:
+        return out
+
+    from diagnostics_engine.services.catalog_import.deactivate_missing import (
+        deactivate_services_missing_from_csv,
+    )
+
+    out.merge(deactivate_services_missing_from_csv(data_dir=data_dir, dry_run=dry_run))
     return out

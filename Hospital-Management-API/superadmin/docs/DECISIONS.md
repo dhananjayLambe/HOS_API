@@ -56,3 +56,39 @@ status: draft
 | Alternatives | Treat clinic-admin KYA approval as clinic approval; store access only on `User.is_active`. |
 | Consequences | Super Admin can approve or reject clinics and activate or deactivate access without changing clinic-admin KYA. Approving a clinic sets `is_approved`, `kyc_completed`, and `kyc_verified`. Existing KYA-verified clinics were backfilled as approved and access-active. |
 | References | [SUPER_ADMIN_CLINIC_MANAGEMENT_PLAN.md](../../../docs/backend/Hospital-Management-API/SUPER_ADMIN_CLINIC_MANAGEMENT_PLAN.md) |
+
+## ADR-005: Super Admin lab approval, order receiving, and branch pricing stay separate
+
+| Field | Value |
+|---|---|
+| Status | Accepted |
+| Date | 2026-12-31 |
+| Context | Lab self-registration creates pending organisations. Pricing and readiness previously required terminal commands. |
+| Decision | Super Admin lab APIs live in `superadmin`. Approve sets `APPROVED`, `is_verified`, `onboarding_completed`, and lab-admin login. Activate separately enables order receiving. Branch test pricing reuses `BranchServicePricing` validity versions. XLSX import reuses the existing importer. Readiness reuses `LabOnboardingValidator` after the `mrp` fix. |
+| Alternatives | Treat approval as order activation; overwrite prices in place; add a second pricing history table. |
+| Consequences | Super Admin can manage labs from `/super-admin-dashboard/labs/` without changing confirmed order snapshots or existing assignments. Explicit workbook `No` hides a priced test without deleting the row. |
+| References | [SUPER_ADMIN_LAB_MANAGEMENT_PLAN.md](../../../docs/backend/Hospital-Management-API/SUPER_ADMIN_LAB_MANAGEMENT_PLAN.md) |
+
+## ADR-006: Super Admin branch edits stay separate from order receiving
+
+| Field | Value |
+|---|---|
+| Status | Accepted |
+| Date | 2026-12-31 |
+| Context | Super Admin could view branch address and operations but could not correct them. Pricing history showed prices without actor, time, or non-price changes. |
+| Decision | `PATCH /api/superadmin/labs/branches/<id>/` updates address and operational fields only. Activate and Deactivate remain the only order-receiving controls. Pricing rows expose catalogue category, derived department, and sample type. History returns actor, timestamps, version diffs, and `BusinessAudit` change events. |
+| Alternatives | Combine branch edits with Activate; store a second pricing history table; treat test availability as routing eligibility. |
+| Consequences | Super Admin can correct branch operations without turning orders on. Test offered stays `BranchServicePricing.is_available`. Can receive new orders stays organisation and branch routing eligibility. |
+| References | [SUPER_ADMIN_LAB_MANAGEMENT_PLAN.md](../../../docs/backend/Hospital-Management-API/SUPER_ADMIN_LAB_MANAGEMENT_PLAN.md) |
+
+## ADR-007: Super Admin lab documents open from the stored media key
+
+| Field | Value |
+|---|---|
+| Status | Accepted |
+| Date | 2026-12-31 |
+| Context | Super Admin could list lab documents but View opened a blank blob tab, so license files could not be checked during verification. Production `DEBUG=False` does not serve `/media/` from Django. |
+| Decision | Keep `LabDocument.file` keys as `labs/organizations/<organization_id>/documents/<uuid><ext>`. Detail returns `storage_path` and `file_url`. View streams the same key through the authenticated Super Admin document API and previews the blob in page. |
+| Alternatives | Open public `/media/` URLs; copy files into a second review folder; hard-code local disk paths. |
+| Consequences | Super Admin can preview KYC files in development, UAT, and production. The same relative key remains valid after S3 storage is enabled. |
+| References | [SUPER_ADMIN_LAB_MANAGEMENT_PLAN.md](../../../docs/backend/Hospital-Management-API/SUPER_ADMIN_LAB_MANAGEMENT_PLAN.md) |

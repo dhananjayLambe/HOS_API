@@ -2,7 +2,7 @@
 owner: diagnostics_engine-team
 module: diagnostics_engine
 version: 1.0
-last_updated: 2026-06-27
+last_updated: 2026-12-31
 reviewed_by: —
 status: approved
 ---

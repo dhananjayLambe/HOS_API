@@ -288,4 +288,13 @@ def sync_packages(
         out.merge(part)
         if strict and part.stats.failed:
             break
+
+    if out.stats.failed:
+        return out
+
+    from diagnostics_engine.services.catalog_import.deactivate_missing import (
+        deactivate_packages_missing_from_csv,
+    )
+
+    out.merge(deactivate_packages_missing_from_csv(data_dir=data_dir, dry_run=dry_run))
     return out

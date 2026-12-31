@@ -27,6 +27,8 @@ def _connected(key: str, label: str, value: int) -> dict:
 def overview_payload() -> dict:
     from clinic.models import Clinic
     from doctor.models import doctor
+    from labs.choices.auth import RegistrationStatus
+    from labs.models import LabDocument, LabOrganization
 
     total_doctors = doctor.objects.count()
     pending_approvals = doctor.objects.filter(
@@ -34,10 +36,16 @@ def overview_payload() -> dict:
     ).count()
     pending_kyc = doctor.objects.filter(kyc_overall_status__in=["pending_review", "incomplete", "failed"]).count()
     pending_clinics = Clinic.objects.filter(status="pending").count()
+    total_labs = LabOrganization.objects.filter(is_deleted=False).count()
+    pending_labs = LabOrganization.objects.filter(
+        is_deleted=False,
+        registration_status__in=[RegistrationStatus.PENDING, RegistrationStatus.UNDER_REVIEW],
+    ).count()
+    pending_lab_documents = LabDocument.objects.filter(is_deleted=False, is_verified=False).count()
     return {
         "metrics": [
             _connected("total_doctors", "Total Doctors", total_doctors),
-            _metric("total_labs", "Total Labs"),
+            _connected("total_labs", "Total Labs", total_labs),
             _metric("total_patients", "Total Patients"),
             _metric("diagnostic_orders", "Diagnostic Orders"),
         ],
@@ -45,8 +53,8 @@ def overview_payload() -> dict:
             {**_connected("doctor_approvals", "Doctor approvals", pending_approvals), "href": "/super-admin-dashboard/doctors/"},
             {**_connected("doctor_kyc", "Doctor KYC", pending_kyc), "href": "/super-admin-dashboard/doctors/"},
             {**_connected("clinic_approvals", "Clinic approvals", pending_clinics), "href": "/super-admin-dashboard/clinics/"},
-            {**_metric("lab_approvals", "Lab approvals"), "href": "/super-admin-dashboard/labs/"},
-            {**_metric("lab_documents", "Lab documents"), "href": "/super-admin-dashboard/labs/"},
+            {**_connected("lab_approvals", "Lab approvals", pending_labs), "href": "/super-admin-dashboard/labs/"},
+            {**_connected("lab_documents", "Lab documents", pending_lab_documents), "href": "/super-admin-dashboard/labs/"},
             {**_metric("orders_awaiting_lab", "Orders awaiting lab acceptance"), "href": "/super-admin-dashboard/orders/"},
             {**_metric("collections", "Collections"), "href": "/super-admin-dashboard/collections/"},
             {**_metric("reports", "Reports"), "href": "/super-admin-dashboard/reports/"},

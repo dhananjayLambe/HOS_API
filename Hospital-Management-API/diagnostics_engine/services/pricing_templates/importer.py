@@ -3,14 +3,12 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Dict, List
 
 from django.db import transaction
-from django.utils import timezone
 from openpyxl import load_workbook
 
 from diagnostics_engine.models.catalog import DiagnosticServiceMaster
-from diagnostics_engine.models.choices import CommissionType
 from diagnostics_engine.services.pricing_templates import constants as C
 from diagnostics_engine.services.pricing_templates.excel_utils import (
     find_pricing_header_row,
@@ -25,7 +23,8 @@ from diagnostics_engine.services.pricing_templates.validators import (
     validate_import_headers,
     validate_supported_pricing_row,
 )
-from labs.models import BranchServicePricing, LabBranch
+from labs.models import LabBranch
+from labs.services.branch_service_pricing import active_pricing_row, apply_branch_service_pricing
 
 
 class LabPricingImportStrictAbort(Exception):
@@ -45,6 +44,7 @@ class ImportStats:
     updated: int = 0
     skipped: int = 0
     unchanged: int = 0
+    deactivated: int = 0
     failed: int = 0
     errors: List[str] = field(default_factory=list)
 
@@ -75,101 +75,33 @@ def _resolve_service(code: str) -> DiagnosticServiceMaster:
     )
 
 
-def _phase1_snapshots(selling_price: Decimal, cost_price: Decimal) -> tuple[Decimal, Decimal, Decimal]:
-    """lab_payout, doctor_margin, platform_margin (Phase 1: no doctor slice)."""
-    return cost_price, Decimal("0"), selling_price - cost_price
-
-
 def _upsert_row(
     branch: LabBranch,
     svc: DiagnosticServiceMaster,
     *,
-    selling_price: Decimal,
-    cost_price: Decimal,
-    report_hours: int,
-    home_collection: bool,
+    selling_price: Decimal | None,
+    cost_price: Decimal | None,
+    report_hours: int | None,
+    home_collection: bool | None,
     remarks: str,
+    is_available: bool | None,
     dry_run: bool,
 ) -> str:
-    """Upsert active BranchServicePricing. Imported rows are always is_available=True."""
-    existing = (
-        BranchServicePricing.objects.filter(
-            branch=branch,
-            service=svc,
-            is_deleted=False,
-            is_active=True,
-        )
-        .order_by("-updated_at")
-        .first()
+    """Create, update, version, or hide branch pricing from one workbook row."""
+    outcome, _row, _history = apply_branch_service_pricing(
+        branch,
+        svc,
+        selling_price=selling_price,
+        cost_price=cost_price,
+        report_delivery_hours=report_hours,
+        home_collection_supported=home_collection,
+        is_available=is_available,
+        remarks=remarks,
+        dry_run=dry_run,
     )
-
-    lab_payout, doctor_snap, platform_snap = _phase1_snapshots(selling_price, cost_price)
-
-    metadata: Dict[str, Any] = dict(existing.metadata) if existing and existing.metadata else {}
-    if remarks:
-        metadata["remarks"] = remarks
-    elif "remarks" in metadata:
-        metadata.pop("remarks")
-
-    if dry_run:
-        return "created" if existing is None else "updated"
-
-    if existing is None:
-        BranchServicePricing.objects.create(
-            branch=branch,
-            service=svc,
-            selling_price=selling_price,
-            cost_price=cost_price,
-            platform_margin_type=CommissionType.FLAT,
-            platform_margin_value=Decimal("0"),
-            doctor_commission_type=CommissionType.FLAT,
-            doctor_commission_value=Decimal("0"),
-            valid_from=timezone.now().date(),
-            is_active=True,
-            is_available=True,
-            home_collection_supported=home_collection,
-            report_delivery_hours=report_hours,
-            metadata=metadata,
-            lab_payout_snapshot=lab_payout,
-            doctor_margin_snapshot=doctor_snap,
-            platform_margin_snapshot=platform_snap,
-            currency="INR",
-        )
-        return "created"
-
-    changed = False
-    if existing.selling_price != selling_price:
-        existing.selling_price = selling_price
-        changed = True
-    if existing.cost_price != cost_price:
-        existing.cost_price = cost_price
-        changed = True
-    if existing.report_delivery_hours != report_hours:
-        existing.report_delivery_hours = report_hours
-        changed = True
-    if existing.home_collection_supported != home_collection:
-        existing.home_collection_supported = home_collection
-        changed = True
-    if existing.is_available is not True:
-        existing.is_available = True
-        changed = True
-    if existing.metadata != metadata:
-        existing.metadata = metadata
-        changed = True
-    if existing.lab_payout_snapshot != lab_payout:
-        existing.lab_payout_snapshot = lab_payout
-        changed = True
-    if existing.doctor_margin_snapshot != doctor_snap:
-        existing.doctor_margin_snapshot = doctor_snap
-        changed = True
-    if existing.platform_margin_snapshot != platform_snap:
-        existing.platform_margin_snapshot = platform_snap
-        changed = True
-
-    if changed:
-        existing.save()
-        return "updated"
-    return "skipped"
+    if outcome == "skipped":
+        return "unchanged" if active_pricing_row(branch, svc) is not None else "skipped"
+    return outcome
 
 
 def import_lab_pricing(
@@ -208,24 +140,15 @@ def import_lab_pricing(
             for excel_row, row in rows_iter:
                 avail_raw = row.get("is_available")
                 try:
-                    if avail_raw in (None, ""):
-                        stats.skipped += 1
-                        continue
-                    availability = parse_bool(avail_raw)
+                    availability = parse_bool(avail_raw) if avail_raw not in (None, "") else None
                 except ValueError as exc:
                     _row_fail(excel_row, str(exc))
                     continue
 
-                if availability is not True:
-                    stats.skipped += 1
-                    continue
-
-                err = validate_supported_pricing_row(row)
-                if err:
-                    _row_fail(excel_row, err)
-                    continue
-
                 svc_code = str(row.get("service_code", "")).strip()
+                if not svc_code:
+                    _row_fail(excel_row, "Missing service_code")
+                    continue
 
                 try:
                     svc = _resolve_service(svc_code)
@@ -233,20 +156,66 @@ def import_lab_pricing(
                     _row_fail(excel_row, f"Unknown service_code {svc_code!r}")
                     continue
 
-                sp = parse_decimal(row["selling_price"])
-                cp = parse_decimal(row["cost_price"])
-                assert sp is not None and cp is not None
+                existing = active_pricing_row(branch, svc)
+
+                if availability is False:
+                    try:
+                        outcome = _upsert_row(
+                            branch,
+                            svc,
+                            selling_price=None,
+                            cost_price=None,
+                            report_hours=None,
+                            home_collection=None,
+                            remarks="",
+                            is_available=False,
+                            dry_run=dry_run,
+                        )
+                    except Exception as exc:
+                        _row_fail(excel_row, str(exc))
+                        continue
+                    if outcome == "deactivated":
+                        stats.deactivated += 1
+                    elif outcome == "unchanged":
+                        stats.unchanged += 1
+                    else:
+                        stats.skipped += 1
+                    continue
+
+                if availability is None and existing is None:
+                    stats.skipped += 1
+                    continue
+
+                if availability is True or (
+                    availability is None
+                    and (row.get("selling_price") not in (None, "") or row.get("cost_price") not in (None, ""))
+                ):
+                    err = validate_supported_pricing_row(row)
+                    if err:
+                        _row_fail(excel_row, err)
+                        continue
+                elif availability is None:
+                    stats.skipped += 1
+                    continue
+
+                sp = parse_decimal(row.get("selling_price"))
+                cp = parse_decimal(row.get("cost_price"))
+                if availability is True:
+                    assert sp is not None and cp is not None
 
                 tat_raw = row.get("report_delivery_hours")
                 if tat_raw not in (None, ""):
                     report_hours = parse_int(tat_raw) or svc.tat_hours_default
                 else:
-                    report_hours = svc.tat_hours_default
+                    report_hours = None if availability is None else svc.tat_hours_default
 
                 hc_raw = row.get("home_collection_supported")
-                home_collection = (
-                    parse_bool(hc_raw) if hc_raw not in (None, "") else svc.home_collection_possible
-                )
+                if hc_raw not in (None, ""):
+                    home_collection = bool(parse_bool(hc_raw))
+                elif availability is None:
+                    home_collection = None
+                else:
+                    home_collection = bool(svc.home_collection_possible)
                 remarks = str(row.get("remarks") or "").strip()
 
                 try:
@@ -256,8 +225,9 @@ def import_lab_pricing(
                         selling_price=sp,
                         cost_price=cp,
                         report_hours=report_hours,
-                        home_collection=bool(home_collection),
+                        home_collection=home_collection,
                         remarks=remarks,
+                        is_available=True if availability is True else None,
                         dry_run=dry_run,
                     )
                 except Exception as exc:
@@ -268,6 +238,10 @@ def import_lab_pricing(
                     stats.created += 1
                 elif outcome == "updated":
                     stats.updated += 1
+                elif outcome == "deactivated":
+                    stats.deactivated += 1
+                elif outcome == "skipped":
+                    stats.skipped += 1
                 else:
                     stats.unchanged += 1
 

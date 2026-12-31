@@ -92,3 +92,15 @@ status: approved
 | Alternatives | Put the figures on the operational Dashboard; treat selling price as cash collected (rejected) |
 | Consequences | A previous month can change if an order received that month is completed later. No new models |
 | References | `docs/frontend/Hospital-Web-UI/MONTHLY_REVENUE.md` |
+
+## ADR-L009: Branch test prices keep history through inactive versions
+
+| Field | Value |
+|---|---|
+| Status | Accepted |
+| Date | 2026-12-31 |
+| Context | Super Admin and workbook import need previous selling and cost prices after a change |
+| Decision | Keep one active `BranchServicePricing` row per branch and test. A selling or cost change closes the current row and creates a new active version. `is_available=False` hides the current row and does not delete it |
+| Alternatives | Overwrite the active row in place; add a separate pricing history table |
+| Consequences | Confirmed order snapshots stay unchanged. Import `No` deactivates availability only |
+| References | `docs/backend/Hospital-Management-API/SUPER_ADMIN_LAB_MANAGEMENT_PLAN.md` |

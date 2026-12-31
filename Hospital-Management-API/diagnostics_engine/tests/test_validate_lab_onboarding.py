@@ -92,6 +92,18 @@ class ValidateLabOnboardingTests(TestCase):
         self.assertIn("Overall Readiness: READY", text)
         self.assertIn("Organization Checks: PASSED", text)
 
+    def test_priced_row_without_mrp_does_not_raise(self):
+        report = LabOnboardingValidator(
+            lab_id=self.branch.branch_code,
+            pincode="416002",
+            test_tokens=[self.svc.code],
+            home_collection=True,
+        ).run()
+        self.assertTrue(report.checks.get("pricing"))
+        pricing_lines = " ".join(report.sections["pricing"].lines)
+        self.assertIn("selling_price=", pricing_lines)
+        self.assertNotIn("mrp=", pricing_lines)
+
     def test_missing_pricing(self):
         BranchServicePricing.objects.filter(branch=self.branch, service=self.svc).delete()
         text = self._call()

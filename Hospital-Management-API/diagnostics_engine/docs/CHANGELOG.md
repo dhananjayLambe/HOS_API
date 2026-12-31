@@ -2,12 +2,20 @@
 owner: diagnostics_engine-team
 module: diagnostics_engine
 version: 1.0
-last_updated: 2026-06-27
+last_updated: 2026-12-31
 reviewed_by: —
 status: approved
 ---
 
 # Changelog — diagnostics_engine
+
+## 2026-12-31
+
+- Added `cleanup_await_test_services` to soft-deactivate leftover Await catalogue rows created by workspace seed/test data
+- Added `cleanup_booking_test_services` to soft-deactivate leftover Booking Test catalogue rows created by booking test helpers
+- Added `cleanup_perf_panel_test_services` to soft-deactivate leftover Perf Panel catalogue rows created by workspace performance seed data
+- Catalogue CSV import now soft-deactivates active services and packages whose codes are missing from the master files
+- Workspace performance seed now reuses an existing master catalogue service instead of creating Await or Perf Panel rows
 
 ## 2026-12-28
 

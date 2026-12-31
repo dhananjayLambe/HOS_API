@@ -1,0 +1,492 @@
+ordering,code,name,category_code,short_name,sample_type,home_collection_possible,tat_hours_default,is_active,source_file
+10,CARDIO-ECG,Electrocardiogram,ECG,ECG,None,false,1,true,cardiology_services.csv
+20,CARDIO-2DECHO,2D Echocardiography,ECHO,2D Echo,None,false,4,true,cardiology_services.csv
+30,CARDIO-TMT,Treadmill Test,TMT,TMT,None,false,4,true,cardiology_services.csv
+40,CARDIO-HOLTER,24 Hour Holter Monitoring,HOLTER,Holter,None,false,24,true,cardiology_services.csv
+50,CARDIO-AMBULATORY-BP,24 Hour Ambulatory Blood Pressure Monitoring,HOLTER,ABPM,None,false,24,true,cardiology_services.csv
+60,CARDIO-STRESS-ECHO,Stress Echocardiography,ECHO,Stress Echo,None,false,12,true,cardiology_services.csv
+70,CARDIO-COLOR-DOPPLER,Color Doppler Echocardiography,ECHO,Color Doppler,None,false,12,true,cardiology_services.csv
+80,CARDIO-TEE,Transesophageal Echocardiography,ECHO,TEE,None,false,24,true,cardiology_services.csv
+90,CARDIO-FETAL-ECHO,Fetal Echocardiography,FETAL,Fetal Echo,None,false,24,true,cardiology_services.csv
+100,CARDIO-CORONARY-ANGIO,Coronary Angiography,ANGIO,Coronary Angio,None,false,48,true,cardiology_services.csv
+110,CARDIO-CT-ANGIO,CT Coronary Angiography,ANGIO,CT Angio,None,false,48,true,cardiology_services.csv
+120,CARDIO-PERIPHERAL-ANGIO,Peripheral Angiography,ANGIO,Peripheral Angio,None,false,48,true,cardiology_services.csv
+130,CARDIO-CAROTID-ANGIO,Carotid Angiography,ANGIO,Carotid Angio,None,false,48,true,cardiology_services.csv
+140,CARDIO-PACEMAKER-CHECK,Pacemaker Evaluation,PACEMAKER,Pacemaker,None,false,24,true,cardiology_services.csv
+150,CARDIO-ICD-CHECK,ICD Device Evaluation,PACEMAKER,ICD Check,None,false,24,true,cardiology_services.csv
+160,CARDIO-CARDIAC-MRI,Cardiac MRI,CARDIACMRI,Cardiac MRI,None,false,72,true,cardiology_services.csv
+170,CARDIO-CARDIAC-CT,Cardiac CT Scan,CARDIACCT,Cardiac CT,None,false,48,true,cardiology_services.csv
+180,CARDIO-MYOCARDIAL-PERFUSION,Myocardial Perfusion Scan,NUCLEAR,Perfusion Scan,None,false,72,true,cardiology_services.csv
+190,CARDIO-ARTERIAL-STIFFNESS,Arterial Stiffness Study,VASCULAR,Arterial Stiffness,None,false,24,true,cardiology_services.csv
+200,CARDIO-ANKLE-BRACHIAL,Ankle Brachial Index,VASCULAR,ABI,None,false,12,true,cardiology_services.csv
+210,CARDIO-VASCULAR-SCREEN,Vascular Screening Panel,VASCULAR,Vascular Screen,None,false,24,true,cardiology_services.csv
+220,CARDIO-CARDIAC-RISK-ASSESSMENT,Comprehensive Cardiac Risk Assessment,CARDIORISK,Cardiac Risk,None,false,24,true,cardiology_services.csv
+230,CARDIO-PREOP-CLEARANCE,Preoperative Cardiac Evaluation,CARDIORISK,Preop Cardiac,None,false,24,true,cardiology_services.csv
+240,CARDIO-SPORTS-CLEARANCE,Sports Cardiac Fitness Evaluation,CARDIORISK,Sports Cardiac,None,false,24,true,cardiology_services.csv
+250,CARDIO-HEART-FAILURE-ASSESSMENT,Heart Failure Evaluation,CARDIOHF,HF Assessment,None,false,24,true,cardiology_services.csv
+260,CARDIO-VALVULAR-ASSESSMENT,Valvular Heart Disease Assessment,CARDIOVALVE,Valve Assessment,None,false,24,true,cardiology_services.csv
+270,CARDIO-ARRHYTHMIA-ASSESSMENT,Arrhythmia Evaluation,CARDIOARRHYTHMIA,Arrhythmia,None,false,24,true,cardiology_services.csv
+280,CARDIO-CONGENITAL-ECHO,Congenital Heart Disease Echocardiography,FETAL,CHD Echo,None,false,24,true,cardiology_services.csv
+290,CARDIO-EXERCISE-STRESS,Exercise Stress Testing,TMT,Exercise Stress,None,false,12,true,cardiology_services.csv
+300,CARDIO-PULMONARY-STRESS,Cardiopulmonary Exercise Test,CPET,CPET,None,false,24,true,cardiology_services.csv
+310,CARDIO-ENDOTHELIAL-FUNCTION,Endothelial Function Test,VASCULAR,Endothelial Test,None,false,24,true,cardiology_services.csv
+320,CARDIO-CALCIUM-SCORE,Coronary Calcium Score,CARDIACCT,Calcium Score,None,false,48,true,cardiology_services.csv
+330,CARDIO-RHYTHM-EVALUATION,Advanced Rhythm Evaluation,ELECTROPHYSIOLOGY,Rhythm Study,None,false,48,true,cardiology_services.csv
+340,CARDIO-EPS,Electrophysiology Study,ELECTROPHYSIOLOGY,EPS,None,false,72,true,cardiology_services.csv
+350,CARDIO-TILT-TABLE,Tilt Table Test,ELECTROPHYSIOLOGY,Tilt Table,None,false,24,true,cardiology_services.csv
+360,CARDIO-CARDIAC-CHECKUP,Comprehensive Cardiac Checkup,CARDIORISK,Cardiac Checkup,None,false,24,true,cardiology_services.csv
+370,CARDIO-HYPERTENSION-WORKUP,Hypertension Cardiac Workup,CARDIORISK,HTN Workup,None,false,24,true,cardiology_services.csv
+380,CARDIO-DIABETIC-CARDIAC,Diabetic Cardiac Evaluation,CARDIORISK,Diabetic Cardiac,None,false,24,true,cardiology_services.csv
+390,CARDIO-PEDIATRIC-ECHO,Pediatric Echocardiography,PEDIATRICCARDIO,Ped Echo,None,false,24,true,cardiology_services.csv
+400,CARDIO-PEDIATRIC-ECG,Pediatric ECG,PEDIATRICCARDIO,Ped ECG,None,false,6,true,cardiology_services.csv
+10,DIAB-DIABETIC-FOOT-ASSESSMENT,Diabetic Foot Assessment,DIABETIC,Diabetic Foot,None,false,24,true,diabetology_services.csv
+20,DIAB-NEUROPATHY-ASSESSMENT,Diabetic Neuropathy Assessment,DIABETIC,Neuropathy Assessment,None,false,24,true,diabetology_services.csv
+30,DIAB-RETINOPATHY-ASSESSMENT,Diabetic Retinopathy Evaluation,DIABETIC,Retinopathy,None,false,24,true,diabetology_services.csv
+40,DIAB-NEPHROPATHY-ASSESSMENT,Diabetic Nephropathy Assessment,DIABETIC,Nephropathy,None,false,24,true,diabetology_services.csv
+50,DIAB-DIABETIC-CARDIAC-RISK,Diabetic Cardiac Risk Evaluation,DIABETIC,Cardiac Risk,None,false,24,true,diabetology_services.csv
+60,DIAB-METABOLIC-SYNDROME,Metabolic Syndrome Clinical Assessment,DIABETIC,Metabolic Syndrome,None,false,24,true,diabetology_services.csv
+70,DIAB-OBESITY-DIABETIC,Obesity and Diabetes Evaluation,DIABETIC,Obesity Diabetes,None,false,24,true,diabetology_services.csv
+80,DIAB-INSULIN-THERAPY-PLAN,Insulin Therapy Planning,DIABETIC,Insulin Therapy,None,false,24,true,diabetology_services.csv
+90,DIAB-CGM-REVIEW,Continuous Glucose Monitoring Review,DIABETIC,CGM Review,None,false,24,true,diabetology_services.csv
+100,DIAB-GLUCOMETER-REVIEW,Glucometer Trend Analysis,DIABETIC,Glucometer Review,None,false,24,true,diabetology_services.csv
+110,DIAB-GESTATIONAL-DIABETES,Gestational Diabetes Assessment,DIABETIC,GDM Assessment,None,false,24,true,diabetology_services.csv
+120,DIAB-PREDIABETES-ASSESSMENT,Prediabetes Clinical Assessment,DIABETIC,Prediabetes,None,false,24,true,diabetology_services.csv
+130,DIAB-INSULIN-RESISTANCE-CLINICAL,Clinical Insulin Resistance Evaluation,DIABETIC,Insulin Resistance,None,false,24,true,diabetology_services.csv
+140,DIAB-DIABETIC-ULCER,Diabetic Ulcer Evaluation,DIABETIC,Diabetic Ulcer,None,false,24,true,diabetology_services.csv
+150,DIAB-DIABETIC-INFECTION,Diabetic Infection Assessment,DIABETIC,Diabetic Infection,None,false,24,true,diabetology_services.csv
+160,DIAB-DIABETIC-LIFESTYLE,Diabetes Lifestyle Risk Assessment,DIABETIC,Lifestyle Assessment,None,false,24,true,diabetology_services.csv
+170,DIAB-DIABETIC-DIET,Diabetic Nutrition Assessment,DIABETIC,Diet Assessment,None,false,24,true,diabetology_services.csv
+180,DIAB-HYPOGLYCEMIA-ASSESSMENT,Hypoglycemia Risk Assessment,DIABETIC,Hypoglycemia,None,false,24,true,diabetology_services.csv
+190,DIAB-HYPERGLYCEMIA-ASSESSMENT,Hyperglycemia Clinical Assessment,DIABETIC,Hyperglycemia,None,false,24,true,diabetology_services.csv
+200,DIAB-DIABETIC-EYE-CARE,Diabetic Eye Care Evaluation,DIABETIC,Eye Care,None,false,24,true,diabetology_services.csv
+210,DIAB-DIABETIC-KIDNEY-CARE,Diabetic Kidney Care Evaluation,DIABETIC,Kidney Care,None,false,24,true,diabetology_services.csv
+220,DIAB-CHILD-DIABETES,Pediatric Diabetes Evaluation,DIABETIC,Pediatric Diabetes,None,false,24,true,diabetology_services.csv
+230,DIAB-TYPE1-ASSESSMENT,Type 1 Diabetes Clinical Assessment,DIABETIC,Type 1 Diabetes,None,false,24,true,diabetology_services.csv
+240,DIAB-TYPE2-ASSESSMENT,Type 2 Diabetes Clinical Assessment,DIABETIC,Type 2 Diabetes,None,false,24,true,diabetology_services.csv
+250,DIAB-DIABETIC-VASCULAR,Diabetic Vascular Complication Assessment,DIABETIC,Vascular Assessment,None,false,24,true,diabetology_services.csv
+260,DIAB-DIABETIC-FOOT-RISK,Diabetic Foot Risk Stratification,DIABETIC,Foot Risk,None,false,24,true,diabetology_services.csv
+270,DIAB-POSTPRANDIAL-PATTERN,Post Meal Sugar Pattern Assessment,DIABETIC,PP Pattern,None,false,24,true,diabetology_services.csv
+280,DIAB-LONGTERM-SUGAR-REVIEW,Long Term Glycemic Control Review,DIABETIC,Glycemic Review,None,false,24,true,diabetology_services.csv
+290,DIAB-DIABETIC-FOLLOWUP,Comprehensive Diabetes Follow Up,DIABETIC,Diabetes Follow Up,None,false,24,true,diabetology_services.csv
+300,DIAB-DIABETIC-COMPLICATIONS,Diabetes Complication Screening,DIABETIC,Complication Screening,None,false,24,true,diabetology_services.csv
+10,ENDO-PITUITARY-ASSESSMENT,Pituitary Function Assessment,ENDO,Pituitary Assessment,None,false,24,true,endocrinology_services.csv
+20,ENDO-ADRENAL-ASSESSMENT,Adrenal Function Assessment,ENDO,Adrenal Assessment,None,false,24,true,endocrinology_services.csv
+30,ENDO-METABOLIC-ASSESSMENT,Metabolic Endocrine Assessment,ENDO,Metabolic Assessment,None,false,24,true,endocrinology_services.csv
+40,ENDO-OBESITY-ASSESSMENT,Endocrine Obesity Evaluation,ENDO,Obesity Assessment,None,false,24,true,endocrinology_services.csv
+50,ENDO-GROWTH-ASSESSMENT,Growth Disorder Evaluation,ENDO,Growth Assessment,None,false,24,true,endocrinology_services.csv
+60,ENDO-PUBERTY-ASSESSMENT,Delayed or Precocious Puberty Assessment,ENDO,Puberty Assessment,None,false,24,true,endocrinology_services.csv
+70,ENDO-BONE-METABOLIC,Metabolic Bone Disease Assessment,ENDO,Bone Metabolic,None,false,24,true,endocrinology_services.csv
+80,ENDO-OSTEOPOROSIS-ASSESSMENT,Osteoporosis Endocrine Evaluation,ENDO,Osteoporosis,None,false,24,true,endocrinology_services.csv
+90,ENDO-THYROID-NODULE-ASSESSMENT,Thyroid Nodule Evaluation,ENDO,Thyroid Nodule,None,false,24,true,endocrinology_services.csv
+100,ENDO-THYROID-CANCER-FOLLOWUP,Thyroid Cancer Follow Up Assessment,ENDO,Thyroid Cancer FU,None,false,24,true,endocrinology_services.csv
+110,ENDO-PCOS-ENDO,PCOS Endocrine Assessment,ENDO,PCOS Endocrine,None,false,24,true,endocrinology_services.csv
+120,ENDO-INFERTILITY-HORMONAL,Female Hormonal Infertility Assessment,ENDO,Fertility Hormonal,None,false,24,true,endocrinology_services.csv
+130,ENDO-MALE-HORMONAL,Male Hormonal Evaluation,ENDO,Male Hormonal,None,false,24,true,endocrinology_services.csv
+140,ENDO-PITUITARY-MRI-REVIEW,Pituitary MRI Clinical Review,ENDO,Pituitary MRI Review,None,false,24,true,endocrinology_services.csv
+150,ENDO-ADRENAL-INCIDENTALOMA,Adrenal Incidentaloma Evaluation,ENDO,Adrenal Incidentaloma,None,false,24,true,endocrinology_services.csv
+160,ENDO-HYPERTENSION-ENDO,Secondary Hypertension Endocrine Workup,ENDO,Endocrine HTN,None,false,24,true,endocrinology_services.csv
+170,ENDO-ELECTROLYTE-DISORDER,Electrolyte Disorder Endocrine Evaluation,ENDO,Electrolyte Disorder,None,false,24,true,endocrinology_services.csv
+180,ENDO-MENOPAUSE-HORMONAL,Menopause Hormonal Assessment,ENDO,Menopause Assessment,None,false,24,true,endocrinology_services.csv
+190,ENDO-ANDROLOGY,Andrology Endocrine Evaluation,ENDO,Andrology,None,false,24,true,endocrinology_services.csv
+200,ENDO-CUSHING-ASSESSMENT,Cushing Syndrome Evaluation,ENDO,Cushing Assessment,None,false,24,true,endocrinology_services.csv
+210,ENDO-ACROMEGALY-ASSESSMENT,Acromegaly Evaluation,ENDO,Acromegaly,None,false,24,true,endocrinology_services.csv
+220,ENDO-HYPOPITUITARY-ASSESSMENT,Hypopituitarism Assessment,ENDO,Hypopituitary,None,false,24,true,endocrinology_services.csv
+230,ENDO-THYROID-EYE-ASSESSMENT,Thyroid Eye Disease Assessment,ENDO,Thyroid Eye,None,false,24,true,endocrinology_services.csv
+240,ENDO-METABOLIC-SYNDROME,Metabolic Syndrome Assessment,ENDO,Metabolic Syndrome,None,false,24,true,endocrinology_services.csv
+250,ENDO-CHILD-ENDO,Pediatric Endocrine Evaluation,ENDO,Ped Endocrine,None,false,24,true,endocrinology_services.csv
+260,ENDO-INSULIN-RESISTANCE,Insulin Resistance Clinical Assessment,ENDO,Insulin Resistance,None,false,24,true,endocrinology_services.csv
+270,ENDO-REPRODUCTIVE-ENDO,Reproductive Endocrine Assessment,ENDO,Reproductive Endo,None,false,24,true,endocrinology_services.csv
+280,ENDO-HORMONE-THERAPY-FOLLOWUP,Hormone Therapy Follow Up,ENDO,Hormone Therapy FU,None,false,24,true,endocrinology_services.csv
+290,ENDO-THYROID-PREGNANCY,Thyroid Disorder in Pregnancy Assessment,ENDO,Thyroid Pregnancy,None,false,24,true,endocrinology_services.csv
+300,ENDO-POST-BARIATRIC,Post Bariatric Endocrine Assessment,ENDO,Post Bariatric,None,false,24,true,endocrinology_services.csv
+10,GASTRO-UPPER-GI-ENDOSCOPY,Upper GI Endoscopy,GASTROPROC,UGI Endoscopy,None,false,12,true,gastro_services.csv
+20,GASTRO-COLONOSCOPY,Colonoscopy,GASTROPROC,Colonoscopy,None,false,24,true,gastro_services.csv
+30,GASTRO-SIGMOIDOSCOPY,Sigmoidoscopy,GASTROPROC,Sigmoidoscopy,None,false,12,true,gastro_services.csv
+40,GASTRO-PROCTOSCOPY,Proctoscopy,GASTROPROC,Proctoscopy,None,false,12,true,gastro_services.csv
+50,GASTRO-ERCP,Endoscopic Retrograde Cholangiopancreatography,GASTROPROC,ERCP,None,false,48,true,gastro_services.csv
+60,GASTRO-EUS,Endoscopic Ultrasound,GASTROPROC,EUS,None,false,48,true,gastro_services.csv
+70,GASTRO-CAPSULE-ENDOSCOPY,Capsule Endoscopy,GASTROPROC,Capsule Endoscopy,None,false,48,true,gastro_services.csv
+80,GASTRO-ENTEROSCOPY,Enteroscopy,GASTROPROC,Enteroscopy,None,false,48,true,gastro_services.csv
+90,GASTRO-LIVER-FIBROSIS-ASSESSMENT,Liver Fibrosis Clinical Assessment,HEPATOLOGY,Liver Fibrosis,None,false,24,true,gastro_services.csv
+100,GASTRO-CIRRHOSIS-ASSESSMENT,Cirrhosis Evaluation,HEPATOLOGY,Cirrhosis Assessment,None,false,24,true,gastro_services.csv
+110,GASTRO-FATTY-LIVER-ASSESSMENT,Fatty Liver Disease Assessment,HEPATOLOGY,Fatty Liver,None,false,24,true,gastro_services.csv
+120,GASTRO-IBD-ASSESSMENT,Inflammatory Bowel Disease Assessment,GASTROPROC,IBD Assessment,None,false,24,true,gastro_services.csv
+130,GASTRO-IBS-ASSESSMENT,Irritable Bowel Syndrome Evaluation,GASTROPROC,IBS Assessment,None,false,24,true,gastro_services.csv
+140,GASTRO-MALABSORPTION-ASSESSMENT,Malabsorption Syndrome Evaluation,GASTROPROC,Malabsorption,None,false,24,true,gastro_services.csv
+150,GASTRO-PANCREATIC-ASSESSMENT,Pancreatic Disorder Assessment,GASTROPROC,Pancreatic Assessment,None,false,24,true,gastro_services.csv
+160,GASTRO-HEPATITIS-ASSESSMENT,Hepatitis Clinical Evaluation,HEPATOLOGY,Hepatitis Assessment,None,false,24,true,gastro_services.csv
+170,GASTRO-GI-BLEED-ASSESSMENT,Gastrointestinal Bleeding Assessment,GASTROPROC,GI Bleed,None,false,12,true,gastro_services.csv
+180,GASTRO-PORTAL-HYPERTENSION,Portal Hypertension Evaluation,HEPATOLOGY,Portal HTN,None,false,24,true,gastro_services.csv
+190,GASTRO-CELIAC-ASSESSMENT,Celiac Disease Clinical Assessment,GASTROPROC,Celiac Assessment,None,false,24,true,gastro_services.csv
+200,GASTRO-REFLUX-ASSESSMENT,Gastroesophageal Reflux Evaluation,GASTROPROC,GERD Assessment,None,false,24,true,gastro_services.csv
+210,GASTRO-LIVER-TRANSPLANT-WORKUP,Liver Transplant Evaluation,HEPATOLOGY,Liver Tx Workup,None,false,48,true,gastro_services.csv
+220,GASTRO-HEPATIC-ENCEPHALOPATHY,Hepatic Encephalopathy Assessment,HEPATOLOGY,Hepatic Encephalopathy,None,false,24,true,gastro_services.csv
+230,GASTRO-NUTRITION-ASSESSMENT,Gastroenterology Nutrition Assessment,GASTROPROC,Nutrition Assessment,None,false,24,true,gastro_services.csv
+240,GASTRO-ENDOSCOPY-BIOPSY,Endoscopic Biopsy Procedure,GASTROPROC,Endoscopy Biopsy,Tissue,false,72,true,gastro_services.csv
+250,GASTRO-BARIATRIC-EVALUATION,Bariatric Surgery GI Evaluation,GASTROPROC,Bariatric GI,None,false,24,true,gastro_services.csv
+260,GASTRO-CHRONIC-DIARRHEA,Chronic Diarrhea Evaluation,GASTROPROC,Chronic Diarrhea,None,false,24,true,gastro_services.csv
+270,GASTRO-CONSTIPATION-ASSESSMENT,Chronic Constipation Evaluation,GASTROPROC,Constipation Assessment,None,false,24,true,gastro_services.csv
+280,GASTRO-HEMORRHOID-ASSESSMENT,Hemorrhoid Evaluation,GASTROPROC,Hemorrhoid Assessment,None,false,24,true,gastro_services.csv
+290,GASTRO-ANORECTAL-MANOMETRY,Anorectal Manometry,GASTROPROC,Anorectal Manometry,None,false,24,true,gastro_services.csv
+300,GASTRO-ESOPHAGEAL-MANOMETRY,Esophageal Manometry,GASTROPROC,Esophageal Manometry,None,false,24,true,gastro_services.csv
+10,GYNAE-COLPOSCOPY,Colposcopy,GYNAEPROC,Colposcopy,None,false,12,true,gynecology_services.csv
+20,GYNAE-HSG,Hysterosalpingography,GYNAEPROC,HSG,None,false,24,true,gynecology_services.csv
+30,GYNAE-FOLLICULAR-STUDY,Follicular Monitoring Study,GYNAEPROC,Follicular Study,None,false,12,true,gynecology_services.csv
+40,GYNAE-ENDOMETRIAL-STUDY,Endometrial Assessment,GYNAEPROC,Endometrial Study,None,false,24,true,gynecology_services.csv
+50,GYNAE-CERVICAL-BIOPSY,Cervical Biopsy,GYNAEPROC,Cervical Biopsy,Tissue,false,72,true,gynecology_services.csv
+60,GYNAE-ENDOMETRIAL-BIOPSY,Endometrial Biopsy,GYNAEPROC,Endometrial Biopsy,Tissue,false,72,true,gynecology_services.csv
+70,GYNAE-HYSTEROSCOPY,Hysteroscopy,GYNAEPROC,Hysteroscopy,None,false,24,true,gynecology_services.csv
+80,GYNAE-LAPAROSCOPY,Diagnostic Gynec Laparoscopy,GYNAEPROC,Gynae Lap,None,false,48,true,gynecology_services.csv
+90,GYNAE-FETAL-NST,Fetal Non Stress Test,FETAL,NST,None,false,4,true,gynecology_services.csv
+100,GYNAE-FETAL-CTG,Cardiotocography,FETAL,CTG,None,false,4,true,gynecology_services.csv
+110,GYNAE-FETAL-BPP,Fetal Biophysical Profile,FETAL,BPP,None,false,12,true,gynecology_services.csv
+120,GYNAE-FETAL-GROWTH,Fetal Growth Assessment,FETAL,Growth Scan,None,false,12,true,gynecology_services.csv
+130,GYNAE-FETAL-WELLBEING,Fetal Wellbeing Scan,FETAL,Fetal Wellbeing,None,false,12,true,gynecology_services.csv
+140,GYNAE-INFERTILITY-WORKUP,Female Infertility Evaluation,FERTILITY,Infertility Workup,None,false,24,true,gynecology_services.csv
+150,GYNAE-IVF-ASSESSMENT,IVF Cycle Assessment,FERTILITY,IVF Assessment,None,false,24,true,gynecology_services.csv
+160,GYNAE-OOCYTE-MONITORING,Oocyte Monitoring,FERTILITY,Oocyte Monitoring,None,false,12,true,gynecology_services.csv
+170,GYNAE-EMBRYO-TRANSFER-PLAN,Embryo Transfer Assessment,FERTILITY,Embryo Transfer,None,false,24,true,gynecology_services.csv
+180,GYNAE-PELVIC-FLOOR-ASSESSMENT,Pelvic Floor Evaluation,GYNAEPROC,Pelvic Floor,None,false,24,true,gynecology_services.csv
+190,GYNAE-UTERINE-DOPPLER,Uterine Artery Doppler,GYNAEPROC,Uterine Doppler,None,false,24,true,gynecology_services.csv
+200,GYNAE-OVARIAN-RESERVE,Advanced Ovarian Reserve Assessment,FERTILITY,Ovarian Reserve,None,false,24,true,gynecology_services.csv
+210,GYNAE-HIGH-RISK-PREG,High Risk Pregnancy Monitoring,FETAL,High Risk Pregnancy,None,false,12,true,gynecology_services.csv
+220,GYNAE-PRECONCEPTION,Preconception Evaluation,FERTILITY,Preconception,None,false,24,true,gynecology_services.csv
+230,GYNAE-POSTMENOPAUSAL,Post Menopausal Assessment,GYNAEPROC,Post Menopause,None,false,24,true,gynecology_services.csv
+240,GYNAE-PCOS-ASSESSMENT,PCOS Clinical Assessment,GYNAEPROC,PCOS Assessment,None,false,24,true,gynecology_services.csv
+250,GYNAE-ENDOMETRIOSIS,Endometriosis Evaluation,GYNAEPROC,Endometriosis,None,false,24,true,gynecology_services.csv
+260,GYNAE-UTERINE-FIBROID,Fibroid Assessment,GYNAEPROC,Fibroid Assessment,None,false,24,true,gynecology_services.csv
+270,GYNAE-CERVICAL-LENGTH,Cervical Length Assessment,FETAL,Cervical Length,None,false,12,true,gynecology_services.csv
+280,GYNAE-ANOMALY-REVIEW,Detailed Fetal Anomaly Review,FETAL,Anomaly Review,None,false,24,true,gynecology_services.csv
+290,GYNAE-FETAL-DOPPLER,Fetal Doppler Assessment,FETAL,Fetal Doppler,None,false,24,true,gynecology_services.csv
+300,GYNAE-BREAST-LACTATION,Lactation Breast Assessment,GYNAEPROC,Lactation Assessment,None,false,24,true,gynecology_services.csv
+310,GYNAE-POSTPARTUM,Postpartum Recovery Assessment,GYNAEPROC,Postpartum,None,false,24,true,gynecology_services.csv
+320,GYNAE-REPRODUCTIVE-COUNSEL,Reproductive Health Counseling,GYNAEPROC,Reproductive Counsel,None,false,24,true,gynecology_services.csv
+10,MICRO-AFB-CULTURE,AFB Mycobacterial Culture,MICRO,AFB Culture,Sputum,false,72,true,microbiology_services.csv
+20,MICRO-GRAM-STAIN,Gram Stain Examination,MICRO,Gram Stain,Swab,false,12,true,microbiology_services.csv
+30,MICRO-KOH,Microbial KOH Preparation,MICRO,KOH Prep,Skin Scrap,false,12,true,microbiology_services.csv
+40,MICRO-FUNGAL-CULTURE,Fungal Culture,MICRO,Fungal Culture,Swab,false,96,true,microbiology_services.csv
+50,MICRO-AFB-STAIN,AFB Stain Ziehl Neelsen,MICRO,AFB Stain,Sputum,false,12,true,microbiology_services.csv
+60,MICRO-SENSITIVITY,Antibiotic Sensitivity Testing,MICRO,Sensitivity Test,Culture,false,72,true,microbiology_services.csv
+70,MICRO-MDR-SCREEN,Multi Drug Resistance Screening,MICRO,MDR Screen,Culture,false,96,true,microbiology_services.csv
+80,MICRO-WOUND-CULTURE,Wound Swab Culture,MICRO,Wound Culture,Swab,false,72,true,microbiology_services.csv
+90,MICRO-PUS-CULTURE,Pus Culture and Sensitivity,MICRO,Pus Culture,Pus,false,72,true,microbiology_services.csv
+100,MICRO-EAR-SWAB, Ear Swab Culture,MICRO,Ear Swab,Swab,false,72,true,microbiology_services.csv
+110,MICRO-EYE-SWAB,Eye Swab Culture,MICRO,Eye Swab,Swab,false,72,true,microbiology_services.csv
+120,MICRO-CSF-CULTURE,CSF Culture and Sensitivity,MICRO,CSF Culture,CSF,false,72,true,microbiology_services.csv
+130,MICRO-PLEURAL-CULTURE,Pleural Fluid Culture,MICRO,Pleural Culture,Fluid,false,72,true,microbiology_services.csv
+140,MICRO-ASCITIC-CULTURE,Ascitic Fluid Culture,MICRO,Ascitic Culture,Fluid,false,72,true,microbiology_services.csv
+150,MICRO-SYNOVIAL-CULTURE,Synovial Fluid Culture,MICRO,Synovial Culture,Fluid,false,72,true,microbiology_services.csv
+160,MICRO-SEMEN-CULTURE,Semen Culture,MICRO,Semen Culture,Semen,false,72,true,microbiology_services.csv
+170,MICRO-CERVICAL-CULTURE,Cervical Swab Culture,MICRO,Cervical Culture,Swab,false,72,true,microbiology_services.csv
+180,MICRO-URETHRAL-CULTURE,Urethral Swab Culture,MICRO,Urethral Culture,Swab,false,72,true,microbiology_services.csv
+190,MICRO-ANAEROBIC-CULTURE,Anaerobic Culture,MICRO,Anaerobic Culture,Sample,false,96,true,microbiology_services.csv
+200,MICRO-FECAL-CULTURE,Fecal Pathogen Culture,MICRO,Fecal Culture,Stool,false,72,true,microbiology_services.csv
+210,MICRO-BRUCELLA-CULTURE,Brucella Culture,MICRO,Brucella Culture,Blood,false,96,true,microbiology_services.csv
+220,MICRO-TB-CULTURE,Tuberculosis Culture,MICRO,TB Culture,Sputum,false,120,true,microbiology_services.csv
+230,MICRO-MALDI-IDENTIFICATION,MALDI TOF Organism Identification,MICRO,MALDI,None,false,48,true,microbiology_services.csv
+240,MICRO-BIOFILM-STUDY,Bacterial Biofilm Study,MICRO,Biofilm Study,Culture,false,96,true,microbiology_services.csv
+250,MICRO-HOSPITAL-INFECTION,Hospital Acquired Infection Screening,MICRO,HAI Screening,Swab,false,72,true,microbiology_services.csv
+260,MICRO-NASAL-MRSA,MRSA Nasal Screening,MICRO,MRSA Screen,Swab,false,48,true,microbiology_services.csv
+270,MICRO-INFECTION-CONTROL,Infection Control Surveillance,MICRO,Infection Control,Swab,false,72,true,microbiology_services.csv
+280,MICRO-FOOD-CULTURE,Food Sample Microbiology Culture,MICRO,Food Culture,Food,false,96,true,microbiology_services.csv
+290,MICRO-WATER-CULTURE,Water Microbiology Analysis,MICRO,Water Culture,Water,false,96,true,microbiology_services.csv
+300,MICRO-AIR-CULTURE,Air Quality Microbial Analysis,MICRO,Air Culture,Air,false,96,true,microbiology_services.csv
+10,MOLEC-TB-PCR,Tuberculosis PCR Molecular Test,MOLEC,TB PCR,Sputum,false,48,true,molecular_services.csv
+20,MOLEC-GENE-XPERT,GeneXpert MTB/RIF Assay,MOLEC,GeneXpert,Sputum,false,24,true,molecular_services.csv
+30,MOLEC-HPV-GENOTYPE,HPV Genotyping Molecular Assay,MOLEC,HPV Genotype,Cervical Sample,false,72,true,molecular_services.csv
+40,MOLEC-HBV-VIRALLOAD,HBV Viral Load Quantification,MOLEC,HBV Viral Load,Blood,true,72,true,molecular_services.csv
+50,MOLEC-HCV-VIRALLOAD,HCV Viral Load Quantification,MOLEC,HCV Viral Load,Blood,true,72,true,molecular_services.csv
+60,MOLEC-HIV-VIRALLOAD,HIV Viral Load Quantification,MOLEC,HIV Viral Load,Blood,true,72,true,molecular_services.csv
+70,MOLEC-BCRABL,BCR ABL Mutation Analysis,MOLEC,BCR ABL,Blood,true,96,true,molecular_services.csv
+80,MOLEC-JAK2,JAK2 Mutation Analysis,MOLEC,JAK2 Mutation,Blood,true,96,true,molecular_services.csv
+90,MOLEC-EGFR,EGFR Mutation Analysis,MOLEC,EGFR,Biopsy,false,120,true,molecular_services.csv
+100,MOLEC-KRAS,KRAS Mutation Analysis,MOLEC,KRAS,Biopsy,false,120,true,molecular_services.csv
+110,MOLEC-BRAF,BRAF Mutation Analysis,MOLEC,BRAF,Biopsy,false,120,true,molecular_services.csv
+120,MOLEC-BRCA1BRCA2,BRCA1 BRCA2 Mutation Panel,MOLEC,BRCA Panel,Blood,true,168,true,molecular_services.csv
+130,MOLEC-THALASSEMIA-GENETIC,Thalassemia Genetic Analysis,MOLEC,Thalassemia Genetics,Blood,true,120,true,molecular_services.csv
+140,MOLEC-CYSTIC-FIBROSIS,Cystic Fibrosis Mutation Analysis,MOLEC,CF Mutation,Blood,true,168,true,molecular_services.csv
+150,MOLEC-NIPT,Non Invasive Prenatal Testing,MOLEC,NIPT,Blood,true,168,true,molecular_services.csv
+160,MOLEC-KARYOTYPE,Karyotyping Genetic Study,MOLEC,Karyotype,Blood,true,168,true,molecular_services.csv
+170,MOLEC-FISH,FISH Genetic Analysis,MOLEC,FISH,Blood,true,168,true,molecular_services.csv
+180,MOLEC-MICROARRAY,Chromosomal Microarray Analysis,MOLEC,Microarray,Blood,true,168,true,molecular_services.csv
+190,MOLEC-HLA-TYPING,HLA Typing Molecular Assay,MOLEC,HLA Typing,Blood,true,120,true,molecular_services.csv
+200,MOLEC-PATERNITY,DNA Paternity Analysis,MOLEC,Paternity DNA,Blood,true,168,true,molecular_services.csv
+210,MOLEC-PHARMACOGENOMIC,Pharmacogenomic Genetic Panel,MOLEC,Pharmacogenomics,Blood,true,168,true,molecular_services.csv
+220,MOLEC-CANCER-GENOMIC,Comprehensive Cancer Genomic Panel,MOLEC,Cancer Genomics,Biopsy,false,240,true,molecular_services.csv
+230,MOLEC-LEUKEMIA-PANEL,Leukemia Molecular Panel,MOLEC,Leukemia Panel,Blood,true,168,true,molecular_services.csv
+240,MOLEC-LYMPHOMA-PANEL,Lymphoma Molecular Panel,MOLEC,Lymphoma Panel,Biopsy,false,168,true,molecular_services.csv
+250,MOLEC-NEUROMUSCULAR-GENETIC,Neuromuscular Genetic Disorder Panel,MOLEC,Neuromuscular Genetics,Blood,true,240,true,molecular_services.csv
+260,MOLEC-AUTOINFLAMMATORY,Autoinflammatory Genetic Panel,MOLEC,Autoinflammatory,Blood,true,240,true,molecular_services.csv
+270,MOLEC-RARE-DISEASE,Rare Disease Genetic Sequencing,MOLEC,Rare Disease Genetics,Blood,true,336,true,molecular_services.csv
+280,MOLEC-WES,Whole Exome Sequencing,MOLEC,WES,Blood,true,336,true,molecular_services.csv
+290,MOLEC-WGS,Whole Genome Sequencing,MOLEC,WGS,Blood,true,480,true,molecular_services.csv
+300,MOLEC-MITOCHONDRIAL, Mitochondrial Genetic Analysis,MOLEC,Mitochondrial Genetics,Blood,true,240,true,molecular_services.csv
+10,NEPHRO-HEMODIALYSIS-ASSESSMENT,Hemodialysis Evaluation,RENAL,Hemodialysis,None,false,24,true,nephrology_services.csv
+20,NEPHRO-PERITONEAL-DIALYSIS,Peritoneal Dialysis Assessment,RENAL,PD Assessment,None,false,24,true,nephrology_services.csv
+30,NEPHRO-RENAL-TRANSPLANT-WORKUP,Renal Transplant Evaluation,RENAL,Renal Tx Workup,None,false,48,true,nephrology_services.csv
+40,NEPHRO-CKD-ASSESSMENT,Chronic Kidney Disease Assessment,RENAL,CKD Assessment,None,false,24,true,nephrology_services.csv
+50,NEPHRO-AKI-ASSESSMENT,Acute Kidney Injury Assessment,RENAL,AKI Assessment,None,false,12,true,nephrology_services.csv
+60,NEPHRO-GLOMERULAR-ASSESSMENT,Glomerular Disease Evaluation,RENAL,Glomerular Assessment,None,false,24,true,nephrology_services.csv
+70,NEPHRO-RENAL-BIOPSY,Renal Biopsy Procedure,RENAL,Renal Biopsy,Tissue,false,72,true,nephrology_services.csv
+80,NEPHRO-DIALYSIS-ACCESS,Dialysis Access Evaluation,RENAL,Dialysis Access,None,false,24,true,nephrology_services.csv
+90,NEPHRO-AV-FISTULA-ASSESSMENT,AV Fistula Assessment,RENAL,AV Fistula,None,false,24,true,nephrology_services.csv
+100,NEPHRO-HYPERTENSION-RENAL,Renal Hypertension Evaluation,RENAL,Renal HTN,None,false,24,true,nephrology_services.csv
+110,NEPHRO-ELECTROLYTE-DISORDER,Renal Electrolyte Disorder Assessment,RENAL,Electrolyte Disorder,None,false,24,true,nephrology_services.csv
+120,NEPHRO-NEPHROTIC-SYNDROME,Nephrotic Syndrome Evaluation,RENAL,Nephrotic Syndrome,None,false,24,true,nephrology_services.csv
+130,NEPHRO-NEPHRITIC-SYNDROME,Nephritic Syndrome Evaluation,RENAL,Nephritic Syndrome,None,false,24,true,nephrology_services.csv
+140,NEPHRO-STONE-METABOLIC,Metabolic Stone Disease Evaluation,RENAL,Stone Metabolic,None,false,24,true,nephrology_services.csv
+150,NEPHRO-RECURRENT-UTI,Recurrent UTI Renal Evaluation,RENAL,Recurrent UTI,None,false,24,true,nephrology_services.csv
+160,NEPHRO-TRANSPLANT-FOLLOWUP,Renal Transplant Follow Up,RENAL,Renal Tx Follow Up,None,false,24,true,nephrology_services.csv
+170,NEPHRO-DIABETIC-KIDNEY,Diabetic Kidney Disease Assessment,RENAL,Diabetic Kidney,None,false,24,true,nephrology_services.csv
+180,NEPHRO-RENAL-VASCULAR,Renal Vascular Disease Evaluation,RENAL,Renal Vascular,None,false,24,true,nephrology_services.csv
+190,NEPHRO-RENAL-BONE-DISEASE,Renal Bone Disease Assessment,RENAL,Renal Bone,None,false,24,true,nephrology_services.csv
+200,NEPHRO-FLUID-OVERLOAD,Fluid Overload Assessment,RENAL,Fluid Overload,None,false,12,true,nephrology_services.csv
+210,NEPHRO-EDEMA-ASSESSMENT,Renal Edema Assessment,RENAL,Edema Assessment,None,false,24,true,nephrology_services.csv
+220,NEPHRO-PEDIATRIC-RENAL,Pediatric Nephrology Assessment,RENAL,Pediatric Renal,None,false,24,true,nephrology_services.csv
+230,NEPHRO-PROTEINURIA-ASSESSMENT,Proteinuria Evaluation,RENAL,Proteinuria,None,false,24,true,nephrology_services.csv
+240,NEPHRO-RENAL-ANEMIA,Renal Anemia Evaluation,RENAL,Renal Anemia,None,false,24,true,nephrology_services.csv
+250,NEPHRO-RENAL-NUTRITION,Renal Nutrition Assessment,RENAL,Renal Nutrition,None,false,24,true,nephrology_services.csv
+260,NEPHRO-DIALYSIS-ADEQUACY,Dialysis Adequacy Evaluation,RENAL,Dialysis Adequacy,None,false,24,true,nephrology_services.csv
+270,NEPHRO-RENAL-RECOVERY,Renal Recovery Assessment,RENAL,Renal Recovery,None,false,24,true,nephrology_services.csv
+280,NEPHRO-TRANSPLANT-REJECTION,Renal Transplant Rejection Evaluation,RENAL,Transplant Rejection,None,false,24,true,nephrology_services.csv
+290,NEPHRO-RENAL-AUTOIMMUNE,Renal Autoimmune Disease Assessment,RENAL,Renal Autoimmune,None,false,24,true,nephrology_services.csv
+300,NEPHRO-RENAL-FOLLOWUP,Comprehensive Nephrology Follow Up,RENAL,Nephrology Follow Up,None,false,24,true,nephrology_services.csv
+10,LAB-CBC,Complete Blood Count,HEM,CBC,Blood,true,24,true,pathology_services.csv
+20,LAB-ESR,Erythrocyte Sedimentation Rate,HEM,ESR,Blood,true,24,true,pathology_services.csv
+30,LAB-HB,Hemoglobin,HEM,HB,Blood,true,24,true,pathology_services.csv
+40,LAB-PCV,Packed Cell Volume,HEM,PCV,Blood,true,24,true,pathology_services.csv
+50,LAB-TLC,Total Leukocyte Count,HEM,TLC,Blood,true,24,true,pathology_services.csv
+60,LAB-DLC,Differential Leukocyte Count,HEM,DLC,Blood,true,24,true,pathology_services.csv
+70,LAB-PLATELET,Platelet Count,HEM,Platelet,Blood,true,24,true,pathology_services.csv
+80,LAB-RBC,Red Blood Cell Count,HEM,RBC,Blood,true,24,true,pathology_services.csv
+90,LAB-MCV,Mean Corpuscular Volume,HEM,MCV,Blood,true,24,true,pathology_services.csv
+100,LAB-MCH,Mean Corpuscular Hemoglobin,HEM,MCH,Blood,true,24,true,pathology_services.csv
+110,LAB-MCHC,Mean Corpuscular Hemoglobin Concentration,HEM,MCHC,Blood,true,24,true,pathology_services.csv
+120,LAB-RDW,RDW,HEM,RDW,Blood,true,24,true,pathology_services.csv
+130,LAB-MPD,Mean Platelet Diameter,HEM,MPD,Blood,true,24,true,pathology_services.csv
+140,LAB-PBS,Peripheral Blood Smear,HEM,PBS,Blood,true,24,true,pathology_services.csv
+150,LAB-RETIC,Reticulocyte Count,HEM,Retic,Blood,true,24,true,pathology_services.csv
+160,LAB-BTCT,Bleeding Time Clotting Time,HEM,BTCT,Blood,true,24,true,pathology_services.csv
+170,LAB-PTINR,PT INR,HEM,PT INR,Blood,true,24,true,pathology_services.csv
+180,LAB-APTT,Activated Partial Thromboplastin Time,HEM,APTT,Blood,true,24,true,pathology_services.csv
+190,LAB-DDIMER,D-Dimer,HEM,D-Dimer,Blood,true,12,true,pathology_services.csv
+200,LAB-FIBRINOGEN,Fibrinogen,HEM,Fibrinogen,Blood,true,24,true,pathology_services.csv
+210,LAB-FBS,Fasting Blood Sugar,DIABETIC,FBS,Blood,true,24,true,pathology_services.csv
+220,LAB-PPBS,Post Prandial Blood Sugar,DIABETIC,PPBS,Blood,true,24,true,pathology_services.csv
+230,LAB-RBS,Random Blood Sugar,DIABETIC,RBS,Blood,true,24,true,pathology_services.csv
+240,LAB-HBA1C,HbA1c,DIABETIC,HbA1c,Blood,true,24,true,pathology_services.csv
+250,LAB-OGTT,Oral Glucose Tolerance Test,DIABETIC,OGTT,Blood,true,24,true,pathology_services.csv
+260,LAB-FASTING-INSULIN,Fasting Insulin,DIABETIC,Insulin,Blood,true,24,true,pathology_services.csv
+270,LAB-CPEPTIDE,C-Peptide,DIABETIC,C-Peptide,Blood,true,48,true,pathology_services.csv
+280,LAB-HOMAIR,HOMA-IR Assessment,DIABETIC,HOMA-IR,Blood,true,48,true,pathology_services.csv
+290,LAB-LFT,Liver Function Test,BIOCHEM,LFT,Blood,true,24,true,pathology_services.csv
+300,LAB-KFT,Kidney Function Test,RENAL,KFT,Blood,true,24,true,pathology_services.csv
+310,LAB-LIPID,Lipid Profile,BIOCHEM,Lipid,Blood,true,24,true,pathology_services.csv
+320,LAB-ELECTROLYTES,Serum Electrolytes,BIOCHEM,Electrolytes,Blood,true,24,true,pathology_services.csv
+330,LAB-CALCIUM,Serum Calcium,BIOCHEM,Calcium,Blood,true,24,true,pathology_services.csv
+340,LAB-PHOSPHORUS,Serum Phosphorus,BIOCHEM,Phosphorus,Blood,true,24,true,pathology_services.csv
+350,LAB-MAGNESIUM,Serum Magnesium,BIOCHEM,Magnesium,Blood,true,24,true,pathology_services.csv
+360,LAB-URICACID,Uric Acid,BIOCHEM,Uric Acid,Blood,true,24,true,pathology_services.csv
+370,LAB-AMYLASE,Serum Amylase,BIOCHEM,Amylase,Blood,true,24,true,pathology_services.csv
+380,LAB-LIPASE,Serum Lipase,BIOCHEM,Lipase,Blood,true,24,true,pathology_services.csv
+390,LAB-FERRITIN,Serum Ferritin,BIOCHEM,Ferritin,Blood,true,24,true,pathology_services.csv
+400,LAB-VITD,Vitamin D Total,BIOCHEM,Vitamin D,Blood,true,24,true,pathology_services.csv
+410,LAB-VITB12,Vitamin B12,BIOCHEM,Vitamin B12,Blood,true,24,true,pathology_services.csv
+420,LAB-FOLATE,Folic Acid,BIOCHEM,Folate,Blood,true,24,true,pathology_services.csv
+430,LAB-ALBUMIN,Serum Albumin,BIOCHEM,Albumin,Blood,true,24,true,pathology_services.csv
+440,LAB-TOTALPROTEIN,Total Protein,BIOCHEM,Protein,Blood,true,24,true,pathology_services.csv
+450,LAB-BILIRUBIN,Bilirubin Total Direct Indirect,BIOCHEM,Bilirubin,Blood,true,24,true,pathology_services.csv
+460,LAB-SGOT,SGOT AST,BIOCHEM,SGOT,Blood,true,24,true,pathology_services.csv
+470,LAB-SGPT,SGPT ALT,BIOCHEM,SGPT,Blood,true,24,true,pathology_services.csv
+480,LAB-ALP,Alkaline Phosphatase,BIOCHEM,ALP,Blood,true,24,true,pathology_services.csv
+490,LAB-GGT,Gamma GT,BIOCHEM,GGT,Blood,true,24,true,pathology_services.csv
+500,LAB-LDH,Lactate Dehydrogenase,BIOCHEM,LDH,Blood,true,24,true,pathology_services.csv
+510,LAB-CPK,Creatine Phosphokinase,BIOCHEM,CPK,Blood,true,24,true,pathology_services.csv
+520,LAB-TSH,Thyroid Stimulating Hormone,THYROID,TSH,Blood,true,24,true,pathology_services.csv
+530,LAB-T3,T3 Total,THYROID,T3,Blood,true,24,true,pathology_services.csv
+540,LAB-T4,T4 Total,THYROID,T4,Blood,true,24,true,pathology_services.csv
+550,LAB-FT3,Free T3,THYROID,FT3,Blood,true,24,true,pathology_services.csv
+560,LAB-FT4,Free T4,THYROID,FT4,Blood,true,24,true,pathology_services.csv
+570,LAB-ANTI-TPO,Anti TPO Antibody,THYROID,Anti TPO,Blood,true,48,true,pathology_services.csv
+580,LAB-THYROGLOBULIN,Thyroglobulin,THYROID,Thyroglobulin,Blood,true,48,true,pathology_services.csv
+590,LAB-FSH,Follicle Stimulating Hormone,HORMONE,FSH,Blood,true,24,true,pathology_services.csv
+600,LAB-LH,Luteinizing Hormone,HORMONE,LH,Blood,true,24,true,pathology_services.csv
+610,LAB-PROLACTIN,Serum Prolactin,HORMONE,Prolactin,Blood,true,24,true,pathology_services.csv
+620,LAB-ESTRADIOL,Estradiol E2,HORMONE,E2,Blood,true,24,true,pathology_services.csv
+630,LAB-PROGESTERONE,Progesterone,HORMONE,Progesterone,Blood,true,24,true,pathology_services.csv
+640,LAB-AMH,Anti Mullerian Hormone,HORMONE,AMH,Blood,true,48,true,pathology_services.csv
+650,LAB-TESTOSTERONE,Serum Testosterone,HORMONE,Testosterone,Blood,true,24,true,pathology_services.csv
+660,LAB-FREETESTO,Free Testosterone,HORMONE,Free Testosterone,Blood,true,48,true,pathology_services.csv
+670,LAB-DHEAS,DHEAS,HORMONE,DHEAS,Blood,true,24,true,pathology_services.csv
+680,LAB-SHBG,Sex Hormone Binding Globulin,HORMONE,SHBG,Blood,true,48,true,pathology_services.csv
+690,LAB-CORTISOL,Serum Cortisol,HORMONE,Cortisol,Blood,true,24,true,pathology_services.csv
+700,LAB-ACTH,ACTH,HORMONE,ACTH,Blood,true,48,true,pathology_services.csv
+710,LAB-PTH,Parathyroid Hormone,HORMONE,PTH,Blood,true,48,true,pathology_services.csv
+720,LAB-GROWTHHORMONE,Growth Hormone,HORMONE,GH,Blood,true,48,true,pathology_services.csv
+730,LAB-IGF1,IGF-1,HORMONE,IGF1,Blood,true,72,true,pathology_services.csv
+740,LAB-BETAHCG,Beta HCG,PRENATAL,Beta HCG,Blood,true,24,true,pathology_services.csv
+750,LAB-CRP,C-Reactive Protein,IMMUNO,CRP,Blood,true,24,true,pathology_services.csv
+760,LAB-HSCRP,High Sensitivity CRP,CARDIO,hsCRP,Blood,true,24,true,pathology_services.csv
+770,LAB-RA,RA Factor,IMMUNO,RA Factor,Blood,true,24,true,pathology_services.csv
+780,LAB-ASO,ASO Titre,IMMUNO,ASO,Blood,true,24,true,pathology_services.csv
+790,LAB-ANA,ANA Profile,AUTOIMMUNE,ANA,Blood,true,48,true,pathology_services.csv
+800,LAB-ANTI-CCP,Anti CCP Antibody,AUTOIMMUNE,Anti CCP,Blood,true,48,true,pathology_services.csv
+810,LAB-ANCA,ANCA Profile,AUTOIMMUNE,ANCA,Blood,true,72,true,pathology_services.csv
+820,LAB-IGE,Serum IgE,IMMUNO,IgE,Blood,true,24,true,pathology_services.csv
+830,LAB-HOMOCYSTEINE,Homocysteine,CARDIO,Homocysteine,Blood,true,24,true,pathology_services.csv
+840,LAB-WIDAL,Widal Test,SERO,Widal,Blood,true,24,true,pathology_services.csv
+850,LAB-DENGUE,Dengue Profile,SERO,Dengue,Blood,true,24,true,pathology_services.csv
+860,LAB-MALARIA,Malaria Parasite,SERO,Malaria,Blood,true,24,true,pathology_services.csv
+870,LAB-TYPHOIDIGM,Typhoid IgM,SERO,Typhoid IgM,Blood,true,24,true,pathology_services.csv
+880,LAB-HIV,HIV 1 and 2,SERO,HIV,Blood,true,24,true,pathology_services.csv
+890,LAB-HBSAG,HBsAg,SERO,HBsAg,Blood,true,24,true,pathology_services.csv
+900,LAB-HCV,HCV Antibody,SERO,HCV,Blood,true,24,true,pathology_services.csv
+910,LAB-VDRL,VDRL,SERO,VDRL,Blood,true,24,true,pathology_services.csv
+920,LAB-TORCH,TORCH Panel,SERO,TORCH,Blood,true,48,true,pathology_services.csv
+930,LAB-COVID-RTPCR,COVID 19 RT PCR,MOLEC,COVID RTPCR,Swab,false,24,true,pathology_services.csv
+940,LAB-COVID-ANTIGEN,COVID 19 Rapid Antigen,SERO,COVID Antigen,Swab,false,6,true,pathology_services.csv
+950,LAB-INFLUENZA,Influenza Panel,MOLEC,Influenza,Swab,false,24,true,pathology_services.csv
+960,LAB-URINE-RM,Urine Routine Microscopy,CLINPATH,Urine RM,Urine,true,24,true,pathology_services.csv
+970,LAB-STOOL-RM,Stool Routine Microscopy,CLINPATH,Stool RM,Stool,true,24,true,pathology_services.csv
+980,LAB-OCCULT,Stool Occult Blood,CLINPATH,Occult Blood,Stool,true,24,true,pathology_services.csv
+990,LAB-SEMEN,Semen Analysis,CLINPATH,Semen Analysis,Semen,false,24,true,pathology_services.csv
+1000,LAB-MICROALBUMIN,Urine Microalbumin,RENAL,Microalbumin,Urine,true,24,true,pathology_services.csv
+1010,LAB-ACR,Urine Albumin Creatinine Ratio,RENAL,ACR,Urine,true,24,true,pathology_services.csv
+1020,LAB-URINE-CULTURE,Urine Culture,MICRO,Urine Culture,Urine,true,48,true,pathology_services.csv
+1030,LAB-BLOOD-CULTURE,Blood Culture,MICRO,Blood Culture,Blood,true,72,true,pathology_services.csv
+1040,LAB-SPUTUM-CULTURE,Sputum Culture,MICRO,Sputum Culture,Sputum,true,72,true,pathology_services.csv
+1050,LAB-STOOL-CULTURE,Stool Culture,MICRO,Stool Culture,Stool,true,72,true,pathology_services.csv
+1060,LAB-VAGINAL-CULTURE,Vaginal Swab Culture,MICRO,Vaginal Culture,Swab,false,48,true,pathology_services.csv
+1070,LAB-THROAT-CULTURE,Throat Swab Culture,MICRO,Throat Culture,Swab,false,48,true,pathology_services.csv
+1080,LAB-BIOPSY,Histo Biopsy,HISTO,Biopsy,Tissue,false,72,true,pathology_services.csv
+1090,LAB-PAPSMEAR,Pap Smear,CYTO,Pap Smear,Cervical Sample,false,48,true,pathology_services.csv
+1100,LAB-HPV,HPV DNA Test,CYTO,HPV DNA,Cervical Sample,false,72,true,pathology_services.csv
+1110,LAB-FNAC,FNAC,CYTO,FNAC,Tissue,false,48,true,pathology_services.csv
+1120,LAB-CA125,CA125,TUMOR,CA125,Blood,true,48,true,pathology_services.csv
+1130,LAB-CEA,CEA,TUMOR,CEA,Blood,true,48,true,pathology_services.csv
+1140,LAB-AFP,Alpha Fetoprotein,TUMOR,AFP,Blood,true,48,true,pathology_services.csv
+1150,LAB-PSA,Prostate Specific Antigen,TUMOR,PSA,Blood,true,48,true,pathology_services.csv
+1160,LAB-CA199,CA19-9,TUMOR,CA19-9,Blood,true,48,true,pathology_services.csv
+1170,LAB-CA153,CA15-3,TUMOR,CA15-3,Blood,true,48,true,pathology_services.csv
+1180,LAB-B2MICRO,Beta 2 Microglobulin,TUMOR,Beta2Microglobulin,Blood,true,48,true,pathology_services.csv
+1190,LAB-PREEMPLOYMENT,Pre Employment Health Panel,WELLNESS,Pre Employment,Blood,true,48,true,pathology_services.csv
+1200,LAB-FULLBODY,Comprehensive Full Body Panel,WELLNESS,Full Body Panel,Blood,true,48,true,pathology_services.csv
+1210,LAB-DIABETIC-PANEL,Comprehensive Diabetes Panel,WELLNESS,Diabetes Panel,Blood,true,48,true,pathology_services.csv
+1220,LAB-CARDIAC-PANEL,Comprehensive Cardiac Risk Panel,WELLNESS,Cardiac Panel,Blood,true,48,true,pathology_services.csv
+1230,LAB-WOMEN-WELLNESS,Women Wellness Panel,WELLNESS,Women Wellness,Blood,true,48,true,pathology_services.csv
+1240,LAB-MEN-WELLNESS,Men Wellness Panel,WELLNESS,Men Wellness,Blood,true,48,true,pathology_services.csv
+1250,LAB-SENIOR-WELLNESS,Senior Citizen Wellness Panel,WELLNESS,Senior Wellness,Blood,true,48,true,pathology_services.csv
+10,PULMO-PFT,Pulmonary Function Test,PULMO,PFT,None,false,12,true,pulmonology_services.csv
+20,PULMO-SPIROMETRY,Spirometry,PULMO,Spirometry,None,false,6,true,pulmonology_services.csv
+30,PULMO-DLCO,Diffusion Lung Capacity Test,PULMO,DLCO,None,false,24,true,pulmonology_services.csv
+40,PULMO-PEAKFLOW,Peak Expiratory Flow Rate,PULMO,PEFR,None,false,2,true,pulmonology_services.csv
+50,PULMO-BRONCHOSCOPY,Bronchoscopy,PULMO,Bronchoscopy,None,false,24,true,pulmonology_services.csv
+60,PULMO-BAL,Bronchoalveolar Lavage,PULMO,BAL,Fluid,false,48,true,pulmonology_services.csv
+70,PULMO-EBUS,Endobronchial Ultrasound,PULMO,EBUS,None,false,48,true,pulmonology_services.csv
+80,PULMO-SLEEP-STUDY,Polysomnography Sleep Study,PULMO,Sleep Study,None,false,48,true,pulmonology_services.csv
+90,PULMO-CPAP-TITRATION,CPAP Titration Study,PULMO,CPAP Titration,None,false,24,true,pulmonology_services.csv
+100,PULMO-ASTHMA-ASSESSMENT,Asthma Clinical Assessment,PULMO,Asthma Assessment,None,false,24,true,pulmonology_services.csv
+110,PULMO-COPD-ASSESSMENT,COPD Clinical Assessment,PULMO,COPD Assessment,None,false,24,true,pulmonology_services.csv
+120,PULMO-ILD-ASSESSMENT,Interstitial Lung Disease Assessment,PULMO,ILD Assessment,None,false,24,true,pulmonology_services.csv
+130,PULMO-TB-ASSESSMENT,Tuberculosis Pulmonary Assessment,PULMO,TB Assessment,None,false,24,true,pulmonology_services.csv
+140,PULMO-LUNG-FIBROSIS,Lung Fibrosis Evaluation,PULMO,Lung Fibrosis,None,false,24,true,pulmonology_services.csv
+150,PULMO-PLEURAL-EFFUSION,Pleural Effusion Assessment,PULMO,Pleural Effusion,None,false,24,true,pulmonology_services.csv
+160,PULMO-OXYGEN-ASSESSMENT,Oxygen Dependency Evaluation,PULMO,Oxygen Assessment,None,false,12,true,pulmonology_services.csv
+170,PULMO-6MWT,Six Minute Walk Test,PULMO,6MWT,None,false,6,true,pulmonology_services.csv
+180,PULMO-LUNG-CANCER-ASSESSMENT,Lung Cancer Pulmonary Assessment,PULMO,Lung Cancer,None,false,24,true,pulmonology_services.csv
+190,PULMO-SMOKER-LUNG-ASSESSMENT,Smoker Lung Health Evaluation,PULMO,Smoker Lung,None,false,24,true,pulmonology_services.csv
+200,PULMO-OCCUPATIONAL-LUNG,Occupational Lung Disease Assessment,PULMO,Occupational Lung,None,false,24,true,pulmonology_services.csv
+210,PULMO-ALLERGIC-AIRWAY,Allergic Airway Disease Assessment,PULMO,Allergic Airway,None,false,24,true,pulmonology_services.csv
+220,PULMO-NONINVASIVE-VENTILATION,Non Invasive Ventilation Assessment,PULMO,NIV Assessment,None,false,24,true,pulmonology_services.csv
+230,PULMO-VENTILATOR-ASSESSMENT,Ventilator Dependency Evaluation,PULMO,Ventilator Assessment,None,false,24,true,pulmonology_services.csv
+240,PULMO-PEDIATRIC-PULMO,Pediatric Pulmonology Assessment,PULMO,Pediatric Pulmo,None,false,24,true,pulmonology_services.csv
+250,PULMO-SLEEP-APNEA,Obstructive Sleep Apnea Evaluation,PULMO,Sleep Apnea,None,false,24,true,pulmonology_services.csv
+260,PULMO-POST-COVID-LUNG,Post COVID Lung Assessment,PULMO,Post COVID Lung,None,false,24,true,pulmonology_services.csv
+270,PULMO-RESPIRATORY-REHAB,Respiratory Rehabilitation Assessment,PULMO,Respiratory Rehab,None,false,24,true,pulmonology_services.csv
+280,PULMO-LUNG-TRANSPLANT,Lung Transplant Evaluation,PULMO,Lung Transplant,None,false,48,true,pulmonology_services.csv
+290,PULMO-CHEST-PHYSICIAN-FOLLOWUP,Comprehensive Pulmonology Follow Up,PULMO,Pulmo Follow Up,None,false,24,true,pulmonology_services.csv
+300,PULMO-ARDS-ASSESSMENT,ARDS Pulmonary Assessment,PULMO,ARDS Assessment,None,false,24,true,pulmonology_services.csv
+10,RAD-XRAY-CHEST,X-Ray Chest PA View,XRAY,XR Chest,None,false,6,true,radiology_services.csv
+20,RAD-XRAY-ABDOMEN,X-Ray Abdomen,XRAY,XR Abdomen,None,false,6,true,radiology_services.csv
+30,RAD-XRAY-KNEE,X-Ray Knee Joint,XRAY,XR Knee,None,false,6,true,radiology_services.csv
+40,RAD-XRAY-SPINE-CERVICAL,X-Ray Cervical Spine,XRAY,XR C Spine,None,false,6,true,radiology_services.csv
+50,RAD-XRAY-SPINE-LUMBAR,X-Ray Lumbar Spine,XRAY,XR L Spine,None,false,6,true,radiology_services.csv
+60,RAD-XRAY-PELVIS,X-Ray Pelvis,XRAY,XR Pelvis,None,false,6,true,radiology_services.csv
+70,RAD-XRAY-SHOULDER,X-Ray Shoulder Joint,XRAY,XR Shoulder,None,false,6,true,radiology_services.csv
+80,RAD-XRAY-HAND,X-Ray Hand,XRAY,XR Hand,None,false,6,true,radiology_services.csv
+90,RAD-XRAY-FOOT,X-Ray Foot,XRAY,XR Foot,None,false,6,true,radiology_services.csv
+100,RAD-XRAY-SINUS,X-Ray PNS,XRAY,XR PNS,None,false,6,true,radiology_services.csv
+110,RAD-XRAY-SKULL,X-Ray Skull,XRAY,XR Skull,None,false,6,true,radiology_services.csv
+120,RAD-USG-ABDOMEN,Ultrasound Abdomen,USG,USG Abdomen,None,false,12,true,radiology_services.csv
+130,RAD-USG-PELVIS,Ultrasound Pelvis,USG,USG Pelvis,None,false,12,true,radiology_services.csv
+140,RAD-USG-KUB,Ultrasound KUB,USG,USG KUB,None,false,12,true,radiology_services.csv
+150,RAD-USG-OBSTETRIC,Obstetric Ultrasound,USG,USG Obstetric,None,false,12,true,radiology_services.csv
+160,RAD-USG-NTSCAN,NT Scan,USG,NT Scan,None,false,12,true,radiology_services.csv
+170,RAD-USG-ANOMALY,Anomaly Scan,USG,Anomaly Scan,None,false,12,true,radiology_services.csv
+180,RAD-USG-DOPPLER-PREG,Doppler Pregnancy Scan,USG,Pregnancy Doppler,None,false,12,true,radiology_services.csv
+190,RAD-USG-BREAST,Ultrasound Breast,USG,USG Breast,None,false,12,true,radiology_services.csv
+200,RAD-USG-THYROID,Ultrasound Thyroid,USG,USG Thyroid,None,false,12,true,radiology_services.csv
+210,RAD-USG-SCROTUM,Ultrasound Scrotum,USG,USG Scrotum,None,false,12,true,radiology_services.csv
+220,RAD-USG-NECK,Ultrasound Neck,USG,USG Neck,None,false,12,true,radiology_services.csv
+230,RAD-USG-SOFTTISSUE,Ultrasound Soft Tissue,USG,USG Soft Tissue,None,false,12,true,radiology_services.csv
+240,RAD-USG-WHOLEABDOMEN,Ultrasound Whole Abdomen,USG,USG Whole Abdomen,None,false,12,true,radiology_services.csv
+250,RAD-USG-TRANSVAGINAL,Transvaginal Ultrasound,USG,TVS,None,false,12,true,radiology_services.csv
+260,RAD-USG-FOLLICULAR,Follicular Monitoring Scan,USG,Follicular Scan,None,false,12,true,radiology_services.csv
+270,RAD-DOPPLER-ARTERIAL,Peripheral Arterial Doppler,DOPPLER,Arterial Doppler,None,false,24,true,radiology_services.csv
+280,RAD-DOPPLER-VENOUS,Peripheral Venous Doppler,DOPPLER,Venous Doppler,None,false,24,true,radiology_services.csv
+290,RAD-DOPPLER-CAROTID,Carotid Doppler,DOPPLER,Carotid Doppler,None,false,24,true,radiology_services.csv
+300,RAD-DOPPLER-RENAL,Renal Doppler,DOPPLER,Renal Doppler,None,false,24,true,radiology_services.csv
+310,RAD-CT-BRAIN,CT Brain Plain,CT,CT Brain,None,false,24,true,radiology_services.csv
+320,RAD-CT-BRAIN-CONTRAST,CT Brain Contrast,CT,CECT Brain,None,false,24,true,radiology_services.csv
+330,RAD-CT-CHEST,CT Chest,CT,CT Chest,None,false,24,true,radiology_services.csv
+340,RAD-CT-ABDOMEN,CT Abdomen,CT,CT Abdomen,None,false,24,true,radiology_services.csv
+350,RAD-CT-KUB,CT KUB,CT,CT KUB,None,false,24,true,radiology_services.csv
+360,RAD-CT-PNS,CT PNS,CT,CT PNS,None,false,24,true,radiology_services.csv
+370,RAD-CT-SPINE,CT Spine,CT,CT Spine,None,false,24,true,radiology_services.csv
+380,RAD-CT-HRCT,HRCT Chest,CT,HRCT,None,false,24,true,radiology_services.csv
+390,RAD-CT-ANGIO,CT Angiography,CT,CT Angio,None,false,24,true,radiology_services.csv
+400,RAD-MRI-BRAIN,MRI Brain,MRI,MRI Brain,None,false,48,true,radiology_services.csv
+410,RAD-MRI-SPINE-CERVICAL,MRI Cervical Spine,MRI,MRI C Spine,None,false,48,true,radiology_services.csv
+420,RAD-MRI-SPINE-LUMBAR,MRI Lumbar Spine,MRI,MRI L Spine,None,false,48,true,radiology_services.csv
+430,RAD-MRI-KNEE,MRI Knee Joint,MRI,MRI Knee,None,false,48,true,radiology_services.csv
+440,RAD-MRI-SHOULDER,MRI Shoulder Joint,MRI,MRI Shoulder,None,false,48,true,radiology_services.csv
+450,RAD-MRI-PELVIS,MRI Pelvis,MRI,MRI Pelvis,None,false,48,true,radiology_services.csv
+460,RAD-MRI-ABDOMEN,MRI Abdomen,MRI,MRI Abdomen,None,false,48,true,radiology_services.csv
+470,RAD-MRI-PITUITARY,MRI Pituitary,MRI,MRI Pituitary,None,false,48,true,radiology_services.csv
+480,RAD-MRI-ANGIO,MR Angiography,MRI,MR Angio,None,false,48,true,radiology_services.csv
+490,RAD-MAMMOGRAPHY,Mammography,MAMMO,Mammography,None,false,24,true,radiology_services.csv
+500,RAD-BMD,Bone Mineral Density,BMD,BMD,None,false,24,true,radiology_services.csv
+510,RAD-FIBROSCAN,Fibroscan Liver,FIBROSCAN,Fibroscan,None,false,24,true,radiology_services.csv
+520,RAD-PETCT,PET CT Whole Body,PETCT,PET CT,None,false,72,true,radiology_services.csv
+530,RAD-HSG,Hysterosalpingography,HSG,HSG,None,false,24,true,radiology_services.csv
+540,RAD-IVP,Intravenous Pyelography,XRAY,IVP,None,false,24,true,radiology_services.csv
+550,RAD-MCU,Micturating Cystourethrogram,XRAY,MCU,None,false,24,true,radiology_services.csv
+560,RAD-BARIUM-SWALLOW,Barium Swallow Study,XRAY,Barium Swallow,None,false,24,true,radiology_services.csv
+570,RAD-BARIUM-MEAL,Barium Meal Study,XRAY,Barium Meal,None,false,24,true,radiology_services.csv
+580,RAD-OBS-GROWTHSCAN,Growth Scan Pregnancy,USG,Growth Scan,None,false,12,true,radiology_services.csv
+590,RAD-OBS-BPP,Biophysical Profile Scan,USG,BPP,None,false,12,true,radiology_services.csv
+600,RAD-OBS-FETAL-ECHO,Fetal Echocardiography,FETAL,Fetal Echo,None,false,24,true,radiology_services.csv
+610,RAD-USG-HIP-INFANT,Infant Hip Ultrasound,USG,Infant Hip USG,None,false,12,true,radiology_services.csv
+620,RAD-USG-CRANIUM,Neurosonography Infant,USG,Neurosonography,None,false,12,true,radiology_services.csv
+630,RAD-USG-PROSTATE,Ultrasound Prostate,USG,USG Prostate,None,false,12,true,radiology_services.csv
+640,RAD-USG-TRANSRECTAL,Transrectal Ultrasound,USG,TRUS,None,false,12,true,radiology_services.csv
+650,RAD-DENTAL-OPG,OPG Dental X-Ray,DENTAL,OPG,None,false,6,true,radiology_services.csv
+660,RAD-DENTAL-CEPH,Cephalometric X-Ray,DENTAL,Ceph,None,false,6,true,radiology_services.csv
+670,RAD-CHEST-PA,X-Ray Chest PA,XRAY,Chest PA,None,false,6,true,radiology_services.csv
+680,RAD-CHEST-AP,X-Ray Chest AP,XRAY,Chest AP,None,false,6,true,radiology_services.csv
+690,RAD-XRAY-ANKLE,X-Ray Ankle,XRAY,XR Ankle,None,false,6,true,radiology_services.csv
+700,RAD-XRAY-ELBOW,X-Ray Elbow,XRAY,XR Elbow,None,false,6,true,radiology_services.csv
+710,RAD-XRAY-WRIST,X-Ray Wrist,XRAY,XR Wrist,None,false,6,true,radiology_services.csv
+720,RAD-XRAY-HIP,X-Ray Hip Joint,XRAY,XR Hip,None,false,6,true,radiology_services.csv
+730,RAD-XRAY-FEMUR,X-Ray Femur,XRAY,XR Femur,None,false,6,true,radiology_services.csv
+740,RAD-XRAY-TIBIA,X-Ray Tibia Fibula,XRAY,XR Tibia,None,false,6,true,radiology_services.csv
+750,RAD-USG-DVT,DVT Doppler Study,DOPPLER,DVT Doppler,None,false,24,true,radiology_services.csv
+760,RAD-USG-PORTALDOPPLER,Portal Venous Doppler,DOPPLER,Portal Doppler,None,false,24,true,radiology_services.csv
+770,RAD-USG-OBS-DOPPLER,Obstetric Doppler Study,DOPPLER,Obs Doppler,None,false,24,true,radiology_services.csv
+780,RAD-CT-FACE,CT Face,CT,CT Face,None,false,24,true,radiology_services.csv
+790,RAD-CT-NECK,CT Neck,CT,CT Neck,None,false,24,true,radiology_services.csv
+800,RAD-CT-PELVIS,CT Pelvis,CT,CT Pelvis,None,false,24,true,radiology_services.csv
+810,RAD-MRI-HIP,MRI Hip Joint,MRI,MRI Hip,None,false,48,true,radiology_services.csv
+820,RAD-MRI-FOOT,MRI Foot,MRI,MRI Foot,None,false,48,true,radiology_services.csv
+830,RAD-MRI-HAND,MRI Hand,MRI,MRI Hand,None,false,48,true,radiology_services.csv
+840,RAD-MRI-TMJ,MRI TM Joint,MRI,MRI TMJ,None,false,48,true,radiology_services.csv

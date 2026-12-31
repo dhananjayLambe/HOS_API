@@ -22,6 +22,11 @@ Portal keys use `resource.action`.
 | Clinic view | `clinic.view` |
 | Clinic approve | `clinic.approve` |
 | Clinic suspend | `clinic.suspend` |
+| Lab view | `lab.view` |
+| Lab approve | `lab.approve` |
+| Lab verify KYC | `lab.verify_kyc` |
+| Lab suspend | `lab.suspend` |
+| Lab update | `lab.update` |
 
 View, create, and update map to Django `view_*`, `add_*`, and `change_*` permissions. Custom actions are reserved until the owning module adds them.
 

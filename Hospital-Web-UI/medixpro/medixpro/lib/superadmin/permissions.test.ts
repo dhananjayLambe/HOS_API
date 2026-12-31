@@ -12,6 +12,9 @@ describe("super admin portal permissions", () => {
     expect(moduleFromPathname("/super-admin-dashboard/doctors/")).toBe("doctors");
     expect(moduleFromPathname("/super-admin-dashboard/clinics/")).toBe("clinics");
     expect(moduleFromPathname("/super-admin-dashboard/clinics/abc/")).toBe("clinics");
+    expect(moduleFromPathname("/super-admin-dashboard/labs/")).toBe("labs");
+    expect(moduleFromPathname("/super-admin-dashboard/labs/abc/")).toBe("labs");
+    expect(moduleFromPathname("/super-admin-dashboard/labs/branches/abc/")).toBe("labs");
     expect(moduleFromPathname("/super-admin-dashboard/report-delivery/")).toBe("report-delivery");
   });
 });

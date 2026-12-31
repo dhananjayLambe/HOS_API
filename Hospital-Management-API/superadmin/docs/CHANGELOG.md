@@ -11,6 +11,21 @@ status: draft
 
 ## 2026-12-31
 
+- Super Admin lab document View streams the stored media key through the authenticated API so preview works when Django does not serve `/media/`
+- Invalid lab list and pricing page values no longer return 500
+- Catalogue sample type `None` is shown as empty on branch pricing
+- Super Admin lab document View opens the stored media path so license files can be previewed for verification
+- Super Admin lab document View now rejects unreadable PDF files instead of opening a blank viewer tab
+- Super Admin lab document Verify and Reject clear the previous error and show the rejection note
+- Super Admin branch pricing now shows category, department, and sample type, and search includes those fields
+- Pricing history shows actor, time, and field-level changes
+- Super Admin can edit branch address, hours, and collection settings without changing order receiving
+- Added tests for document reject, reject login lock, invalid prices, cross-branch isolation, deactivate-to-routing, import file-hash mismatch, and branch updates
+- Added Super Admin lab organisation, branch, approval, document, pricing, XLSX import, and readiness APIs
+- Branch test pricing can be searched by test name or code
+- Super Admin pricing import accepts `.xlsx` and `.csv` files
+- Pricing import mismatch errors name the file branch and the selected branch
+- Connected overview lab totals and queues to locked lab statuses
 - Added Super Admin clinic list, detail, approve, reject, activate, and deactivate APIs
 - Clinic-admin login now requires clinic approval and active access
 - Connected overview clinic approval queue to pending clinic status

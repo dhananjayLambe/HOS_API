@@ -29,6 +29,7 @@ status: draft
 | `overview.py` | Placeholder Overview contract |
 | `services/doctor_admin.py` | Doctor list, review, and approval |
 | `services/clinic_admin.py` | Clinic list, approval, and access |
+| `services/lab_admin.py` | Lab organisation, branch, pricing, import, and readiness |
 
 ## Important Models
 
@@ -43,6 +44,12 @@ This app has no models. It reads `account.User` permissions and domain model per
 - Doctor overview metrics use locked application and KYC statuses, never `kyc_completed`
 - Doctor, helpdesk, clinic admin, and labadmin cannot call Super Admin APIs
 - Clinic overview metrics use locked `Clinic.status`, never clinic-admin KYA
+- Lab overview metrics use locked `LabOrganization.registration_status` and unverified lab documents
+- Lab approval does not enable order receiving
+- Branch pricing history uses existing `BranchServicePricing` versions, not a second history table
+- Branch address and operations edits must not change order-receiving flags
+- Test offered is per-test availability; Can receive new orders is routing eligibility
+- Lab document View streams the stored media key `labs/organizations/<organization_id>/documents/<uuid><ext>` through the authenticated Super Admin document API
 
 ## Do Not
 

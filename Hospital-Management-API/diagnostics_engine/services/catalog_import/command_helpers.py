@@ -36,8 +36,11 @@ def print_entity_summary(cmd: BaseCommand, title: str, result: ImportRunResult, 
     cmd.stdout.write(f"  Updated: {s.updated}")
     cmd.stdout.write(f"  Skipped: {s.skipped}")
     cmd.stdout.write(f"  Failed:  {s.failed}")
+    cmd.stdout.write(f"  Deactivated: {s.deactivated}")
     for err in result.errors:
         cmd.stdout.write(cmd.style.ERROR(err))
+    for warning in result.warnings:
+        cmd.stdout.write(cmd.style.WARNING(warning))
 
 
 def run_with_transaction(fn, *, dry_run: bool) -> ImportRunResult:

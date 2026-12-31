@@ -8,11 +8,12 @@ from __future__ import annotations
 
 import time
 
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db import connection, reset_queries
 from django.test.utils import override_settings
 
 from diagnostics_engine.domain.reports.active_report import active_reports_queryset
+from diagnostics_engine.models.catalog import DiagnosticServiceMaster
 
 from doctor_report_workspace.repositories.criteria import (
     WorkspaceListCriteria,
@@ -24,12 +25,50 @@ from doctor_report_workspace.repositories.workspace_report_repository import (
     _has_uploaded_artifact_exists,
 )
 from doctor_report_workspace.search.criteria import WorkspaceSearchCriteria
-from doctor_report_workspace.tests.support import (
-    create_order_line,
-    create_ready_report,
-    make_doctor_with_clinic,
-    mark_line_pending_upload,
-)
+
+
+def resolve_master_catalogue_service():
+    return (
+        DiagnosticServiceMaster.objects.filter(
+            code="LAB-CBC",
+            is_active=True,
+            deleted_at__isnull=True,
+        ).first()
+        or DiagnosticServiceMaster.objects.filter(
+            is_active=True,
+            deleted_at__isnull=True,
+        )
+        .order_by("code")
+        .first()
+    )
+
+
+def seed_workspace_lines(*, doctor, clinic, service, seed_n, awaiting_n, create_order_line, create_ready_report, mark_line_pending_upload):
+    sample_report = None
+    sample_report_number = None
+    if seed_n > 0:
+        for i in range(seed_n):
+            line, *_ = create_order_line(
+                doctor=doctor,
+                clinic=clinic,
+                service=service,
+                patient_first=f"Perf{i}",
+                patient_last="Patient",
+            )
+            report = create_ready_report(line=line)
+            if sample_report is None:
+                sample_report = report
+                sample_report_number = report.report_number
+        for _i in range(awaiting_n):
+            line, *_ = create_order_line(
+                doctor=doctor,
+                clinic=clinic,
+                service=service,
+                patient_first=f"Await{i}",
+                patient_last="Patient",
+            )
+            mark_line_pending_upload(line=line, minutes_ago=90)
+    return sample_report, sample_report_number
 
 
 class Command(BaseCommand):
@@ -53,40 +92,44 @@ class Command(BaseCommand):
         seed_n = int(options["seed"])
         awaiting_n = int(options["awaiting"])
 
+        from doctor_report_workspace.tests.support import (
+            create_order_line,
+            create_ready_report,
+            make_doctor_with_clinic,
+            mark_line_pending_upload,
+        )
+
         with override_settings(DEBUG=True):
             _user, doctor, clinic = make_doctor_with_clinic()
             scope = WorkspaceScope(doctor_id=doctor.id, clinic_id=clinic.id)
             repo = WorkspaceReportRepository()
-            sample_report = None
-            sample_report_number = None
+            master_service = resolve_master_catalogue_service()
+            if master_service is None:
+                raise CommandError(
+                    "No active master catalogue service found. Run sync_diagnostic_services first."
+                )
 
             if seed_n > 0:
                 self.stdout.write(f"Seeding {seed_n} ready reports…")
-                for i in range(seed_n):
-                    line, *_ = create_order_line(
-                        doctor=doctor,
-                        clinic=clinic,
-                        service_name=f"Perf Panel {i % 17}",
-                        patient_first=f"Perf{i}",
-                        patient_last="Patient",
-                    )
-                    report = create_ready_report(line=line)
-                    if sample_report is None:
-                        sample_report = report
-                        sample_report_number = report.report_number
-                for i in range(awaiting_n):
-                    line, *_ = create_order_line(
-                        doctor=doctor,
-                        clinic=clinic,
-                        service_name=f"Await {i}",
-                        patient_first=f"Await{i}",
-                        patient_last="Patient",
-                    )
-                    mark_line_pending_upload(line=line, minutes_ago=90)
+            sample_report, sample_report_number = seed_workspace_lines(
+                doctor=doctor,
+                clinic=clinic,
+                service=master_service,
+                seed_n=seed_n,
+                awaiting_n=awaiting_n,
+                create_order_line=create_order_line,
+                create_ready_report=create_ready_report,
+                mark_line_pending_upload=mark_line_pending_upload,
+            )
+            if seed_n > 0:
                 self.stdout.write(self.style.SUCCESS("Seed complete."))
 
             if sample_report is None:
-                line, *_ = create_order_line(doctor=doctor, clinic=clinic)
+                line, *_ = create_order_line(
+                    doctor=doctor,
+                    clinic=clinic,
+                    service=master_service,
+                )
                 sample_report = create_ready_report(line=line)
                 sample_report_number = sample_report.report_number
 

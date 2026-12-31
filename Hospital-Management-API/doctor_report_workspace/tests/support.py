@@ -46,11 +46,13 @@ def create_order_line(
     doctor,
     clinic,
     service_name: str = "CBC Report",
+    service=None,
     line_status: str = OrderTestLineStatus.PENDING,
     patient_first: str = "Report",
     patient_last: str = "Patient",
 ):
-    service = _create_catalog_service(name=service_name)
+    if service is None:
+        service = _create_catalog_service(name=service_name)
     profile = PatientProfileFactory(first_name=patient_first, last_name=patient_last)
     encounter = ClinicalEncounter.objects.create(
         clinic=clinic,

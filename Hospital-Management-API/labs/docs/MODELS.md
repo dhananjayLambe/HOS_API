@@ -2,7 +2,7 @@
 owner: labs-team
 module: labs
 version: 1.0
-last_updated: 2026-06-27
+last_updated: 2026-12-31
 reviewed_by: —
 status: approved
 ---
@@ -86,6 +86,7 @@ Per-test execution lifecycle. Status: [TestExecutionStatus](../../shared_docs/st
 
 - **Source:** `labs/models/lab_auth.py`
 - **Fields:** `organization`, `document_type`, `document_number`, `file`, `expiry_date`, `is_verified`, `verification_notes`, `verified_by`, `verified_at`
+- **Storage:** `file` uses `labs/organizations/<organization_id>/documents/<uuid><ext>` under media storage
 
 ### `LabReportReview`
 

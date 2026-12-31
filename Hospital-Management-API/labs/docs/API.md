@@ -2,7 +2,7 @@
 owner: labs-team
 module: labs
 version: 1.0
-last_updated: 2026-06-27
+last_updated: 2026-12-31
 reviewed_by: —
 status: approved
 ---
@@ -19,7 +19,7 @@ Base: `/api/labs/`
 | Assignments | Accept/reject order assignments |
 | Collection | Home collection workflow APIs |
 | Visits | Branch visit scheduling/check-in |
-| Pricing | Branch service/package pricing catalog |
+| Pricing | Branch service/package pricing catalog. Super Admin branch pricing lives under `/api/superadmin/labs/branches/<id>/pricing/`. |
 | Reports | Coordination with diagnostics upload (report_id) |
 | Monthly Revenue | Lab payout, business value, and platform fee for a month and branch |
 

@@ -410,8 +410,8 @@ class LabOnboardingValidator:
                     .order_by("-valid_from")
                     .first()
                 )
-                if row and row.mrp is not None:
-                    mrp_part = f"  mrp={row.mrp}"
+                if row and row.cost_price is not None:
+                    mrp_part = f"  cost_price={row.cost_price}"
                 lines.append(
                     f"✓ {pr.service_name} ({pr.service_code}) pricing configured  "
                     f"selling_price={pr.selling_price}{mrp_part}"

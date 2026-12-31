@@ -2,12 +2,19 @@
 owner: labs-team
 module: labs
 version: 1.0
-last_updated: 2026-06-27
+last_updated: 2026-12-31
 reviewed_by: —
 status: approved
 ---
 
 # Changelog — labs
+
+## 2026-12-31
+
+- Lab compliance files stay under `labs/organizations/<organization_id>/documents/` so Super Admin can preview them from the media path
+- Super Admin can approve labs, manage branch test pricing, import XLSX workbooks, and run readiness checks
+- Pricing import treats explicit `No` as unavailable and keeps the pricing row
+- Selling or cost price changes create a new active `BranchServicePricing` version
 
 ## 2026-12-28
 

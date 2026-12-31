@@ -15,8 +15,14 @@ from diagnostics_engine.models.catalog import (
 )
 from diagnostics_engine.services.catalog_import.categories_importer import sync_categories
 from diagnostics_engine.services.catalog_import.package_items_importer import sync_package_items_from_file
-from diagnostics_engine.services.catalog_import.packages_importer import sync_packages_from_file
-from diagnostics_engine.services.catalog_import.services_importer import sync_services_from_file
+from diagnostics_engine.services.catalog_import.packages_importer import (
+    sync_packages,
+    sync_packages_from_file,
+)
+from diagnostics_engine.services.catalog_import.services_importer import (
+    sync_services,
+    sync_services_from_file,
+)
 from diagnostics_engine.services.catalog_import.csv_audit import find_all_duplicates
 from diagnostics_engine.services.catalog_import.utils import (
     default_data_dir,
@@ -197,3 +203,86 @@ class CatalogImportSyncTests(TestCase):
             )
             self.assertGreater(pr.stats.failed, 0)
             self.assertTrue(any("duplicate is_latest" in e for e in pr.errors))
+
+    def test_sync_services_deactivates_rows_missing_from_csv(self):
+        cat = DiagnosticCategory.objects.create(code="CATM", name="Master Cat")
+        extra_cat = DiagnosticCategory.objects.create(code="C-EXTRA", name="Cat extra1")
+        DiagnosticServiceMaster.objects.create(
+            code="LAB-KEEP",
+            name="Keep Service",
+            category=cat,
+        )
+        extra = DiagnosticServiceMaster.objects.create(
+            code="svc_extra1",
+            name="Await 9",
+            category=extra_cat,
+        )
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d)
+            svc_dir = base / "services"
+            svc_dir.mkdir()
+            (svc_dir / "master.csv").write_text(
+                "ordering,code,name,category_code,short_name,sample_type,"
+                "home_collection_possible,tat_hours_default,is_active\n"
+                "1,LAB-KEEP,Keep Service,CATM,Keep,Blood,false,24,true\n",
+                encoding="utf-8",
+            )
+            dry = sync_services(data_dir=base, dry_run=True, strict=False)
+            extra.refresh_from_db()
+            self.assertEqual(dry.stats.deactivated, 1)
+            self.assertTrue(extra.is_active)
+            self.assertIsNone(extra.deleted_at)
+
+            result = sync_services(data_dir=base, dry_run=False, strict=False)
+            extra.refresh_from_db()
+            extra_cat.refresh_from_db()
+            kept = DiagnosticServiceMaster.objects.get(code="LAB-KEEP")
+            self.assertEqual(result.stats.failed, 0, msg=result.errors)
+            self.assertEqual(result.stats.deactivated, 1)
+            self.assertFalse(extra.is_active)
+            self.assertIsNotNone(extra.deleted_at)
+            self.assertTrue(kept.is_active)
+            self.assertFalse(extra_cat.is_active)
+            self.assertTrue(DiagnosticServiceMaster.objects.filter(pk=extra.pk).exists())
+
+    def test_sync_packages_deactivates_rows_missing_from_csv(self):
+        cat = DiagnosticCategory.objects.create(code="CATP", name="Package Cat")
+        extra_cat = DiagnosticCategory.objects.create(code="C-PKX", name="Cat pkgx")
+        DiagnosticPackage.objects.create(
+            lineage_code="LINE-KEEP",
+            version=1,
+            name="Keep Package",
+            category=cat,
+            is_latest=True,
+        )
+        extra = DiagnosticPackage.objects.create(
+            lineage_code="ln_cert_extra",
+            version=1,
+            name="Cert Package",
+            category=extra_cat,
+            is_latest=True,
+        )
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d)
+            pkg_dir = base / "packages"
+            pkg_dir.mkdir()
+            (pkg_dir / "master.csv").write_text(
+                "ordering,lineage_code,version,name,category_code,package_type,"
+                "collection_type,is_active,is_latest\n"
+                "1,LINE-KEEP,1,Keep Package,CATP,system,lab,true,true\n",
+                encoding="utf-8",
+            )
+            dry = sync_packages(data_dir=base, dry_run=True, strict=False)
+            extra.refresh_from_db()
+            self.assertEqual(dry.stats.deactivated, 1)
+            self.assertTrue(extra.is_active)
+
+            result = sync_packages(data_dir=base, dry_run=False, strict=False)
+            extra.refresh_from_db()
+            kept = DiagnosticPackage.objects.get(lineage_code="LINE-KEEP", version=1)
+            self.assertEqual(result.stats.failed, 0, msg=result.errors)
+            self.assertEqual(result.stats.deactivated, 1)
+            self.assertFalse(extra.is_active)
+            self.assertIsNotNone(extra.deleted_at)
+            self.assertTrue(kept.is_active)
+            self.assertTrue(DiagnosticPackage.objects.filter(pk=extra.pk).exists())
