@@ -11,6 +11,10 @@ STATUS_CHOICES = [
     ("approved", "Approved"),
     ("rejected", "Rejected"),
 ]
+ACCESS_STATUS_CHOICES = [
+    ("active", "Active"),
+    ("inactive", "Inactive"),
+]
 clinic_logo_upload_path = "clinic/logos/"
 clinic_cover_upload_path = "clinic/cover_photos/"
 
@@ -45,6 +49,28 @@ class Clinic(models.Model):
     is_approved = models.BooleanField(default=False)
     kyc_completed = models.BooleanField(default=False)
     kyc_verified = models.BooleanField(default=False)
+    reviewed_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="reviewed_clinics",
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    access_status = models.CharField(
+        max_length=20,
+        choices=ACCESS_STATUS_CHOICES,
+        default="inactive",
+    )
+    access_reason = models.TextField(blank=True, null=True)
+    access_changed_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="clinic_access_changes",
+    )
+    access_changed_at = models.DateTimeField(null=True, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)  # Mandatory
     updated_at = models.DateTimeField(auto_now=True)  # Mandatory
@@ -53,12 +79,23 @@ class Clinic(models.Model):
 
     def save(self, *args, **kwargs):
         from account.services.business_id_service import BusinessIDService
-        if self.pk:
-            old = Clinic.objects.filter(pk=self.pk).first()
-            if old and old.code and old.code != self.code:
-                raise ValidationError("Clinic ID cannot be modified.")
+        old = Clinic.objects.filter(pk=self.pk).first() if self.pk else None
+        if old and old.code and old.code != self.code:
+            raise ValidationError("Clinic ID cannot be modified.")
         if not self.code:
             self.code = BusinessIDService.generate_id("CL", 5)
+        becoming_approved = self.status == "approved" and (old is None or old.status != "approved")
+        if becoming_approved:
+            self.is_approved = True
+            self.kyc_completed = True
+            self.kyc_verified = True
+            update_fields = kwargs.get("update_fields")
+            if update_fields is not None:
+                kwargs["update_fields"] = set(update_fields) | {
+                    "is_approved",
+                    "kyc_completed",
+                    "kyc_verified",
+                }
         super().save(*args, **kwargs)
 
 class ClinicProfile(models.Model):

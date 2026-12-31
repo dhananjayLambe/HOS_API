@@ -2,7 +2,7 @@
 owner: clinic-team
 module: clinic
 version: 1.0
-last_updated: 2026-06-27
+last_updated: 2026-12-31
 reviewed_by: —
 status: draft
 ---
@@ -17,7 +17,7 @@ See [shared_docs](../../shared_docs/) for cross-app registries.
 ### `Clinic`
 
 - **Source:** `clinic/models.py`
-- **Fields:** `id`, `code`, `name`, `contact_number_primary`, `contact_number_secondary`, `website_url`, `email_address`, `registration_number`, `gst_number`, `emergency_contact_name`, `emergency_contact_number`, `emergency_email_address`, `emergency_instructions_text`, `status`, `rejection_reason`, `is_featured`, `is_approved`, `kyc_completed`, `kyc_verified`, `created_at`, `updated_at`
+- **Fields:** `id`, `code`, `name`, `contact_number_primary`, `contact_number_secondary`, `website_url`, `email_address`, `registration_number`, `gst_number`, `emergency_contact_name`, `emergency_contact_number`, `emergency_email_address`, `emergency_instructions_text`, `status`, `rejection_reason`, `is_featured`, `is_approved`, `kyc_completed`, `kyc_verified`, `reviewed_by`, `reviewed_at`, `access_status`, `access_reason`, `access_changed_by`, `access_changed_at`, `created_at`, `updated_at`
 
 ### `ClinicProfile`
 

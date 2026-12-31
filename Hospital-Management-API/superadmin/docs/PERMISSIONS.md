@@ -2,7 +2,7 @@
 owner: superadmin-team
 module: superadmin
 version: 1.0
-last_updated: 2026-12-30
+last_updated: 2026-12-31
 reviewed_by: —
 status: draft
 ---
@@ -19,6 +19,9 @@ Portal keys use `resource.action`.
 | Approve | `doctor.approve` |
 | Verify KYC | `doctor.verify_kyc` |
 | Suspend | `doctor.suspend` |
+| Clinic view | `clinic.view` |
+| Clinic approve | `clinic.approve` |
+| Clinic suspend | `clinic.suspend` |
 
 View, create, and update map to Django `view_*`, `add_*`, and `change_*` permissions. Custom actions are reserved until the owning module adds them.
 

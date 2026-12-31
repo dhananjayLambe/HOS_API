@@ -2,7 +2,7 @@
 owner: superadmin-team
 module: superadmin
 version: 1.0
-last_updated: 2026-12-30
+last_updated: 2026-12-31
 reviewed_by: —
 status: draft
 ---
@@ -44,3 +44,15 @@ status: draft
 | Alternatives | Hard-delete approved doctors; expose public media URLs; require every legacy doctor to re-upload before review. |
 | Consequences | Clinical history remains after removal. Super Admin can preview older PAN, Aadhaar, registration, education, photo, and signature files. Approval completeness is PAN, Aadhaar, and registration certificate; education, photo, and signature can be uploaded after login. |
 | References | [SUPER_ADMIN_DOCTOR_MANAGEMENT_PLAN.md](../../../docs/backend/Hospital-Management-API/SUPER_ADMIN_DOCTOR_MANAGEMENT_PLAN.md) |
+
+## ADR-004: Clinic approval, admin KYA, and clinic access stay separate
+
+| Field | Value |
+|---|---|
+| Status | Accepted |
+| Date | 2026-12-31 |
+| Context | Approving a clinic admin is not the same as approving a clinic. Existing clinic-admin login checked KYA only. |
+| Decision | Super Admin clinic APIs live in `superadmin`. Reuse `Clinic.status`, `is_approved`, and `rejection_reason`. Add clinic access and reviewer fields. Login requires approved clinic status, active access, and verified KYA. |
+| Alternatives | Treat clinic-admin KYA approval as clinic approval; store access only on `User.is_active`. |
+| Consequences | Super Admin can approve or reject clinics and activate or deactivate access without changing clinic-admin KYA. Approving a clinic sets `is_approved`, `kyc_completed`, and `kyc_verified`. Existing KYA-verified clinics were backfilled as approved and access-active. |
+| References | [SUPER_ADMIN_CLINIC_MANAGEMENT_PLAN.md](../../../docs/backend/Hospital-Management-API/SUPER_ADMIN_CLINIC_MANAGEMENT_PLAN.md) |

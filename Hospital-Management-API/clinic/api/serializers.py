@@ -19,6 +19,7 @@ from rest_framework_simplejwt.tokens import UntypedToken
 
 from account.models import User
 
+from clinic.access import clinic_admin_access_error
 from clinic.models import (
     Clinic,
     ClinicAddress,
@@ -41,7 +42,11 @@ class ClinicSerializer(serializers.ModelSerializer):
     class Meta:
         model = Clinic
         fields = '__all__'
-        read_only_fields = ['id', 'created_at', 'updated_at', 'status', 'is_approved']
+        read_only_fields = [
+            'id', 'created_at', 'updated_at', 'status', 'is_approved',
+            'reviewed_by', 'reviewed_at', 'access_status', 'access_reason',
+            'access_changed_by', 'access_changed_at',
+        ]
 
     def validate_name(self, value):
         if len(value) < 3:
@@ -282,6 +287,9 @@ class ClinicAdminTokenObtainPairSerializer(TokenObtainPairSerializer):
             raise serializers.ValidationError({
                 "non_field_errors": ["KYA verification pending. Contact support."]
             })
+        access_error = clinic_admin_access_error(user)
+        if access_error:
+            raise serializers.ValidationError({"non_field_errors": [access_error]})
         # Generate token
         data = super().validate(attrs)
 
@@ -317,6 +325,10 @@ class ClinicAdminTokenRefreshSerializer(TokenRefreshSerializer):
         if not clinic_admin.kya_verified:
             raise serializers.ValidationError({"detail": "KYA not verified. Contact support."})
 
+        access_error = clinic_admin_access_error(user)
+        if access_error:
+            raise serializers.ValidationError({"detail": access_error})
+
         return data
 
 class ClinicAdminTokenVerifySerializer(TokenVerifySerializer):
@@ -340,6 +352,10 @@ class ClinicAdminTokenVerifySerializer(TokenVerifySerializer):
 
         if not clinic_admin.kya_verified:
             raise serializers.ValidationError({"detail": "KYA not verified. Contact support."})
+
+        access_error = clinic_admin_access_error(user)
+        if access_error:
+            raise serializers.ValidationError({"detail": access_error})
 
         return {}
 

@@ -25,6 +25,7 @@ def _connected(key: str, label: str, value: int) -> dict:
 
 
 def overview_payload() -> dict:
+    from clinic.models import Clinic
     from doctor.models import doctor
 
     total_doctors = doctor.objects.count()
@@ -32,6 +33,7 @@ def overview_payload() -> dict:
         application_status__in=["submitted", "resubmitted", "correction_requested"]
     ).count()
     pending_kyc = doctor.objects.filter(kyc_overall_status__in=["pending_review", "incomplete", "failed"]).count()
+    pending_clinics = Clinic.objects.filter(status="pending").count()
     return {
         "metrics": [
             _connected("total_doctors", "Total Doctors", total_doctors),
@@ -42,7 +44,7 @@ def overview_payload() -> dict:
         "queues": [
             {**_connected("doctor_approvals", "Doctor approvals", pending_approvals), "href": "/super-admin-dashboard/doctors/"},
             {**_connected("doctor_kyc", "Doctor KYC", pending_kyc), "href": "/super-admin-dashboard/doctors/"},
-            {**_metric("clinic_approvals", "Clinic approvals"), "href": "/super-admin-dashboard/clinics/"},
+            {**_connected("clinic_approvals", "Clinic approvals", pending_clinics), "href": "/super-admin-dashboard/clinics/"},
             {**_metric("lab_approvals", "Lab approvals"), "href": "/super-admin-dashboard/labs/"},
             {**_metric("lab_documents", "Lab documents"), "href": "/super-admin-dashboard/labs/"},
             {**_metric("orders_awaiting_lab", "Orders awaiting lab acceptance"), "href": "/super-admin-dashboard/orders/"},

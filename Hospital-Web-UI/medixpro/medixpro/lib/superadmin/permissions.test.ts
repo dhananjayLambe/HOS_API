@@ -10,6 +10,8 @@ describe("super admin portal permissions", () => {
   it("maps dashboard paths to module slugs", () => {
     expect(moduleFromPathname("/super-admin-dashboard/")).toBe("overview");
     expect(moduleFromPathname("/super-admin-dashboard/doctors/")).toBe("doctors");
+    expect(moduleFromPathname("/super-admin-dashboard/clinics/")).toBe("clinics");
+    expect(moduleFromPathname("/super-admin-dashboard/clinics/abc/")).toBe("clinics");
     expect(moduleFromPathname("/super-admin-dashboard/report-delivery/")).toBe("report-delivery");
   });
 });

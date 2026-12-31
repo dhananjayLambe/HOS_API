@@ -125,8 +125,11 @@ class IsClinicAdmin(BasePermission):
             },
         )
 
-        return user and user.is_authenticated and \
-               user.groups.filter(name='clinic_admin').exists()
+        if not (user and user.is_authenticated and user.groups.filter(name='clinic_admin').exists()):
+            return False
+        from clinic.access import clinic_admin_has_platform_access
+
+        return clinic_admin_has_platform_access(user)
 
 
 class IsLabAdmin(BasePermission):

@@ -2,12 +2,19 @@
 owner: superadmin-team
 module: superadmin
 version: 1.0
-last_updated: 2026-12-30
+last_updated: 2026-12-31
 reviewed_by: —
 status: draft
 ---
 
 # Changelog — superadmin
+
+## 2026-12-31
+
+- Added Super Admin clinic list, detail, approve, reject, activate, and deactivate APIs
+- Clinic-admin login now requires clinic approval and active access
+- Connected overview clinic approval queue to pending clinic status
+- Clinic approval now also sets `is_approved`, `kyc_completed`, and `kyc_verified`
 
 ## 2026-12-30
 

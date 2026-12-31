@@ -2,7 +2,7 @@
 owner: superadmin-team
 module: superadmin
 version: 1.0
-last_updated: 2026-12-30
+last_updated: 2026-12-31
 reviewed_by: —
 status: draft
 ---
@@ -27,6 +27,8 @@ status: draft
 | `permissions/catalog.py` | Portal permission keys and Django mapping |
 | `navigation.py` | Locked sidebar and permission filtering |
 | `overview.py` | Placeholder Overview contract |
+| `services/doctor_admin.py` | Doctor list, review, and approval |
+| `services/clinic_admin.py` | Clinic list, approval, and access |
 
 ## Important Models
 
@@ -39,7 +41,8 @@ This app has no models. It reads `account.User` permissions and domain model per
 - Overview must not query unverified business statuses
 - Unconnected metrics use `value: null` and `status: "not_connected"`
 - Doctor overview metrics use locked application and KYC statuses, never `kyc_completed`
-- Doctor, helpdesk, and labadmin cannot call Super Admin APIs
+- Doctor, helpdesk, clinic admin, and labadmin cannot call Super Admin APIs
+- Clinic overview metrics use locked `Clinic.status`, never clinic-admin KYA
 
 ## Do Not
 

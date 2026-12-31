@@ -6,6 +6,14 @@ from superadmin.api.views import (
     SuperAdminOverviewView,
     SuperAdminSessionView,
 )
+from superadmin.api.views.clinics import (
+    SuperAdminClinicActivateView,
+    SuperAdminClinicApproveView,
+    SuperAdminClinicDeactivateView,
+    SuperAdminClinicDetailView,
+    SuperAdminClinicListView,
+    SuperAdminClinicRejectView,
+)
 from superadmin.api.views.doctors import (
     SuperAdminDoctorApproveView,
     SuperAdminDoctorAssignView,
@@ -27,6 +35,16 @@ urlpatterns = [
     path("navigation/", SuperAdminNavigationView.as_view(), name="superadmin-navigation"),
     path("overview/", SuperAdminOverviewView.as_view(), name="superadmin-overview"),
     path("modules/<slug:module>/", SuperAdminModuleView.as_view(), name="superadmin-module"),
+    path("clinics/", SuperAdminClinicListView.as_view(), name="superadmin-clinics"),
+    path("clinics/<uuid:clinic_id>/", SuperAdminClinicDetailView.as_view(), name="superadmin-clinic-detail"),
+    path("clinics/<uuid:clinic_id>/approve/", SuperAdminClinicApproveView.as_view(), name="superadmin-clinic-approve"),
+    path("clinics/<uuid:clinic_id>/reject/", SuperAdminClinicRejectView.as_view(), name="superadmin-clinic-reject"),
+    path("clinics/<uuid:clinic_id>/activate/", SuperAdminClinicActivateView.as_view(), name="superadmin-clinic-activate"),
+    path(
+        "clinics/<uuid:clinic_id>/deactivate/",
+        SuperAdminClinicDeactivateView.as_view(),
+        name="superadmin-clinic-deactivate",
+    ),
     path("doctors/", SuperAdminDoctorListView.as_view(), name="superadmin-doctors"),
     path("doctors/counts/", SuperAdminDoctorCountsView.as_view(), name="superadmin-doctor-counts"),
     path("doctors/<uuid:doctor_id>/", SuperAdminDoctorDetailView.as_view(), name="superadmin-doctor-detail"),
