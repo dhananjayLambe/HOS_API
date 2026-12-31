@@ -92,3 +92,15 @@ status: draft
 | Alternatives | Open public `/media/` URLs; copy files into a second review folder; hard-code local disk paths. |
 | Consequences | Super Admin can preview KYC files in development, UAT, and production. The same relative key remains valid after S3 storage is enabled. |
 | References | [SUPER_ADMIN_LAB_MANAGEMENT_PLAN.md](../../../docs/backend/Hospital-Management-API/SUPER_ADMIN_LAB_MANAGEMENT_PLAN.md) |
+
+## ADR-008: Super Admin patient growth uses original acquisition and unique accounts
+
+| Field | Value |
+|---|---|
+| Status | Accepted |
+| Date | 2026-12-31 |
+| Context | The Patient tab was a placeholder, and registration writes left self-register without `created_by` while helpdesk creates were tagged as doctor. Super Admin needed growth counts without clinical records. |
+| Decision | Count unique `PatientAccount` rows. Infer source at read time from `created_by`. Keep original creator and source immutable. Unknown stays unknown. Geography uses verified state, city, and pincode. Doctor-wise totals count only doctor-created accounts. Clinic rows split clinic-staff added from doctor-mapped single-clinic registrations. |
+| Alternatives | Re-attribute from later consultations; count family profiles as patients; reuse doctor or helpdesk clinical patient APIs. |
+| Consequences | Super Admin can see platform growth without clinical payloads. Old helpdesk-created rows tagged `doctor` still count as clinic staff. Historical rows are not rewritten. |
+| References | [SUPER_ADMIN_PATIENT_GROWTH_PLAN.md](../../../docs/backend/Hospital-Management-API/SUPER_ADMIN_PATIENT_GROWTH_PLAN.md) |

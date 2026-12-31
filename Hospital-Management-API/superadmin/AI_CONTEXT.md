@@ -26,10 +26,11 @@ status: draft
 |---|---|
 | `permissions/catalog.py` | Portal permission keys and Django mapping |
 | `navigation.py` | Locked sidebar and permission filtering |
-| `overview.py` | Placeholder Overview contract |
+| `overview.py` | Overview contract. Patient totals count unique `PatientAccount` rows. |
 | `services/doctor_admin.py` | Doctor list, review, and approval |
 | `services/clinic_admin.py` | Clinic list, approval, and access |
 | `services/lab_admin.py` | Lab organisation, branch, pricing, import, and readiness |
+| `services/patient_admin.py` | Patient growth, directory, geography, and acquisition |
 
 ## Important Models
 
@@ -50,9 +51,13 @@ This app has no models. It reads `account.User` permissions and domain model per
 - Branch address and operations edits must not change order-receiving flags
 - Test offered is per-test availability; Can receive new orders is routing eligibility
 - Lab document View streams the stored media key `labs/organizations/<organization_id>/documents/<uuid><ext>` through the authenticated Super Admin document API
+- Patient Super Admin APIs count unique `PatientAccount` rows, infer original source from `created_by`, and never return clinical records
+- Doctor-wise acquisition and clinic-staff acquisition stay mutually exclusive. Clinic `doctor_mapped` is not added into doctor-wise totals.
 
 ## Do Not
 
 - Move staff OTP into `superadmin`
 - Treat hidden sidebar items as authorization
 - Return fake zeroes for unconnected metrics
+- Reuse doctor or helpdesk patient list, search, or summary APIs for Super Admin
+- Guess patient city or source from later consultations, clinic M2M, or street text

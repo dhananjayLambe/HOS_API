@@ -11,6 +11,9 @@ status: draft
 
 ## 2026-12-31
 
+- Super Admin Patient tab now shows unique account growth, original acquisition, geography, doctor-wise, and clinic-wise counts
+- Patient self-register writes `created_by` and `onboarding_source=self`. Helpdesk create writes `clinic`. Later profile adds keep original attribution.
+- Connected overview `total_patients` to unique `PatientAccount` rows
 - Super Admin lab document View streams the stored media key through the authenticated API so preview works when Django does not serve `/media/`
 - Invalid lab list and pricing page values no longer return 500
 - Catalogue sample type `None` is shown as empty on branch pricing

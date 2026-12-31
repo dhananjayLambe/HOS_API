@@ -1,4 +1,4 @@
-"""Overview contract. Doctor metrics use locked onboarding statuses."""
+"""Overview contract. Doctor metrics use locked onboarding statuses. Patient totals count unique accounts."""
 
 from __future__ import annotations
 
@@ -29,6 +29,7 @@ def overview_payload() -> dict:
     from doctor.models import doctor
     from labs.choices.auth import RegistrationStatus
     from labs.models import LabDocument, LabOrganization
+    from patient_account.models import PatientAccount
 
     total_doctors = doctor.objects.count()
     pending_approvals = doctor.objects.filter(
@@ -42,11 +43,12 @@ def overview_payload() -> dict:
         registration_status__in=[RegistrationStatus.PENDING, RegistrationStatus.UNDER_REVIEW],
     ).count()
     pending_lab_documents = LabDocument.objects.filter(is_deleted=False, is_verified=False).count()
+    total_patients = PatientAccount.objects.count()
     return {
         "metrics": [
             _connected("total_doctors", "Total Doctors", total_doctors),
             _connected("total_labs", "Total Labs", total_labs),
-            _metric("total_patients", "Total Patients"),
+            _connected("total_patients", "Total Patients", total_patients),
             _metric("diagnostic_orders", "Diagnostic Orders"),
         ],
         "queues": [

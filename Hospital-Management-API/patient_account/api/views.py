@@ -136,7 +136,9 @@ class RegisterPatientView(APIView):
                 {"message": "Patient already registered"}, 
                 status=status.HTTP_400_BAD_REQUEST
             )
-        patient, created = PatientAccount.objects.get_or_create(user=user)
+        from patient_account.services.attribution import create_self_patient_account
+
+        patient = create_self_patient_account(user)
         return Response(
             {"message": "Patient registration successful",
             "patient_id": patient.id,
@@ -766,69 +768,18 @@ class CreatePatientView(APIView):
                         metadata={"patient_user_id": str(user.id), "created_by_user_id": str(request.user.id)},
                     )
                     
-                    # Try to create with all fields first
-                    try:
-                        patient_account = PatientAccount.objects.create(
-                            user=user,
-                            created_by=request.user,
-                            onboarding_source='doctor'
-                        )
-                        logger.info(
-                            "PatientAccount created",
-                            module=LogModule.AUTHENTICATION,
-                            action="patient_account.create.account_created",
-                            metadata={"created_patient_account_id": str(patient_account.id)},
-                        )
-                    except Exception as create_error:
-                        error_str = str(create_error)
-                        # If it's a column missing error, try without created_by and onboarding_source
-                        if 'does not exist' in error_str or 'column' in error_str.lower() or 'ProgrammingError' in str(type(create_error)):
-                            logger.warning(
-                                "Database schema mismatch creating PatientAccount; attempting fallback",
-                                module=LogModule.AUTHENTICATION,
-                                action="patient_account.create.account_schema_fallback",
-                                metadata={"error_type": type(create_error).__name__},
-                            )
-                            # Try creating without those fields using raw SQL
-                            try:
-                                from django.db import connection
-                                import uuid
-                                new_account_id = uuid.uuid4()
-                                with connection.cursor() as cursor:
-                                    cursor.execute(
-                                        "INSERT INTO patient_account_patientaccount (id, user_id, is_active, created_at, updated_at) VALUES (%s, %s, %s, NOW(), NOW())",
-                                        [str(new_account_id), str(user.id), True]
-                                    )
-                                # Get the created account
-                                patient_account = PatientAccount.objects.only('id', 'user').get(id=new_account_id)
-                                logger.info(
-                                    "PatientAccount created via raw SQL fallback",
-                                    module=LogModule.AUTHENTICATION,
-                                    action="patient_account.create.account_created_raw_sql",
-                                    metadata={"created_patient_account_id": str(patient_account.id)},
-                                )
-                                logger.warning(
-                                    "PatientAccount created without created_by; migrations may be pending",
-                                    module=LogModule.AUTHENTICATION,
-                                    action="patient_account.create.account_migrations_pending",
-                                )
-                            except Exception as raw_create_error:
-                                logger.exception(
-                                    "Error creating PatientAccount via raw SQL",
-                                    module=LogModule.AUTHENTICATION,
-                                    action="patient_account.create.account_raw_sql_failed",
-                                )
-                                # Last resort: try ORM without optional fields
-                                patient_account = PatientAccount.objects.create(user=user)
-                                logger.info(
-                                    "PatientAccount created via ORM fallback",
-                                    module=LogModule.AUTHENTICATION,
-                                    action="patient_account.create.account_created_orm_fallback",
-                                    metadata={"created_patient_account_id": str(patient_account.id)},
-                                )
-                        else:
-                            # Re-raise if it's a different error
-                            raise
+                    from patient_account.services.attribution import create_staff_patient_account
+
+                    patient_account = create_staff_patient_account(user, request.user)
+                    logger.info(
+                        "PatientAccount created",
+                        module=LogModule.AUTHENTICATION,
+                        action="patient_account.create.account_created",
+                        metadata={
+                            "created_patient_account_id": str(patient_account.id),
+                            "onboarding_source": patient_account.onboarding_source,
+                        },
+                    )
                 except Exception as e:
                     logger.exception(
                         "Error creating PatientAccount",

@@ -19,7 +19,7 @@ Patient (self-register), helpdesk, admin, doctors (read linked patients).
 
 ## Key flows
 
-1. **Registration** — create User + PatientProfile + PatientAccount
+1. **Registration** — create User + PatientProfile + PatientAccount. Self-register stores `created_by` as the patient user and `onboarding_source=self`. Doctor create stores `doctor`. Helpdesk create stores `clinic`. Original `created_by` and `onboarding_source` stay unchanged when later family profiles are added.
 2. **Profile update** — editable fields except DOB (INV-009)
 3. **Lookup** — staff search for booking/consultation
 

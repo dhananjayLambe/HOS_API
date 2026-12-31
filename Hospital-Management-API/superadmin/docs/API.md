@@ -17,8 +17,15 @@ All routes require a staff Super Admin JWT.
 |---|---|
 | `GET me/` | Identity, role, portal permissions, `landing_path` |
 | `GET navigation/` | Sidebar groups filtered by permission |
-| `GET overview/` | Overview contract. Doctor totals and queues use locked onboarding statuses. |
-| `GET modules/<module>/` | Module access check; `403` without permission. Doctors, clinics, and labs return `implemented`. |
+| `GET overview/` | Overview contract. Doctor totals and queues use locked onboarding statuses. `total_patients` is the unique `PatientAccount` count. |
+| `GET modules/<module>/` | Module access check; `403` without permission. Doctors, clinics, labs, and patients return `implemented`. |
+| `GET patients/overview/` | Unique patient accounts, family profiles, mutually exclusive acquisition buckets, active/inactive, and top cities |
+| `GET patients/` | Patient directory with search and source, city, pincode, and active filters. Identity and acquisition fields only. |
+| `GET patients/<id>/` | Patient identity, original creator, and family profiles. No clinical records. |
+| `GET patients/geography/` | State, city, and pincode counts with source split from verified address fields |
+| `GET patients/doctors/` | Doctor-wise original acquisition counts |
+| `GET patients/doctors/<id>/` | Patient accounts originally created by that doctor |
+| `GET patients/clinics/` | Clinic-staff added and doctor-mapped counts kept separate |
 | `GET labs/` | Lab organisation list, live counts, search, city/pincode filters, approval and order-receiving filters |
 | `GET labs/<id>/` | Organisation detail, documents, branches, admin, and operational pricing counts. Each document includes `storage_path` and `file_url` from the stored media key. |
 | `POST labs/<id>/approve/` | Approve a pending lab. Sets `APPROVED`, `is_verified`, `onboarding_completed`, reviewer fields, and lab-admin login. Does not enable order receiving. |
@@ -60,4 +67,4 @@ All routes require a staff Super Admin JWT.
 | `POST doctors/<id>/approve/` | Canonical approval and account activation. Requires PAN, Aadhaar, and registration certificate. Education, photo, and signature are not required. Creates `KYCStatus` if needed and marks PAN, Aadhaar, and registration as approved. |
 | `POST doctors/<id>/reject/` | Reject and keep login blocked |
 
-Unconnected overview metrics still return `value: null` and `status: "not_connected"`. Doctor metrics use `status: "connected"` and locked application/KYC statuses, not `kyc_completed`. Clinic approval queue uses `Clinic.status=pending`. Lab totals and queues use `LabOrganization.registration_status` and unverified `LabDocument` rows.
+Unconnected overview metrics still return `value: null` and `status: "not_connected"`. Doctor metrics use `status: "connected"` and locked application/KYC statuses, not `kyc_completed`. Clinic approval queue uses `Clinic.status=pending`. Lab totals and queues use `LabOrganization.registration_status` and unverified `LabDocument` rows. Patient overview `total_patients` uses unique `PatientAccount` rows.

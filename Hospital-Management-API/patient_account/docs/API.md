@@ -13,7 +13,7 @@ Base: `/api/patients/`
 
 | Area | Purpose |
 |---|---|
-| Registration / profile | CRUD patient profile |
+| Registration / profile | CRUD patient profile. Self-register stores `created_by` and `onboarding_source=self`. Staff create stores doctor or clinic source. |
 | Search | Staff lookup |
 | Reports access | Patient diagnostic reports (via diagnostics APIs) |
 

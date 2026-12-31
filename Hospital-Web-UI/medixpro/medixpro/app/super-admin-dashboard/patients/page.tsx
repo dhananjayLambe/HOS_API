@@ -1,7 +1,7 @@
 "use client";
 
-import { SuperAdminPlaceholderPage } from "@/components/superadmin/SuperAdminPlaceholderPage";
+import { SuperAdminPatientsPage } from "@/components/superadmin/patients/SuperAdminPatientsPage";
 
-export default function SuperAdminPatientsPage() {
-  return <SuperAdminPlaceholderPage module="patients" title="Patient" />;
+export default function SuperAdminPatientsRoute() {
+  return <SuperAdminPatientsPage />;
 }

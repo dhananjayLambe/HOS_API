@@ -45,7 +45,11 @@ class PatientProfileSerializer(serializers.ModelSerializer):
             action="patient.profile.create",
             metadata={"patient_user_id": str(user.id)},
         )
-        account, _ = PatientAccount.objects.get_or_create(user=user)
+        account = PatientAccount.objects.filter(user=user).first()
+        if account is None:
+            from patient_account.services.attribution import create_self_patient_account
+
+            account = create_self_patient_account(user)
         validated_data["account"] = account  # Assign the patient account
         return super().create(validated_data)
 

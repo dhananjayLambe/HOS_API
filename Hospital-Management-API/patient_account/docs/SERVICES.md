@@ -10,3 +10,7 @@ status: draft
 # Services — patient_account
 
 See [shared_docs](../../shared_docs/) for cross-app registries.
+
+| Path | Role |
+|---|---|
+| `services/attribution.py` | Writes original `created_by` and `onboarding_source` for self, doctor, and helpdesk account creates |
